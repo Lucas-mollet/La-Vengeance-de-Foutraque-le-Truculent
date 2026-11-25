@@ -902,6 +902,116 @@
             border-radius: 50%;
             box-shadow: 0 0 6px #ff4d4d;
         }
+
+        /* GRAND LIVRE OUVERT (MON GRIMOIRE PERSONNEL AVEC PAGES TOURNABLES) */
+        #open-grimoire-book-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(8, 5, 2, 0.86);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 65;
+            pointer-events: auto;
+        }
+
+        .open-book-wrapper {
+            width: 840px;
+            max-width: 95vw;
+            background: linear-gradient(135deg, #542d12, #2b1406);
+            border: 4px solid #d4a238;
+            border-radius: 14px;
+            padding: 18px 22px 16px 22px;
+            box-shadow: 0 26px 75px rgba(0, 0, 0, 0.96), inset 0 0 25px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .open-book-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffd166;
+            font-family: 'Cinzel', serif;
+        }
+
+        .open-book-spread {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 430px;
+            background: linear-gradient(90deg, #ead7b7 0%, #f5e8cf 46%, #d8c098 50%, #f5e8cf 54%, #ead7b7 100%);
+            border: 2px solid #7c5426;
+            border-radius: 8px;
+            box-shadow: inset 0 0 32px rgba(82, 45, 16, 0.35), 0 8px 22px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .open-book-spread::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 26px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, rgba(60,32,12,0.0), rgba(40,18,5,0.45) 50%, rgba(60,32,12,0.0));
+            pointer-events: none;
+        }
+
+        .book-page {
+            padding: 26px 34px 22px 34px;
+            color: #2c180a;
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 1.12rem;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .book-page-header {
+            font-family: 'Cinzel', serif;
+            font-size: 0.98rem;
+            color: #5c3317;
+            border-bottom: 1px solid rgba(92, 51, 23, 0.35);
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .book-page-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #4a2c14;
+            font-style: italic;
+        }
+
+        .book-page-num {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: #6b4423;
+            text-align: center;
+            margin-top: 12px;
+            border-top: 1px dashed rgba(92, 51, 23, 0.25);
+            padding-top: 6px;
+        }
+
+        .open-book-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
     </style>
 </head>
 <body>
@@ -965,7 +1075,7 @@
             <div><span class="key">Flèches ↑ ↓ ← →</span> : Se déplacer</div>
             <div><span class="key">↑ (maintenu 1s)</span> : Course rapide (+50%)</div>
             <div><span class="key">Espace</span> : Attaquer &nbsp;|&nbsp; <span class="key">E</span> : Interagir</div>
-            <div><span class="key">T (maintenu 4s)</span> : Rentrer à la Taverne</div>
+            <div><span class="key">C</span> : Crier</div>
         </div>
 
         <!-- MENU BESACE EN BAS À DROITE -->
@@ -1003,7 +1113,6 @@
                 <button class="action-btn" id="btn-drink-beer">🍺 Boire une bière</button>
                 <button class="action-btn" id="btn-play-beer">🎲 Curling de Golbute</button>
                 <button class="action-btn" id="btn-tab-sell">💰 Vendre</button>
-                <button class="action-btn" id="btn-tab-buy">🛒 Acheter</button>
                 <button class="action-btn" id="btn-tab-quests">📜 Quêtes</button>
             </div>
 
@@ -1022,10 +1131,10 @@
                 <button class="action-btn" id="btn-bet-back" style="border-color:#8a7256; color:#e6d5b8;">⬅ Retour</button>
             </div>
 
-            <!-- Sous-menu : VENDRE (Canard ramené à 1 écu car plus facile que le sanglier à 2 écus) -->
+            <!-- Sous-menu : VENDRE (Viande de sanglier = 10 sous, Bois = 2 écus, Canard = 1 écu) -->
             <div id="golbute-sell-panel" class="golbute-panel">
                 <div class="trade-row">
-                    <span>🥩 Viande de sanglier (<strong>2 écus</strong> / unité)</span>
+                    <span>🥩 Viande de sanglier (<strong>10 sous</strong> / unité)</span>
                     <button class="action-btn" id="btn-sell-meat" style="padding:5px 12px; font-size:0.84rem;">Vendre la viande</button>
                 </div>
                 <div class="trade-row">
@@ -1035,13 +1144,6 @@
                 <div class="trade-row">
                     <span>🦆 Canard sauvage (<strong>1 écu</strong> / unité)</span>
                     <button class="action-btn" id="btn-sell-ducks" style="padding:5px 12px; font-size:0.84rem;">Vendre les canards</button>
-                </div>
-            </div>
-
-            <!-- Sous-menu : ACHETER (En attente des prochains articles) -->
-            <div id="golbute-buy-panel" class="golbute-panel">
-                <div class="trade-row" style="justify-content: center; color: #c9b18c; font-style: italic;">
-                    <span>La boutique d'achat de Golbute est encore vide pour le moment.</span>
                 </div>
             </div>
 
@@ -1381,6 +1483,44 @@
                     <div class="bar-bg" style="height:13px;">
                         <div class="bar-fill" id="vocab-learning-bar" style="width:0%; background:linear-gradient(90deg, #c59b27, #ffd166); transition:none;"></div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRAND LIVRE OUVERT AFFICHÉ À L'ÉCRAN QUAND ON CONSULTE NOTRE GRIMOIRE PERSONNEL -->
+        <div id="open-grimoire-book-modal">
+            <div class="open-book-wrapper">
+                <div class="open-book-top-bar">
+                    <span style="font-size:1.15rem; font-weight:700;">📖 Mon Grimoire Personnel — Recueil de Vocabulaire</span>
+                    <button class="close-btn" id="btn-close-open-grimoire">Refermer le Grimoire [Échap]</button>
+                </div>
+
+                <div class="open-book-spread">
+                    <!-- Page de gauche -->
+                    <div class="book-page">
+                        <div class="book-page-header" id="grimoire-page-left-title">Grimoire de Godefroy — Page I</div>
+                        <div class="book-page-body" id="grimoire-page-left-content">
+                            <p>Cette page est encore vierge.</p>
+                            <p style="font-size:0.95rem; margin-top:8px; color:#6b4423;">Les mots et secrets appris apparaîtront ici prochainement.</p>
+                        </div>
+                        <div class="book-page-num" id="grimoire-page-left-num">— Page 1 —</div>
+                    </div>
+
+                    <!-- Page de droite -->
+                    <div class="book-page">
+                        <div class="book-page-header" id="grimoire-page-right-title">Notes &amp; Lexique — Page II</div>
+                        <div class="book-page-body" id="grimoire-page-right-content">
+                            <p>Cette page est encore vierge.</p>
+                            <p style="font-size:0.95rem; margin-top:8px; color:#6b4423;">Tournez les pages pour parcourir votre recueil.</p>
+                        </div>
+                        <div class="book-page-num" id="grimoire-page-right-num">— Page 2 —</div>
+                    </div>
+                </div>
+
+                <div class="open-book-controls">
+                    <button class="action-btn" id="btn-grimoire-prev-page" style="padding:7px 16px;">⬅ Page précédente</button>
+                    <span id="grimoire-spread-indicator" style="font-family:'Cinzel',serif; color:#f4d58d; font-size:0.9rem;">Pages 1 – 2 sur 6</span>
+                    <button class="action-btn" id="btn-grimoire-next-page" style="padding:7px 16px;">Page suivante ➡</button>
                 </div>
             </div>
         </div>
@@ -2866,29 +3006,29 @@
             shootingStand.add(pennant);
         }
 
-        // UNE SEULE CIBLE DEVANT LE STAND DE TIR, MAIS BIEN PLUS LOIN (à 34m devant le stand : Z = STAND_Z + 34 = -24) !
+        // UNE SEULE CIBLE DEVANT LE STAND DE TIR, BIEN PLUS LOIN (à 95m devant le stand : Z = STAND_Z + 95 = 37) !
         const TARGET_WORLD_X = STAND_X;
-        const TARGET_WORLD_Z = STAND_Z + 34;
+        const TARGET_WORLD_Z = STAND_Z + 95;
         const targetGroundY = getTerrainHeight(TARGET_WORLD_X, TARGET_WORLD_Z);
         const distantTargetStand = new THREE.Group();
         distantTargetStand.position.set(TARGET_WORLD_X, targetGroundY, TARGET_WORLD_Z);
 
-        const targetLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 2.6, 8), matDarkWood);
-        targetLeg.position.y = 1.3;
-        const targetDisc1 = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.14, 20), new THREE.MeshStandardMaterial({ color: 0xf4ebd0 }));
+        const targetLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 3.0, 8), matDarkWood);
+        targetLeg.position.y = 1.5;
+        const targetDisc1 = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.16, 22), new THREE.MeshStandardMaterial({ color: 0xf4ebd0 }));
         targetDisc1.rotation.x = Math.PI / 2;
-        targetDisc1.position.y = 2.45;
-        const targetDisc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.16, 20), matRedFabric);
+        targetDisc1.position.y = 2.8;
+        const targetDisc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.18, 22), matRedFabric);
         targetDisc2.rotation.x = Math.PI / 2;
-        targetDisc2.position.y = 2.45;
-        const targetBullseyeDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.19, 20), matGold);
+        targetDisc2.position.y = 2.8;
+        const targetBullseyeDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.21, 22), matGold);
         targetBullseyeDisc.rotation.x = Math.PI / 2;
-        targetBullseyeDisc.position.y = 2.45;
+        targetBullseyeDisc.position.y = 2.8;
         distantTargetStand.add(targetLeg, targetDisc1, targetDisc2, targetBullseyeDisc);
         forestGroup.add(distantTargetStand);
 
         // Coordonnées exactes du plein centre (bullseye) de la cible lointaine
-        const bullseyeWorldPos = new THREE.Vector3(TARGET_WORLD_X, targetGroundY + 2.45, TARGET_WORLD_Z);
+        const bullseyeWorldPos = new THREE.Vector3(TARGET_WORLD_X, targetGroundY + 2.8, TARGET_WORLD_Z);
 
         forestGroup.add(shootingStand);
         forestColliders.push({ x: STAND_X, z: STAND_Z, r: 4.4 });
@@ -3327,8 +3467,9 @@
             return { group: bGroup, legs, body };
         }
 
+        // Sangliers éloignés du Puy du Fou (PUY_X = 76, PUY_Z = -18) pour qu'ils n'attaquent pas le joueur quand il parle au Vieux !
         const boarHomePositions = [
-            [75, 45], [95, 78], [-82, 72], [18, 108], [88, -32]
+            [96, 68], [108, 95], [-82, 72], [18, 108], [115, 38]
         ];
         boarHomePositions.forEach(([bx, bz]) => {
             const bMesh = createBoarMesh();
@@ -4044,7 +4185,7 @@
             ambientLight.intensity = 0.85;
 
             document.getElementById('location-title').textContent = "La Vallée de Clairval";
-            document.getElementById('location-subtitle').textContent = "Pré Vallonné, Cours d'Eau, Cascade, Grange & Château — Maintenez [T] 4s pour rentrer";
+            document.getElementById('location-subtitle').textContent = "Pré Vallonné, Cours d'Eau, Cascade, Grange & Château — Appuyez sur [C] pour crier";
 
             const spawnY = getTerrainHeight(0, -56.5);
             player.group.position.set(0, spawnY, -56.5);
@@ -4208,9 +4349,93 @@
             chestCategoriesGrid.style.display = 'grid';
         });
 
+        // ==========================================
+        // 9-A. GRAND LIVRE OUVERT EN PLEIN ÉCRAN (MON GRIMOIRE PERSONNEL AVEC PAGES TOURNABLES)
+        // ==========================================
+        let isOpenGrimoireBookModalOpen = false;
+        let currentGrimoireSpread = 0;
+        const grimoireBookPages = [
+            {
+                title: "Chapitre I — Vocabulaire d'Antan",
+                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Les mots anciens appris dans vos grimoires s'inscriront ici à l'encre brune.</p>`
+            },
+            {
+                title: "Chapitre I — Expressions & Patois",
+                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Tournez les pages avec les boutons ci-dessous pour parcourir votre grimoire.</p>`
+            },
+            {
+                title: "Chapitre II — Secrets de Clairval",
+                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Emplacement réservé aux futures découvertes de Godefroy.</p>`
+            },
+            {
+                title: "Chapitre II — Chroniques de la Vallée",
+                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Emplacement réservé aux récits du village.</p>`
+            },
+            {
+                title: "Chapitre III — Notes de Foutraque",
+                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Emplacement réservé aux prochains parchemins.</p>`
+            },
+            {
+                title: "Chapitre III — Index Royal",
+                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Dernière page du recueil.</p>`
+            }
+        ];
+
+        function renderPersonalGrimoireSpread() {
+            const totalSpreads = Math.ceil(grimoireBookPages.length / 2);
+            currentGrimoireSpread = Math.max(0, Math.min(totalSpreads - 1, currentGrimoireSpread));
+
+            const leftIdx = currentGrimoireSpread * 2;
+            const rightIdx = leftIdx + 1;
+            const leftPage = grimoireBookPages[leftIdx];
+            const rightPage = grimoireBookPages[rightIdx];
+
+            document.getElementById('grimoire-page-left-title').textContent = leftPage ? leftPage.title : '';
+            document.getElementById('grimoire-page-left-content').innerHTML = leftPage ? leftPage.body : '';
+            document.getElementById('grimoire-page-left-num').textContent = `— Page ${leftIdx + 1} —`;
+
+            document.getElementById('grimoire-page-right-title').textContent = rightPage ? rightPage.title : '';
+            document.getElementById('grimoire-page-right-content').innerHTML = rightPage ? rightPage.body : '';
+            document.getElementById('grimoire-page-right-num').textContent = `— Page ${rightIdx + 1} —`;
+
+            document.getElementById('grimoire-spread-indicator').textContent = `Pages ${leftIdx + 1} – ${rightIdx + 1} sur ${grimoireBookPages.length}`;
+            document.getElementById('btn-grimoire-prev-page').disabled = (currentGrimoireSpread === 0);
+            document.getElementById('btn-grimoire-next-page').disabled = (currentGrimoireSpread >= totalSpreads - 1);
+        }
+
+        function openPersonalGrimoireBookModal() {
+            isOpenGrimoireBookModalOpen = true;
+            currentGrimoireSpread = 0;
+            renderPersonalGrimoireSpread();
+            document.getElementById('open-grimoire-book-modal').style.display = 'flex';
+        }
+
+        function closePersonalGrimoireBookModal() {
+            isOpenGrimoireBookModalOpen = false;
+            document.getElementById('open-grimoire-book-modal').style.display = 'none';
+        }
+
         document.getElementById('btn-open-personal-grimoire').addEventListener('click', () => {
-            const box = document.getElementById('personal-grimoire-box');
-            box.style.display = box.style.display === 'none' ? 'block' : 'none';
+            openPersonalGrimoireBookModal();
+        });
+
+        document.getElementById('btn-close-open-grimoire').addEventListener('click', () => {
+            closePersonalGrimoireBookModal();
+        });
+
+        document.getElementById('btn-grimoire-prev-page').addEventListener('click', () => {
+            if (currentGrimoireSpread > 0) {
+                currentGrimoireSpread -= 1;
+                renderPersonalGrimoireSpread();
+            }
+        });
+
+        document.getElementById('btn-grimoire-next-page').addEventListener('click', () => {
+            const totalSpreads = Math.ceil(grimoireBookPages.length / 2);
+            if (currentGrimoireSpread < totalSpreads - 1) {
+                currentGrimoireSpread += 1;
+                renderPersonalGrimoireSpread();
+            }
         });
 
         function openChestModal() {
@@ -4444,9 +4669,59 @@
             povNockedArrow.position.z = pullAmount * 0.34;
         }
 
+        // ==========================================
+        // 9-QUATER. BRUITAGES LOCAUX (.MP3) & MUSIQUES UDIO DE GWENDOLINE
+        // ==========================================
+        const sfx = {
+            attack: new Audio('Attaquer.mp3'),
+            drawBow: new Audio('Bander_arc.mp3'),
+            shootArrow: new Audio('Flèche_décochée.mp3'),
+            drinkBeer: new Audio('Boire_bière.mp3'),
+            burps: [
+                new Audio('Burp_1.mp3'),
+                new Audio('Burp_2.mp3'),
+                new Audio('Burp_4.mp3'),
+                new Audio('Burp_5.mp3')
+            ],
+            hahas: [
+                new Audio('HAHA_1.mp3'),
+                new Audio('HAHA_2.mp3')
+            ]
+        };
+
+        function playSound(audioObj) {
+            if (!audioObj) return;
+            try {
+                audioObj.pause();
+                audioObj.currentTime = 0;
+                audioObj.play().catch(() => {});
+            } catch (err) {}
+        }
+
+        function stopSound(audioObj) {
+            if (!audioObj) return;
+            try {
+                audioObj.pause();
+                audioObj.currentTime = 0;
+            } catch (err) {}
+        }
+
+        function playRandomBurpSound() {
+            const list = sfx.burps;
+            const chosen = list[Math.floor(Math.random() * list.length)];
+            playSound(chosen);
+        }
+
+        function playRandomHahaSound() {
+            const list = sfx.hahas;
+            const chosen = list[Math.floor(Math.random() * list.length)];
+            playSound(chosen);
+        }
+
         function releaseBowArrow() {
             if (!isDuckHuntOpen || !isDrawingBow) return;
             isDrawingBow = false;
+            stopSound(sfx.drawBow);
 
             if (besaceArrows <= 0 || bowDrawPower < 0.99) {
                 bowDrawPower = 0;
@@ -4455,6 +4730,9 @@
                 crosshairRingEl.style.borderColor = 'rgba(255, 234, 173, 0.9)';
                 return;
             }
+
+            // Son de la flèche décochée !
+            playSound(sfx.shootArrow);
 
             bowDrawPower = 0;
             updateBowStringGeometry(0);
@@ -4474,24 +4752,24 @@
             const bowWorldPos = new THREE.Vector3();
             povBowGroup.getWorldPosition(bowWorldPos);
             const startPos = bowWorldPos.lerp(camera.position.clone().add(dir.clone().multiplyScalar(0.55)), 0.7);
-            const targetPoint = camera.position.clone().add(dir.clone().multiplyScalar(45));
+            const targetPoint = camera.position.clone().add(dir.clone().multiplyScalar(95));
             const flightDir = targetPoint.sub(startPos).normalize();
 
             arrowMesh.position.copy(startPos);
             arrowMesh.lookAt(startPos.clone().add(flightDir));
             forestGroup.add(arrowMesh);
 
-            // Vitesse fulgurante (165 m/s) pour que la flèche arrive quasi instantanément sur le canard !
+            // Vitesse fulgurante (165 m/s) pour que la flèche arrive vite sur les canards et jusqu'à la cible très éloignée (95m) !
             const speed = 165;
             flyingArrows.push({
                 mesh: arrowMesh,
                 vel: flightDir.multiplyScalar(speed),
-                life: 2.2
+                life: 3.5
             });
         }
 
         // ==========================================
-        // 10. ANIMATION 3D : BOIRE UNE BIÈRE AU COMPTOIR
+        // 10. ANIMATION 3D : BOIRE UNE BIÈRE AU COMPTOIR (+ SON BOIRE_BIÈRE & BURP JUSTE APRÈS)
         // ==========================================
         let isDrinkingAnim = false;
         let drinkAnimTimer = 0;
@@ -4501,6 +4779,9 @@
             closeDialogue();
             isDrinkingAnim = true;
             drinkAnimTimer = 0;
+
+            // Lancer le son Boire_bière.mp3 pendant qu'on boit la bière !
+            playSound(sfx.drinkBeer);
 
             // Place Godefroy face à Golbute devant le comptoir (à z = -3.85 pour être hors de la boîte de collision du bar !)
             player.group.position.set(1.5, 0, -3.85);
@@ -4696,19 +4977,17 @@
         }
 
         // ==========================================
-        // 12. INTERACTIONS & MENU SOIGNÉ DE GOLBUTE / GWENDOLINE (VENDRE, ACHETER & QUÊTES)
+        // 12. INTERACTIONS & MENU SOIGNÉ DE GOLBUTE / GWENDOLINE (VENDRE & QUÊTES UNIQUEMENT, SANS BOUTON ACHETER)
         // ==========================================
         const dialogueActionsEl = document.getElementById('dialogue-actions');
         const gwendolineActionsEl = document.getElementById('gwendoline-actions');
         const dialogueBetActionsEl = document.getElementById('dialogue-bet-actions');
         const golbuteSellPanelEl = document.getElementById('golbute-sell-panel');
-        const golbuteBuyPanelEl = document.getElementById('golbute-buy-panel');
         const questsPanelEl = document.getElementById('quests-panel');
 
         function hideAllGolbuteSubPanels() {
             dialogueBetActionsEl.style.display = 'none';
             golbuteSellPanelEl.style.display = 'none';
-            golbuteBuyPanelEl.style.display = 'none';
             if (questsPanelEl) questsPanelEl.style.display = 'none';
             if (gwendolineActionsEl) gwendolineActionsEl.style.display = 'none';
         }
@@ -4746,12 +5025,6 @@
             dialogueText.textContent = `« Voyons ce que tu as dans ta besace : ${besaceMeat} viande(s) de sanglier, ${besaceWood} bois et ${besaceDucks} canard(s). Que me vends-tu ? »`;
         });
 
-        document.getElementById('btn-tab-buy').addEventListener('click', () => {
-            hideAllGolbuteSubPanels();
-            golbuteBuyPanelEl.style.display = 'flex';
-            dialogueText.textContent = "« Ma réserve d'articles spéciaux arrive bientôt, Godefroy ! Reviens me voir d'ici peu. »";
-        });
-
         document.getElementById('btn-tab-quests').addEventListener('click', () => {
             hideAllGolbuteSubPanels();
             questsPanelEl.style.display = 'flex';
@@ -4763,63 +5036,83 @@
             dialogueText.textContent = "« J'aurai bientôt des ballades et des quêtes à te confier, Godefroy ! »";
         });
 
-        // SYSTÈME AUDIO DE GWENDOLINE (Pistes musicales du jeu + Musique de 30s quand on tue un sanglier)
+        // SYSTÈME AUDIO DE GWENDOLINE : Les 5 musiques Udio du jeu !
         const gwendolineTracks = [
-            { name: "Ballade du Sanglier Doré (Piste 1)", src: "" },
-            { name: "Complainte de Clairval (Piste 2)", src: "" },
-            { name: "Gigue de la Mandoline (Piste 3)", src: "" },
-            { name: "Silence (Musique coupée)", src: "" }
+            {
+                name: "Whispers of the Glen v2.1 (Piste 1)",
+                src: "https://storage.googleapis.com/udio-artifacts-c33fe3ba-3ffe-471f-92c8-5dfef90b3ea3/samples/74257d0f65b5428287340eb1d9c57f92/1/The%2520Untitled.mp3"
+            },
+            {
+                name: "Echoes of the Glen v1.1 (Piste 2)",
+                src: "https://storage.googleapis.com/udio-artifacts-c33fe3ba-3ffe-471f-92c8-5dfef90b3ea3/samples/97d10dabd0a147ceb54d4f47cb492c94/1/The%2520Untitled.mp3"
+            },
+            {
+                name: "Whispers of the Glen v2.2 (Piste 3)",
+                src: "https://storage.googleapis.com/udio-artifacts-c33fe3ba-3ffe-471f-92c8-5dfef90b3ea3/samples/d713301c750f4dde96c957177c109324/2/The%2520Untitled.mp3"
+            },
+            {
+                name: "Whispers of the Emerald Isles (Piste 4)",
+                src: "https://storage.googleapis.com/udio-artifacts-c33fe3ba-3ffe-471f-92c8-5dfef90b3ea3/samples/941894b0d1fe4a6aa6bccadc3cffc7b9/2/The%2520Untitled.mp3"
+            },
+            {
+                name: "Son médiéval 1 (Piste 5)",
+                src: "https://storage.googleapis.com/udio-artifacts-c33fe3ba-3ffe-471f-92c8-5dfef90b3ea3/samples/950efe9b93934e2187c42109b5e89092/2/The%2520Untitled.mp3"
+            },
+            {
+                name: "Silence (Musique coupée)",
+                src: ""
+            }
         ];
         let currentMusicTrackIdx = 0;
+        let hasStartedBgMusicOnce = false;
         const bgMusicAudio = new Audio();
         bgMusicAudio.loop = true;
-        const boarVictoryAudio = new Audio();
-        let boarVictoryMusicTimeout = null;
+        bgMusicAudio.volume = 0.48;
 
         function playCurrentGwendolineTrack() {
             const track = gwendolineTracks[currentMusicTrackIdx];
             if (track && track.src) {
-                bgMusicAudio.src = track.src;
+                if (bgMusicAudio.src !== track.src) {
+                    bgMusicAudio.src = track.src;
+                }
                 bgMusicAudio.play().catch(() => {});
             } else {
                 bgMusicAudio.pause();
             }
         }
 
-        function playBoarVictoryMusic30s() {
-            // Se lance automatiquement pendant ~30s lorsqu'on tue un sanglier !
-            if (boarVictoryAudio.src) {
-                bgMusicAudio.pause();
-                boarVictoryAudio.currentTime = 0;
-                boarVictoryAudio.play().catch(() => {});
-                if (boarVictoryMusicTimeout) clearTimeout(boarVictoryMusicTimeout);
-                boarVictoryMusicTimeout = setTimeout(() => {
-                    boarVictoryAudio.pause();
-                    playCurrentGwendolineTrack();
-                }, 30000);
+        function ensureBgMusicStarted() {
+            if (!hasStartedBgMusicOnce) {
+                hasStartedBgMusicOnce = true;
+                playCurrentGwendolineTrack();
             }
         }
 
         document.getElementById('btn-gwendoline-music').addEventListener('click', () => {
+            hasStartedBgMusicOnce = true;
             currentMusicTrackIdx = (currentMusicTrackIdx + 1) % gwendolineTracks.length;
             const track = gwendolineTracks[currentMusicTrackIdx];
             playCurrentGwendolineTrack();
-            dialogueText.textContent = `« 🎵 Je change d'air sur ma mandoline : "${track.name}" ! (En attente de tes fichiers audio !) »`;
+            if (track.src) {
+                dialogueText.textContent = `« 🎵 Je change d'air sur ma mandoline : "${track.name}" ! »`;
+            } else {
+                dialogueText.textContent = `« 🔇 Je pose les doigts sur les cordes de ma mandoline (Musique coupée). »`;
+            }
         });
 
-        // VENDRE : 1 sanglier = 2 écus
+        // VENDRE : La viande de sanglier vaut 10 sous (10 écus) !
         document.getElementById('btn-sell-meat').addEventListener('click', () => {
             if (besaceMeat <= 0) {
                 dialogueText.textContent = "« Tu n'as aucune viande de sanglier dans ta besace ! Va chasser les sangliers dans la vallée. »";
                 return;
             }
             const qty = besaceMeat;
-            const earned = qty * 2; // 1 sanglier = 2 écus
+            const earned = qty * 10; // 1 viande de sanglier = 10 sous (écus)
             besaceMeat = 0;
             playerEcus += earned;
             updateBesaceUI();
             updateGoldUI();
-            dialogueText.textContent = `« Marché conclu ! Je te rachète ${qty} viande(s) de sanglier (2 écus l'unité) pour +${earned} écus ! »`;
+            dialogueText.textContent = `« Marché conclu ! Je te rachète ${qty} viande(s) de sanglier (10 sous l'unité) pour +${earned} sous ! »`;
         });
 
         // VENDRE : Bois coupé
@@ -4898,7 +5191,7 @@
                 z: -4.2,
                 radius: 2.4,
                 dialogues: [
-                    "« Holà Godefroy ! Que dirais-tu d'une bonne bière, d'une partie de Glisser de Chope, ou de faire affaire (Vendre / Acheter) ? »"
+                    "« Holà Godefroy ! Que dirais-tu d'une bonne bière, d'une partie de Curling de Golbute, ou de me vendre le fruit de ta chasse ? »"
                 ],
                 index: 0
             },
@@ -5014,11 +5307,12 @@
         }
 
         function triggerPlayerAttack() {
-            if (isAttacking || attackCooldownTimer > 0 || isDialogueOpen || isChestOpen || isAtelierOpen || isDuckHuntOpen || isBeerGameOpen || isDrinkingAnim) return;
+            if (isAttacking || attackCooldownTimer > 0 || isDialogueOpen || isChestOpen || isOpenGrimoireBookModalOpen || isAtelierOpen || isDuckHuntOpen || isBeerGameOpen || isDrinkingAnim) return;
             isAttacking = true;
             attackAnimTimer = 0;
             attackCooldownTimer = ATTACK_COOLDOWN;
             attackHitDelivered = false;
+            playSound(sfx.attack);
         }
 
         // Exécuté au moment précis de l'impact du coup (p >= 0.42 de l'animation de frappe)
@@ -5066,15 +5360,15 @@
                     closestBoar.respawnTimer = 25.0;
                     document.getElementById('boar-hud').style.display = 'none';
 
-                    // +1 viande de sanglier dans la besace (revendable 2 écus à Golbute) + musique automatique (~30s) !
+                    // +1 viande de sanglier dans la besace (revendable 10 sous à Golbute) + lance automatiquement un HAHA !
                     besaceMeat += 1;
                     updateBesaceUI();
-                    playBoarVictoryMusic30s();
+                    playRandomHahaSound();
                 }
                 return;
             }
 
-            // 2. Sinon, vérifier si on frappe un arbre pour couper du bois (300 PV par arbre)
+            // 2. Sinon, vérifier si on frappe un arbre pour couper du bois (50 PV par arbre)
             let closestTree = null;
             let minDist = 3.4;
 
@@ -5115,8 +5409,16 @@
         }
 
         window.addEventListener('keydown', (e) => {
+            ensureBgMusicStarted();
             const k = e.key.toLowerCase();
             keys[k] = true;
+
+            if (isOpenGrimoireBookModalOpen) {
+                if (k === 'escape') {
+                    closePersonalGrimoireBookModal();
+                }
+                return;
+            }
 
             if (isDuckHuntOpen) {
                 if (k === 'escape') {
@@ -5157,6 +5459,10 @@
                 triggerPlayerAttack();
                 return;
             }
+            if (k === 'c' && !isDialogueOpen && !isChestOpen && !isAtelierOpen && !isDrinkingAnim) {
+                playRandomHahaSound();
+                return;
+            }
             if (k === 'e' && !isDrinkingAnim) {
                 handleInteraction();
             }
@@ -5173,13 +5479,15 @@
         let prevMouse = { x: 0, y: 0 };
 
         window.addEventListener('mousedown', (e) => {
-            if (e.target.closest('#chest-modal') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
+            ensureBgMusicStarted();
+            if (e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
                 return;
             }
             if (isDuckHuntOpen && e.button === 0) {
                 if (besaceArrows > 0) {
                     isDrawingBow = true;
                     bowDrawPower = 0;
+                    playSound(sfx.drawBow);
                 }
                 return;
             }
@@ -5397,6 +5705,18 @@
         const clock = new THREE.Clock();
         let waterDamageTimer = 0;
 
+        // Interactable persistant du Vieux du Puy du Fou avec ses 2 répliques possibles !
+        const puyDuFouNpcInteractable = {
+            type: 'npc',
+            name: 'Le Vieux du Puy du Fou',
+            prompt: 'Parler au Vieux du Puy du Fou',
+            dialogues: [
+                "« Dans 500 ans il y aura un data center ici, et les jeunes n'auront plus de retraites. »",
+                "« Les sangliers me parlent parfois. »"
+            ],
+            index: 0
+        };
+
         function animate() {
             requestAnimationFrame(animate);
 
@@ -5434,7 +5754,7 @@
             }
 
             // ------------------------------------------
-            // A. ANIMATION 3D : BOIRE UNE BIÈRE
+            // A. ANIMATION 3D : BOIRE UNE BIÈRE (+ BURP JUSTE APRÈS !)
             // ------------------------------------------
             if (isDrinkingAnim) {
                 drinkAnimTimer += dt;
@@ -5457,6 +5777,8 @@
                     playerDrinkingMug.visible = false;
                     player.rightArm.rotation.x = 0;
                     player.headGroup.rotation.x = 0;
+                    stopSound(sfx.drinkBeer);
+                    playRandomBurpSound();
                 }
             }
 
@@ -5556,18 +5878,18 @@
                     duckSpawnTimer = 1.9 + Math.random() * 1.4;
                 }
 
-                // Mise à jour des flèches tirées en 3D (très haute vitesse et trajectoire quasi tendue !)
+                // Mise à jour des flèches tirées en 3D (très haute vitesse et trajectoire quasi tendue jusqu'à la cible éloignée à 95m !)
                 for (let i = flyingArrows.length - 1; i >= 0; i--) {
                     const arr = flyingArrows[i];
                     arr.life -= dt;
-                    arr.vel.y -= 1.2 * dt; // Très faible chute pour que la flèche file droit et vite sur le canard !
+                    arr.vel.y -= 0.25 * dt; // Très faible chute pour que la flèche atteigne la cible lointaine (95m) et les canards !
                     const nextPos = arr.mesh.position.clone().addScaledVector(arr.vel, dt);
                     arr.mesh.lookAt(nextPos);
                     arr.mesh.position.copy(nextPos);
 
                     // 1. Vérifier si la flèche touche le PLEIN CENTRE de la cible lointaine (+10 écus une seule fois !)
                     let hitDistantBullseye = false;
-                    if (arr.mesh.position.distanceTo(bullseyeWorldPos) < 0.72) {
+                    if (arr.mesh.position.distanceTo(bullseyeWorldPos) < 1.15) {
                         hitDistantBullseye = true;
                         if (!hasWonBullseyeBonus) {
                             hasWonBullseyeBonus = true;
@@ -5716,23 +6038,7 @@
                     fd.mesh.scale.set(s, s, s);
                 }
 
-                // 2. Maintenir la touche T pendant 4 secondes pour rentrer à la taverne
-                const tpBox = document.getElementById('teleport-bar-box');
-                if (keys['t'] && !isDialogueOpen && !isChestOpen && !isDuckHuntOpen) {
-                    teleportHoldTime += dt;
-                    tpBox.style.display = 'flex';
-                    document.getElementById('tp-timer-text').textContent = Math.min(4.0, teleportHoldTime).toFixed(1);
-                    document.getElementById('tp-progress-fill').style.width = `${Math.min(100, (teleportHoldTime / 4.0) * 100)}%`;
-                    if (teleportHoldTime >= 4.0) {
-                        teleportHoldTime = 0;
-                        enterTavernZone();
-                    }
-                } else {
-                    teleportHoldTime = 0;
-                    tpBox.style.display = 'none';
-                }
-
-                // 3. Masquer la barre de vie de la cible après quelques secondes sans frapper
+                // 2. Masquer la barre de vie de la cible après quelques secondes sans frapper
                 if (treeHudTimer > 0) {
                     treeHudTimer -= dt;
                     if (treeHudTimer <= 0) {
@@ -5740,7 +6046,7 @@
                     }
                 }
 
-                // 4. Vibration des arbres quand on tape dessus pour couper du bois
+                // 3. Vibration des arbres quand on tape dessus pour couper du bois
                 for (const tree of choppableTrees) {
                     if (tree.chopped) continue;
                     if (tree.shakeTimer > 0) {
@@ -5755,7 +6061,7 @@
                     }
                 }
 
-                // 5. IA DES SANGLIERS SAUVAGES : Salves de charges rapides en ligne droite (20 PV de dégâts par charge)
+                // 4. IA DES SANGLIERS SAUVAGES : Salves de charges rapides en ligne droite (20 PV de dégâts par charge)
                 const px = player.group.position.x;
                 const pz = player.group.position.z;
 
@@ -5763,14 +6069,14 @@
                 vieuxDuPuy.headGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.3;
                 shepherdNPC.headGroup.rotation.y = Math.cos(elapsed * 0.7) * 0.35;
 
-                // CHAQUE SECONDE PASSÉE DANS L'EAU NOUS ENLÈVE 5 PV !
+                // CHAQUE SECONDE PASSÉE DANS L'EAU NOUS ENLÈVE 10 PV !
                 const onWoodenBridge = (Math.abs(pz - (-15)) < 2.8 && Math.abs(px - bridgeX) < 11.8);
                 const inRiverStream = (!onWoodenBridge && pz >= WATERFALL_Z - 2 && Math.abs(px - getRiverCenterX(pz)) < 6.5);
                 if (inRiverStream && !isDuckHuntOpen) {
                     waterDamageTimer += dt;
                     if (waterDamageTimer >= 1.0) {
                         waterDamageTimer -= 1.0;
-                        playerHp = Math.max(0, playerHp - 5);
+                        playerHp = Math.max(0, playerHp - 10);
                         updateHpUI();
                         flashDamageScreen();
                         if (playerHp <= 0) {
@@ -5782,6 +6088,8 @@
                 } else {
                     waterDamageTimer = 0;
                 }
+
+                const isNearPuyDuFou = Math.hypot(px - PUY_X, pz - PUY_Z) < 22.0;
 
                 for (const boar of wildBoars) {
                     if (!boar.alive) {
@@ -5805,8 +6113,8 @@
                     const distToPlayer = Math.hypot(px - bx, pz - bz);
 
                     if (boar.state === 'idle') {
-                        // Les sangliers nous détectent de plus loin (< 36m) pour être bien plus récalcitrants !
-                        if (distToPlayer < 36.0 && !isDuckHuntOpen) {
+                        // Les sangliers nous détectent de plus loin (< 36m), sauf quand on parle au Vieux du Puy du Fou !
+                        if (distToPlayer < 36.0 && !isDuckHuntOpen && !isNearPuyDuFou) {
                             boar.state = 'windup';
                             boar.stateTimer = 0.6; // Gratte le sol avant de foncer tout droit
                             const dx = px - bx;
@@ -6124,15 +6432,7 @@
                         prompt: 'Ouvrir le Vieux Coffre de la Grange (Grimoire)'
                     };
                 } else if (Math.hypot(px - (PUY_X - 1.2), pz - PUY_Z) < 4.8) {
-                    activeInteractable = {
-                        type: 'npc',
-                        name: 'Le Vieux du Puy du Fou',
-                        prompt: 'Parler au Vieux du Puy du Fou',
-                        dialogues: [
-                            "« Dans 500 ans il y aura un data center ici, et les jeunes n'auront plus de retraites. »"
-                        ],
-                        index: 0
-                    };
+                    activeInteractable = puyDuFouNpcInteractable;
                 } else if (Math.hypot(px - SHEPHERD_X, pz - SHEPHERD_Z) < 4.5) {
                     activeInteractable = {
                         type: 'npc',
