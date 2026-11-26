@@ -588,18 +588,19 @@
         }
 
         /* ==========================================
-           BESACE EN BAS À DROITE (VIANDE & BOIS)
+           BESACE EN BAS À DROITE (ÉCUS, BOIS & VIANDE CLIQUABLE)
            ========================================== */
         #besace-box {
             position: absolute;
             bottom: 20px;
             right: 20px;
-            background: rgba(24, 16, 10, 0.92);
+            background: rgba(24, 16, 10, 0.94);
             border: 2px solid #9c7325;
             border-radius: 8px;
             padding: 12px 16px;
             box-shadow: 0 6px 20px rgba(0,0,0,0.8), inset 0 0 14px rgba(0,0,0,0.6);
-            min-width: 195px;
+            min-width: 215px;
+            pointer-events: auto;
         }
 
         .besace-title {
@@ -619,9 +620,39 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.92rem;
+            font-size: 0.93rem;
             color: #e6d4b2;
-            padding: 3px 0;
+            padding: 4px 0;
+        }
+
+        .besace-meat-toggle {
+            cursor: pointer;
+            border-radius: 5px;
+            padding: 4px 6px;
+            margin: 2px -6px 0 -6px;
+            transition: background 0.15s ease;
+        }
+
+        .besace-meat-toggle:hover {
+            background: rgba(212, 162, 56, 0.18);
+        }
+
+        #meat-details-panel {
+            display: none;
+            margin-top: 4px;
+            padding: 6px 8px;
+            background: rgba(14, 9, 5, 0.85);
+            border: 1px solid rgba(197, 155, 39, 0.3);
+            border-radius: 6px;
+        }
+
+        .meat-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84rem;
+            color: #d8c39e;
+            padding: 2px 0;
         }
 
         .besace-count {
@@ -1088,12 +1119,11 @@
             <div class="bar-bg"><div class="bar-fill hp" id="boar-hp-bar" style="background: linear-gradient(90deg, #2d6a4f, #52b788);"></div></div>
         </div>
 
-        <!-- CARTE DES STATISTIQUES EN HAUT À GAUCHE -->
+        <!-- CARTE DES STATISTIQUES & ÉQUIPEMENTS EN HAUT À GAUCHE -->
         <div class="player-card">
             <div class="player-header">
                 <div class="player-name">
-                    <span>Godefroy</span>
-                    <span class="player-role">Paysan</span>
+                    <span style="font-size: 1.02rem;">Froutraque le Truculent</span>
                 </div>
                 <div class="level-badge">Niveau <span id="level-count">0</span></div>
             </div>
@@ -1103,58 +1133,76 @@
                 <div class="bar-bg"><div class="bar-fill hp" id="hp-bar"></div></div>
             </div>
 
+            <!-- Liste simple de chaque équipement équipé avec sa statistique et son émoji -->
             <div class="stat-line">
-                <span>⚔️ Dégâts par coup</span>
-                <span class="stat-val" id="damage-count">1</span>
+                <span id="hud-eq-weapon-name">Mains nues</span>
+                <span class="stat-val" id="hud-eq-weapon-stat">1 ⚔️</span>
             </div>
-
-            <div class="stats-row">
-                <div class="ecus-badge">
-                    <span>🪙 Écus :</span>
-                    <span id="gold-count">0</span>
-                </div>
-                <span id="purse-status" style="font-size: 0.82rem; color: #b79c78; font-style: italic;">Bourse vide</span>
+            <div class="stat-line" id="hud-eq-quiver-row" style="display:none;">
+                <span id="hud-eq-quiver-name">Carquois</span>
+                <span class="stat-val" id="hud-eq-quiver-stat">0/10 ➶</span>
             </div>
+            <div class="stat-line">
+                <span id="hud-eq-helmet-name">Pas de casque</span>
+                <span class="stat-val" id="hud-eq-helmet-stat">0/s 💚</span>
+            </div>
+            <div class="stat-line">
+                <span id="hud-eq-vest-name">Veste de gueux</span>
+                <span class="stat-val" id="hud-eq-vest-stat">100 ❤️</span>
+            </div>
+            <div class="stat-line">
+                <span id="hud-eq-pants-name">Pantalon normal</span>
+                <span class="stat-val" id="hud-eq-pants-stat">+0% 👟</span>
+            </div>
+            <span id="damage-count" style="display:none;">1</span>
+            <span id="purse-status" style="display:none;">Bourse vide</span>
+            <span id="arrow-count" style="display:none;">0 / 10</span>
         </div>
 
         <div class="controls-box" id="controls-box">
             <h3>Commandes RPG</h3>
             <div><span class="key">Flèches ↑ ↓ ← →</span> : Se déplacer</div>
-            <div><span class="key">↑ (maintenu 1s)</span> : Course rapide (+50%)</div>
+            <div><span class="key">↑ (maintenu 1s)</span> : Courir</div>
             <div><span class="key">Espace</span> : Attaquer / Mode Tir (Arc) &nbsp;|&nbsp; <span class="key">E</span> : Interagir</div>
             <div><span class="key">C</span> : Crier</div>
         </div>
 
-        <!-- MENU BESACE EN BAS À DROITE -->
+        <!-- MENU RESSOURCES EN BAS À DROITE (ÉCUS, BOIS & VIANDE CLIQUABLE EN DÉTAIL) -->
         <div id="besace-box">
             <div class="besace-title">🎒 Besace</div>
             <div class="besace-item">
-                <span>🥩 Viande de sanglier</span>
-                <span class="besace-count" id="meat-count">0</span>
-            </div>
-            <div class="besace-item" id="red-meat-row" style="display:none;">
-                <span style="color:#ff758f;">🥩 Sanglier énervé (50 🪙)</span>
-                <span class="besace-count" id="red-meat-count" style="color:#ff758f;">0</span>
-            </div>
-            <div class="besace-item" id="royal-meat-row" style="display:none;">
-                <span style="color:#ffd166;">👑 Sanglier royal (150 🪙)</span>
-                <span class="besace-count" id="royal-meat-count" style="color:#ffd166;">0</span>
-            </div>
-            <div class="besace-item" id="goblin-meat-row" style="display:none;">
-                <span style="color:#70e000;">👺 Gobelin (180 🪙)</span>
-                <span class="besace-count" id="goblin-meat-count" style="color:#70e000;">0</span>
+                <span>🪙 Écus</span>
+                <span class="besace-count" id="gold-count">0</span>
             </div>
             <div class="besace-item">
-                <span>🪵 Bois trouvé</span>
+                <span>🪵 Bois</span>
                 <span class="besace-count" id="wood-count">0</span>
             </div>
-            <div class="besace-item">
-                <span>🏹 Flèches (Carquois)</span>
-                <span class="besace-count" id="arrow-count">0 / 10</span>
+            <div class="besace-item besace-meat-toggle" id="besace-meat-toggle" title="Cliquez pour afficher le détail des viandes">
+                <span>🥩 Viande <small id="meat-toggle-arrow" style="color:#f4c44e; font-size:0.78rem;">▾</small></span>
+                <span class="besace-count" id="total-meat-count">0</span>
             </div>
-            <div class="besace-item">
-                <span>🦆 Viande de canard</span>
-                <span class="besace-count" id="duck-count">0</span>
+            <div id="meat-details-panel">
+                <div class="meat-detail-row">
+                    <span>🦆 Canard (1 🪙)</span>
+                    <span class="besace-count" id="duck-count">0</span>
+                </div>
+                <div class="meat-detail-row">
+                    <span>🐗 Sanglier (10 🪙)</span>
+                    <span class="besace-count" id="meat-count">0</span>
+                </div>
+                <div class="meat-detail-row" id="red-meat-row">
+                    <span style="color:#ff758f;">🐗 Sanglier énervé (50 🪙)</span>
+                    <span class="besace-count" id="red-meat-count" style="color:#ff758f;">0</span>
+                </div>
+                <div class="meat-detail-row" id="royal-meat-row">
+                    <span style="color:#ffd166;">👑 Sanglier royal (150 🪙)</span>
+                    <span class="besace-count" id="royal-meat-count" style="color:#ffd166;">0</span>
+                </div>
+                <div class="meat-detail-row" id="goblin-meat-row">
+                    <span style="color:#70e000;">👺 Gobelin (180 🪙)</span>
+                    <span class="besace-count" id="goblin-meat-count" style="color:#70e000;">0</span>
+                </div>
             </div>
         </div>
 
@@ -2702,38 +2750,131 @@
                 playerEquippedClub.add(sGroup);
             } else if (weaponId === 'hache_sanglante' || weaponId === 'hache_ich' || weaponId === 'hache_lumiere') {
                 const aGroup = new THREE.Group();
-                let bladeColor = 0xc1121f, emissiveColor = 0x590d11, shaftMat = matDarkWood;
+                let bladeColor = 0xb10f1e, edgeColor = 0xff4d6d, emissiveColor = 0x640d14, gemColor = 0xff0a54;
+                let shaftMat = matDarkWood;
+                let collarMat = matGold;
+
                 if (weaponId === 'hache_ich') {
-                    bladeColor = 0x2dc653;
-                    emissiveColor = 0x10451d;
-                    shaftMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.7 });
+                    bladeColor = 0x154d27;
+                    edgeColor = 0x52b788;
+                    emissiveColor = 0x1b4332;
+                    gemColor = 0x70e000;
+                    shaftMat = new THREE.MeshStandardMaterial({ color: 0x121316, roughness: 0.55, metalness: 0.35 });
+                    collarMat = new THREE.MeshStandardMaterial({ color: 0xc0c8d2, metalness: 0.85, roughness: 0.2 });
                 } else if (weaponId === 'hache_lumiere') {
-                    bladeColor = 0xffe066;
-                    emissiveColor = 0xffb703;
-                    shaftMat = matGold;
+                    bladeColor = 0xffd166;
+                    edgeColor = 0xfff3b0;
+                    emissiveColor = 0xff9f1c;
+                    gemColor = 0xffffff;
+                    shaftMat = new THREE.MeshStandardMaterial({ color: 0xd4a238, metalness: 0.78, roughness: 0.25 });
+                    collarMat = new THREE.MeshStandardMaterial({ color: 0xffe066, emissive: 0x996600, metalness: 0.92, roughness: 0.15 });
                 }
-                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.92, 9), shaftMat);
-                shaft.position.y = 0.46;
-                const matAxeBlade = new THREE.MeshStandardMaterial({
+
+                // Grand manche massif de hache de guerre (1.32m) avec anneaux de prise et pommeau
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.036, 1.32, 12), shaftMat);
+                shaft.position.y = 0.66;
+                shaft.castShadow = true;
+                aGroup.add(shaft);
+
+                const pommel = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), collarMat);
+                pommel.position.y = -0.02;
+                aGroup.add(pommel);
+
+                for (let gy of [0.16, 0.32, 0.48, 0.64]) {
+                    const gripRing = new THREE.Mesh(new THREE.TorusGeometry(0.043, 0.011, 6, 14), collarMat);
+                    gripRing.rotation.x = Math.PI / 2;
+                    gripRing.position.y = gy;
+                    aGroup.add(gripRing);
+                }
+
+                // Douille centrale ornée au sommet du manche
+                const headHub = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.44, 0.17), collarMat);
+                headHub.position.y = 1.02;
+                headHub.castShadow = true;
+                aGroup.add(headHub);
+
+                const matAxeBody = new THREE.MeshStandardMaterial({
                     color: bladeColor,
                     emissive: emissiveColor,
-                    emissiveIntensity: weaponId === 'hache_lumiere' ? 0.95 : 0.45,
-                    metalness: 0.8,
-                    roughness: 0.22
+                    emissiveIntensity: weaponId === 'hache_lumiere' ? 0.78 : 0.45,
+                    metalness: 0.85,
+                    roughness: 0.2
                 });
-                const bladeL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.035), matAxeBlade);
-                bladeL.position.set(0.16, 0.74, 0);
-                const bladeR = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.035), matAxeBlade);
-                bladeR.position.set(-0.16, 0.74, 0);
-                const spikeTop = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 6), matAxeBlade);
-                spikeTop.position.y = 0.98;
-                aGroup.add(shaft, bladeL, bladeR, spikeTop);
+                const matAxeBevel = new THREE.MeshStandardMaterial({
+                    color: edgeColor,
+                    emissive: emissiveColor,
+                    emissiveIntensity: weaponId === 'hache_lumiere' ? 1.05 : 0.65,
+                    metalness: 0.92,
+                    roughness: 0.14
+                });
 
-                if (weaponId === 'hache_lumiere') {
-                    const axeLight = new THREE.PointLight(0xffe066, 1.35, 6.5);
-                    axeLight.position.set(0, 0.8, 0);
-                    aGroup.add(axeLight);
+                // Forme de grand croissant de hache double-tranchant sculptée (orientée dans le plan de frappe Z-Y !)
+                const crescentShape = new THREE.Shape();
+                crescentShape.moveTo(0.06, 0.16);
+                crescentShape.quadraticCurveTo(0.28, 0.32, 0.48, 0.44);
+                crescentShape.quadraticCurveTo(0.66, 0.12, 0.66, -0.02);
+                crescentShape.quadraticCurveTo(0.66, -0.22, 0.46, -0.46);
+                crescentShape.quadraticCurveTo(0.25, -0.30, 0.06, -0.16);
+                crescentShape.closePath();
+
+                const bladeExtrudeGeo = new THREE.ExtrudeGeometry(crescentShape, {
+                    depth: 0.045,
+                    bevelEnabled: true,
+                    bevelThickness: 0.022,
+                    bevelSize: 0.025,
+                    bevelSegments: 2
+                });
+                bladeExtrudeGeo.translate(0, 0, -0.0225);
+
+                // Tranchant biseauté extérieur étincelant
+                const edgeShape = new THREE.Shape();
+                edgeShape.moveTo(0.45, 0.44);
+                edgeShape.quadraticCurveTo(0.69, 0.14, 0.69, -0.02);
+                edgeShape.quadraticCurveTo(0.69, -0.24, 0.43, -0.46);
+                edgeShape.lineTo(0.38, -0.40);
+                edgeShape.quadraticCurveTo(0.58, -0.20, 0.58, -0.02);
+                edgeShape.quadraticCurveTo(0.58, 0.12, 0.39, 0.38);
+                edgeShape.closePath();
+
+                const edgeExtrudeGeo = new THREE.ExtrudeGeometry(edgeShape, {
+                    depth: 0.022,
+                    bevelEnabled: true,
+                    bevelThickness: 0.012,
+                    bevelSize: 0.015,
+                    bevelSegments: 1
+                });
+                edgeExtrudeGeo.translate(0, 0, -0.011);
+
+                // Double lame (avant et arrière) orientée dans le sens du coup
+                for (let dir of [-1, 1]) {
+                    const wingGroup = new THREE.Group();
+                    wingGroup.position.y = 1.02;
+                    wingGroup.rotation.y = dir === 1 ? (Math.PI / 2) : (-Math.PI / 2);
+
+                    const mainWing = new THREE.Mesh(bladeExtrudeGeo, matAxeBody);
+                    mainWing.castShadow = true;
+                    const bevelWing = new THREE.Mesh(edgeExtrudeGeo, matAxeBevel);
+                    wingGroup.add(mainWing, bevelWing);
+                    aGroup.add(wingGroup);
                 }
+
+                // Joyau / Rune lumineuse sertie au cœur des deux faces de la hache
+                const matGem = new THREE.MeshBasicMaterial({ color: gemColor });
+                for (let side of [-1, 1]) {
+                    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), matGem);
+                    gem.position.set(side * 0.075, 1.02, 0);
+                    gem.scale.set(0.45, 1.25, 0.9);
+                    aGroup.add(gem);
+                }
+
+                // Grande pointe de hallebarde au sommet de la hache
+                const spikeCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.1, 10), collarMat);
+                spikeCollar.position.y = 1.28;
+                const spikeTop = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.34, 8), matAxeBevel);
+                spikeTop.position.y = 1.49;
+                spikeTop.castShadow = true;
+                aGroup.add(spikeCollar, spikeTop);
+
                 playerEquippedClub.add(aGroup);
             }
         }
@@ -3399,15 +3540,21 @@
         torchPositions.forEach(([tx, ty, tz]) => {
             const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.65, 6), matDarkWood);
             holder.position.set(tx, ty, tz);
-            const flame = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 7), new THREE.MeshBasicMaterial({ color: 0xff9f1c }));
+            const flame = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 7), new THREE.MeshBasicMaterial({ color: 0xff9f1c }));
             flame.position.set(tx, ty + 0.45, tz);
             caveGroup.add(holder, flame);
-
-            const tLight = new THREE.PointLight(0xff9f1c, 1.15, 22);
-            tLight.position.set(tx * 0.85, ty + 0.6, tz);
-            caveGroup.add(tLight);
-            caveLights.push(tLight);
         });
+
+        // 2 lumières principales dans la grotte (1 dans le couloir + 1 dans la grande salle) pour éviter toute surcharge WebGL !
+        const caveCorridorLight = new THREE.PointLight(0xffad33, 1.45, 32);
+        caveCorridorLight.position.set(0, 4.4, 15);
+        caveGroup.add(caveCorridorLight);
+        caveLights.push({ light: caveCorridorLight, baseInt: 1.45 });
+
+        const caveArenaLight = new THREE.PointLight(0xff9f1c, 1.85, 48);
+        caveArenaLight.position.set(0, 7.2, -12);
+        caveGroup.add(caveArenaLight);
+        caveLights.push({ light: caveArenaLight, baseInt: 1.85 });
 
         // MODÉLISATION 3D DU GOBELIN AU FOND DE LA GRANDE SALLE DE LA GROTTE (200 PV, 100 DÉGÂTS, 180 OR)
         function createGoblinMesh() {
@@ -5032,29 +5179,108 @@
             if (safeWoodEl) safeWoodEl.textContent = chestSafeWood;
         }
 
+        function updateTopLeftEquipmentHUD() {
+            // 1. Arme équipée (ex: "Hache de lumière  110 ⚔️")
+            const wNameEl = document.getElementById('hud-eq-weapon-name');
+            const wStatEl = document.getElementById('hud-eq-weapon-stat');
+            if (wNameEl && wStatEl) {
+                if (equippedWeaponId && EQUIPMENT_CATALOG[equippedWeaponId]) {
+                    const it = EQUIPMENT_CATALOG[equippedWeaponId];
+                    wNameEl.textContent = it.name;
+                    if (it.subType === 'bow') {
+                        if (it.id === 'arc_sacre') {
+                            wStatEl.textContent = `40+5x3 🔥🏹`;
+                        } else {
+                            wStatEl.textContent = `${it.damage} 🏹`;
+                        }
+                    } else {
+                        wStatEl.textContent = `${it.damage} ⚔️`;
+                    }
+                } else {
+                    wNameEl.textContent = "Mains nues";
+                    wStatEl.textContent = `1 ⚔️`;
+                }
+            }
+
+            // 2. Carquois équipé automatiquement avec l'Arc (ex: "Grand carquois  40/40 ➶")
+            const qRowEl = document.getElementById('hud-eq-quiver-row');
+            const qNameEl = document.getElementById('hud-eq-quiver-name');
+            const qStatEl = document.getElementById('hud-eq-quiver-stat');
+            if (qRowEl && qNameEl && qStatEl) {
+                if (isQuiverEquipped) {
+                    qRowEl.style.display = 'flex';
+                    qNameEl.textContent = ownedEquipment.has('grand_carquois') ? "Grand carquois" : "Carquois";
+                    qStatEl.textContent = `${besaceArrows}/${quiverCapacity} ➶`;
+                } else {
+                    qRowEl.style.display = 'none';
+                }
+            }
+
+            // 3. Casque équipé (ex: "Heaume en or  +20/s 💚")
+            const hNameEl = document.getElementById('hud-eq-helmet-name');
+            const hStatEl = document.getElementById('hud-eq-helmet-stat');
+            if (hNameEl && hStatEl && EQUIPMENT_CATALOG[equippedHelmetId]) {
+                const it = EQUIPMENT_CATALOG[equippedHelmetId];
+                hNameEl.textContent = it.name;
+                hStatEl.textContent = it.regen > 0 ? `+${it.regen}/s 💚` : `0/s 💚`;
+            }
+
+            // 4. Veste / Armure équipée (ex: "Armure armurée  650 ❤️")
+            const vNameEl = document.getElementById('hud-eq-vest-name');
+            const vStatEl = document.getElementById('hud-eq-vest-stat');
+            if (vNameEl && vStatEl && EQUIPMENT_CATALOG[equippedVestId]) {
+                const it = EQUIPMENT_CATALOG[equippedVestId];
+                vNameEl.textContent = it.name;
+                vStatEl.textContent = `${it.maxHp} ❤️`;
+            }
+
+            // 5. Pantalon équipé (ex: "Pantalon kicourvite  +25% 👟")
+            const pNameEl = document.getElementById('hud-eq-pants-name');
+            const pStatEl = document.getElementById('hud-eq-pants-stat');
+            if (pNameEl && pStatEl && EQUIPMENT_CATALOG[equippedPantsId]) {
+                const it = EQUIPMENT_CATALOG[equippedPantsId];
+                pNameEl.textContent = it.name;
+                const spdPct = Math.round((it.speedBonus || 0) * 100);
+                const atkPct = Math.round((it.attackSpeedBonus || 0) * 100);
+                if (atkPct > 0) {
+                    pStatEl.textContent = `+${spdPct}% 👟 +${atkPct}% ⚔️`;
+                } else {
+                    pStatEl.textContent = `+${spdPct}% 👟`;
+                }
+            }
+        }
+
+        // Clic sur "🥩 Viande" dans la Besace en bas à droite pour afficher/masquer le détail des viandes
+        let isMeatDetailOpen = false;
+        const besaceMeatToggleEl = document.getElementById('besace-meat-toggle');
+        if (besaceMeatToggleEl) {
+            besaceMeatToggleEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                isMeatDetailOpen = !isMeatDetailOpen;
+                const panel = document.getElementById('meat-details-panel');
+                const arrow = document.getElementById('meat-toggle-arrow');
+                if (panel) panel.style.display = isMeatDetailOpen ? 'block' : 'none';
+                if (arrow) arrow.textContent = isMeatDetailOpen ? '▴' : '▾';
+            });
+        }
+
         function updateBesaceUI() {
+            const totalMeats = besaceDucks + besaceMeat + besaceRedMeat + besaceRoyalMeat + besaceGoblin;
+            const totalMeatEl = document.getElementById('total-meat-count');
+            if (totalMeatEl) totalMeatEl.textContent = totalMeats;
+
             document.getElementById('meat-count').textContent = besaceMeat;
-            const redMeatRow = document.getElementById('red-meat-row');
             const redMeatCountEl = document.getElementById('red-meat-count');
-            if (redMeatRow && redMeatCountEl) {
-                redMeatCountEl.textContent = besaceRedMeat;
-                redMeatRow.style.display = besaceRedMeat > 0 ? 'flex' : 'none';
-            }
-            const royalMeatRow = document.getElementById('royal-meat-row');
+            if (redMeatCountEl) redMeatCountEl.textContent = besaceRedMeat;
             const royalMeatCountEl = document.getElementById('royal-meat-count');
-            if (royalMeatRow && royalMeatCountEl) {
-                royalMeatCountEl.textContent = besaceRoyalMeat;
-                royalMeatRow.style.display = besaceRoyalMeat > 0 ? 'flex' : 'none';
-            }
-            const goblinMeatRow = document.getElementById('goblin-meat-row');
+            if (royalMeatCountEl) royalMeatCountEl.textContent = besaceRoyalMeat;
             const goblinMeatCountEl = document.getElementById('goblin-meat-count');
-            if (goblinMeatRow && goblinMeatCountEl) {
-                goblinMeatCountEl.textContent = besaceGoblin;
-                goblinMeatRow.style.display = besaceGoblin > 0 ? 'flex' : 'none';
-            }
+            if (goblinMeatCountEl) goblinMeatCountEl.textContent = besaceGoblin;
+
             document.getElementById('wood-count').textContent = besaceWood;
             quiverCapacity = getBestOwnedQuiverCapacity();
-            document.getElementById('arrow-count').textContent = `${besaceArrows} / ${quiverCapacity}`;
+            const arrowCountEl = document.getElementById('arrow-count');
+            if (arrowCountEl) arrowCountEl.textContent = `${besaceArrows} / ${quiverCapacity}`;
             document.getElementById('duck-count').textContent = besaceDucks;
 
             // Compteurs en direct dans le menu Vendre à l'unité de Golbute
@@ -5078,6 +5304,7 @@
             const duckArrowsEl = document.getElementById('duck-arrows-ui');
             if (duckArrowsEl) duckArrowsEl.textContent = `${besaceArrows} / ${quiverCapacity}`;
             updateChestSafeLootUI();
+            updateTopLeftEquipmentHUD();
         }
 
         function renderCollectedGrimoiresInChest() {
@@ -5394,6 +5621,7 @@
                 const it = EQUIPMENT_CATALOG[equippedVestId];
                 vStatusEl.textContent = `${it.name} (${it.maxHp} PV)`;
             }
+            updateTopLeftEquipmentHUD();
         }
 
         // Rendu dynamique de la catégorie choisie dans le Coffre Personnel (Arme, Casque, Pantalon, Veste, Compagnon)
@@ -6702,7 +6930,7 @@
             hideAllGolbuteSubPanels();
             dialogueActionsEl.style.display = 'flex';
             dialogueSpeaker.textContent = "Golbute le Tavernier";
-            dialogueText.textContent = "« Que puis-je faire d'autre pour toi, brave Godefroy ? »";
+            dialogueText.textContent = "« Que puis-je faire d'autre pour toi, brave Froutraque le Truculent ? »";
         });
 
         document.getElementById('btn-drink-beer').addEventListener('click', () => {
@@ -6728,7 +6956,7 @@
 
         document.getElementById('btn-gwendoline-quests').addEventListener('click', () => {
             questsPanelEl.style.display = 'flex';
-            dialogueText.textContent = "« J'aurai bientôt des ballades et des quêtes à te confier, Godefroy ! »";
+            dialogueText.textContent = "« J'aurai bientôt des ballades et des quêtes à te confier, Froutraque le Truculent ! »";
         });
 
         // SYSTÈME AUDIO DE GWENDOLINE : Les 5 musiques locales du dossier (Musique1.mp3 à Musique5.mp3) avec enchaînement automatique !
@@ -6908,7 +7136,7 @@
                 z: -4.2,
                 radius: 2.4,
                 dialogues: [
-                    "« Holà Godefroy ! Que dirais-tu d'une bonne bière, d'une partie de Curling de Golbute, ou de me vendre le fruit de ta chasse ? »"
+                    "« Holà Froutraque le Truculent ! Que dirais-tu d'une bonne bière, d'une partie de Curling de Golbute, ou de me vendre le fruit de ta chasse ? »"
                 ],
                 index: 0
             },
@@ -7340,7 +7568,7 @@
 
         window.addEventListener('mousedown', (e) => {
             ensureBgMusicStarted();
-            if (e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#death-screen-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
+            if (e.target.closest('#besace-box') || e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#death-screen-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
                 return;
             }
             if ((isDuckHuntOpen || isFieldBowAiming) && e.button === 0) {
@@ -7985,9 +8213,11 @@
                 patron.rightArm.rotation.x = -0.88 + Math.sin(elapsed * 9.5) * 0.22;
                 patron.rightArm.rotation.z = 0.25 + Math.cos(elapsed * 9.5) * 0.08;
             } else if (currentZone === 'cave') {
-                // DANS LA GROTTE SOUS LA GRANDE CASCADE (~3x LA TAILLE DE L'AUBERGE, COULOir + SALLE DU GOBELIN) :
+                // DANS LA GROTTE SOUS LA GRANDE CASCADE (~3x LA TAILLE DE L'AUBERGE, COULOIR + SALLE DU GOBELIN) :
                 caveLights.forEach((cl, idx) => {
-                    cl.light.intensity = cl.baseInt + Math.sin(elapsed * 9 + idx * 1.7) * 0.18;
+                    if (cl && cl.light) {
+                        cl.light.intensity = cl.baseInt + Math.sin(elapsed * 9 + idx * 1.7) * 0.18;
+                    }
                 });
 
                 if (treeHudTimer > 0) {
@@ -8698,6 +8928,7 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
+        updateBesaceUI();
         animate();
     </script>
 </body>
