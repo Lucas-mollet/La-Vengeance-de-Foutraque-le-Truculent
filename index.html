@@ -314,7 +314,9 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: min(760px, 94vw);
+            width: min(780px, 94vw);
+            max-height: 86vh;
+            overflow-y: auto;
             background: linear-gradient(165deg, rgba(34, 22, 13, 0.98) 0%, rgba(18, 11, 6, 0.99) 100%);
             border: 3px solid #c59b27;
             border-radius: 10px;
@@ -744,7 +746,9 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: min(680px, 92vw);
+            width: min(760px, 94vw);
+            max-height: 86vh;
+            overflow-y: auto;
             background: linear-gradient(165deg, rgba(34, 22, 13, 0.98) 0%, rgba(18, 11, 6, 0.99) 100%);
             border: 3px solid #c59b27;
             border-radius: 10px;
@@ -1091,11 +1095,11 @@
                     <span>Godefroy</span>
                     <span class="player-role">Paysan</span>
                 </div>
-                <div class="level-badge">Niveau <span id="level-count">1</span></div>
+                <div class="level-badge">Niveau <span id="level-count">0</span></div>
             </div>
 
             <div class="bar-container">
-                <div class="bar-label"><span>❤️ Vie</span><span id="hp-text">100 / 100</span></div>
+                <div class="bar-label"><span>❤️ Vie <small id="regen-badge" style="color:#52b788; font-weight:600;"></small></span><span id="hp-text">100 / 100</span></div>
                 <div class="bar-bg"><div class="bar-fill hp" id="hp-bar"></div></div>
             </div>
 
@@ -1129,8 +1133,12 @@
                 <span class="besace-count" id="meat-count">0</span>
             </div>
             <div class="besace-item" id="red-meat-row" style="display:none;">
-                <span style="color:#ff758f;">🥩 Sanglier rouge (50 🪙)</span>
+                <span style="color:#ff758f;">🥩 Sanglier énervé (50 🪙)</span>
                 <span class="besace-count" id="red-meat-count" style="color:#ff758f;">0</span>
+            </div>
+            <div class="besace-item" id="royal-meat-row" style="display:none;">
+                <span style="color:#ffd166;">👑 Sanglier royal (150 🪙)</span>
+                <span class="besace-count" id="royal-meat-count" style="color:#ffd166;">0</span>
             </div>
             <div class="besace-item">
                 <span>🪵 Bois trouvé</span>
@@ -1178,10 +1186,10 @@
                 <button class="action-btn" id="btn-bet-back" style="border-color:#8a7256; color:#e6d5b8;">⬅ Retour</button>
             </div>
 
-            <!-- Sous-menu : VENDRE (Viande de sanglier = 10 sous, Sanglier rouge = 50 pièces, Bois = 2 écus, Viande de canard = 1 écu) -->
+            <!-- Sous-menu : VENDRE (Sanglier = 10 or, Sanglier énervé = 50 or, Sanglier royal = 150 or, Bois = 2 écus, Viande de canard = 1 écu) -->
             <div id="golbute-sell-panel" class="golbute-panel">
                 <div class="trade-row">
-                    <span>🥩 Viande de sanglier (<strong>10 sous</strong> | Rouge : <strong>50 pièces</strong>)</span>
+                    <span>🥩 Sanglier (<strong>10 or</strong> | Énervé : <strong>50 or</strong> | Royal : <strong>150 or</strong>)</span>
                     <button class="action-btn" id="btn-sell-meat" style="padding:5px 12px; font-size:0.84rem;">Vendre la viande</button>
                 </div>
                 <div class="trade-row">
@@ -1207,18 +1215,18 @@
         <!-- FENÊTRE DE L'ATELIER (NAVIGATION PAR CATÉGORIE EXCLUSIVES AVEC BOUTON RETOUR, COÛTS EN BOIS & OR) -->
         <div id="atelier-modal">
             <div class="chest-header">
-                <h2>🔨 L'Atelier de Menuiserie & Forge</h2>
+                <h2>🔨 L'Atelier de Menuiserie &amp; Forge</h2>
                 <button class="close-btn" id="close-atelier-btn">Fermer [E / Échap]</button>
             </div>
             <p style="font-size: 0.93rem; color: #d6c3a5; margin-bottom: 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                <span>Ressources pour fabriquer : <strong id="atelier-wood-count" style="color:#ffd166;">0</strong> 🪵 Bois &nbsp;|&nbsp; <strong id="atelier-gold-count" style="color:#ffd166;">0</strong> 🪙 Écus</span>
+                <span>Ressources : <strong id="atelier-wood-count" style="color:#ffd166;">0</strong> 🪵 Bois &nbsp;|&nbsp; <strong id="atelier-gold-count" style="color:#ffd166;">0</strong> 🪙 Or &nbsp;|&nbsp; Niveau : <strong id="atelier-level-count" style="color:#52b788;">0</strong></span>
                 <em id="atelier-subtitle-hint" style="color:#b79c78;">Choisissez une catégorie :</em>
             </p>
 
             <!-- GRILLE PRINCIPALE DES 6 CATÉGORIES DE L'ATELIER (masquée dès qu'on entre dans une catégorie) -->
             <div class="inventory-grid" id="atelier-categories-grid">
                 <!-- CATÉGORIE 1 : ARMES -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="armes" data-cat-title="1. Armes">
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="armes" data-cat-title="1. Armes &amp; Carquois">
                     <span class="inv-number">1</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -1229,11 +1237,11 @@
                         </svg>
                     </div>
                     <div class="inv-title">Armes</div>
-                    <div class="inv-status">Bois 🪵 & Or 🪙</div>
+                    <div class="inv-status">Gourdins, Épées, Haches, Arcs &amp; Carquois</div>
                 </div>
 
                 <!-- CATÉGORIE 2 : CASQUES -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="casques" data-cat-title="2. Casques">
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="casques" data-cat-title="2. Tenues — Casques">
                     <span class="inv-number">2</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -1243,11 +1251,11 @@
                         </svg>
                     </div>
                     <div class="inv-title">Casques</div>
-                    <div class="inv-status">Emplacements vides</div>
+                    <div class="inv-status">Régénération de Santé /s</div>
                 </div>
 
                 <!-- CATÉGORIE 3 : PANTALONS -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="pantalons" data-cat-title="3. Pantalons">
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="pantalons" data-cat-title="3. Tenues — Pantalons">
                     <span class="inv-number">3</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -1255,11 +1263,11 @@
                         </svg>
                     </div>
                     <div class="inv-title">Pantalons</div>
-                    <div class="inv-status">Emplacements vides</div>
+                    <div class="inv-status">Bonus de Vitesse</div>
                 </div>
 
                 <!-- CATÉGORIE 4 : VESTES -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="vestes" data-cat-title="4. Vestes">
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="vestes" data-cat-title="4. Tenues — Vestes &amp; Armures">
                     <span class="inv-number">4</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -1267,7 +1275,7 @@
                         </svg>
                     </div>
                     <div class="inv-title">Vestes</div>
-                    <div class="inv-status">Emplacements vides</div>
+                    <div class="inv-status">Augmentation des PV Max</div>
                 </div>
 
                 <!-- CATÉGORIE 5 : OUTILS -->
@@ -1304,50 +1312,8 @@
                     <button class="action-btn" id="btn-atelier-cat-back" style="padding:6px 14px; font-size:0.84rem;">⬅ Retour</button>
                 </div>
 
-                <!-- Contenu si catégorie = Armes -->
-                <div id="atelier-weapons-panel" style="display:none;">
-                    <div class="craft-card">
-                        <div class="craft-info">
-                            <h4>🏹 Arc de Chasse en Bois</h4>
-                            <p>Coût : <strong>10 Bois 🪵 &amp; 0 Écu 🪙</strong> — Dégâts : 5 PV par flèche. (À équiper dans votre Coffre &gt; Armes)</p>
-                        </div>
-                        <button class="action-btn" id="btn-craft-bow">Fabriquer (10 🪵)</button>
-                    </div>
-                    <div class="craft-card">
-                        <div class="craft-info">
-                            <h4>🎒 Carquois en Cuir (Capacité : 10 flèches)</h4>
-                            <p>Coût : <strong>2 Bois 🪵 &amp; 0 Écu 🪙</strong> — Indispensable pour porter vos flèches (max 10) et tirer à l'arc.</p>
-                        </div>
-                        <button class="action-btn" id="btn-craft-quiver">Fabriquer (2 🪵)</button>
-                    </div>
-                    <div class="craft-card">
-                        <div class="craft-info">
-                            <h4>➶ Lot de 10 Flèches en Bois</h4>
-                            <p>Coût : <strong>1 Bois 🪵 &amp; 0 Écu 🪙</strong> — Taille 10 flèches (5 dégâts) déposées dans votre Coffre &gt; Armes.</p>
-                        </div>
-                        <button class="action-btn" id="btn-craft-arrows">Fabriquer (1 🪵)</button>
-                    </div>
-                    <div class="unlock-slot-card">
-                        <span>🔒 Emplacement d'arme à débloquer (Bois 🪵 &amp; Or 🪙)</span>
-                        <span style="font-style:italic; font-size:0.85rem; color:#8a7256;">Vide pour le moment</span>
-                    </div>
-                </div>
-
-                <!-- Contenu si catégorie = Casques, Pantalons, Vestes, Outils, Divers -->
-                <div id="atelier-other-panel" style="display:none;">
-                    <div class="unlock-slot-card">
-                        <span>🔒 Emplacement n°1 à débloquer (Bois 🪵 &amp; Or 🪙)</span>
-                        <span style="font-style:italic; font-size:0.85rem; color:#8a7256;">Vide pour le moment</span>
-                    </div>
-                    <div class="unlock-slot-card">
-                        <span>🔒 Emplacement n°2 à débloquer (Bois 🪵 &amp; Or 🪙)</span>
-                        <span style="font-style:italic; font-size:0.85rem; color:#8a7256;">Vide pour le moment</span>
-                    </div>
-                    <div class="unlock-slot-card">
-                        <span>🔒 Emplacement n°3 à débloquer (Bois 🪵 &amp; Or 🪙)</span>
-                        <span style="font-style:italic; font-size:0.85rem; color:#8a7256;">Vide pour le moment</span>
-                    </div>
-                </div>
+                <!-- Liste générée dynamiquement selon la catégorie choisie (Armes, Casques, Pantalons, Vestes, etc.) -->
+                <div id="atelier-items-container"></div>
             </div>
 
             <div id="atelier-status" style="margin-top: 10px; text-align: center; color: #ffd166; font-weight: 600; min-height: 22px;"></div>
@@ -1434,7 +1400,7 @@
                         </svg>
                     </div>
                     <div class="inv-title">Casque</div>
-                    <div class="inv-status">Aucun casque équipé</div>
+                    <div class="inv-status" id="inv-helmet-status">Pas de casque</div>
                 </div>
 
                 <!-- 4. PANTALON MARRON (BRAIES MÉDIÉVALES) -->
@@ -1448,7 +1414,7 @@
                         </svg>
                     </div>
                     <div class="inv-title">Pantalon</div>
-                    <div class="inv-status">Vide (Braies de paysan)</div>
+                    <div class="inv-status" id="inv-pants-status">Pantalon normal</div>
                 </div>
 
                 <!-- 5. VESTE D'ÉPOQUE (POURPOINT / TUNIQUE MÉDIÉVALE) -->
@@ -1463,7 +1429,7 @@
                         </svg>
                     </div>
                     <div class="inv-title">Veste</div>
-                    <div class="inv-status">Vide (Tunique de lin)</div>
+                    <div class="inv-status" id="inv-vest-status">Veste de gueux (100 PV)</div>
                 </div>
 
                 <!-- 6. COMPAGNON (TÊTE DE LOUP / CHIEN) -->
@@ -1491,16 +1457,10 @@
                 </div>
                 <div id="slot-detail-desc" style="margin-bottom:12px;">Cliquez sur l'une des 6 catégories du coffre pour inspecter son contenu.</div>
 
-                <!-- Emplacements de la catégorie choisie (Casques, Pantalons, Vestes, Armes, Compagnons) -->
-                <div id="chest-generic-slots-box" style="display:none;">
-                    <div class="unlock-slot-card">
-                        <span id="chest-generic-slot-1">Emplacement n°1 — Vide pour le moment</span>
-                        <span style="font-style:italic; font-size:0.84rem; color:#8a7256;">Verrouillé</span>
-                    </div>
-                    <div class="unlock-slot-card">
-                        <span id="chest-generic-slot-2">Emplacement n°2 — Vide pour le moment</span>
-                        <span style="font-style:italic; font-size:0.84rem; color:#8a7256;">Verrouillé</span>
-                    </div>
+                <!-- Panneau interactif dynamique pour Armes, Casques, Pantalons, Vestes & Compagnons -->
+                <div id="chest-equipment-subpanel" style="display:none; margin-top: 10px;">
+                    <div id="chest-equipment-list-container"></div>
+                    <div id="chest-weapon-feedback" style="margin-top:8px; text-align:center; color:#52b788; font-weight:600; min-height:20px; font-size:0.9rem;"></div>
                 </div>
 
                 <!-- Panneau interactif de la catégorie 1. Grimoire -->
@@ -1519,43 +1479,6 @@
 
                     <div style="font-family:'Cinzel',serif; color:#f4d58d; font-size:0.9rem; margin-top:8px;">📚 Grimoires collectés dans le monde :</div>
                     <div id="collected-grimoires-container"></div>
-                </div>
-
-                <!-- Panneau interactif de la catégorie 2. Arme (Gourdin, Arc, Carquois capacité 10 & Flèches) -->
-                <div id="weapon-chest-subpanel" style="display:none; margin-top: 12px;">
-                    <div class="craft-card">
-                        <div class="craft-info">
-                            <h4>🪵 Gourdin en Bois Clouté (5 dégâts)</h4>
-                            <p id="chest-club-desc">Non possédé — Ramassez-le sur la table de l'auberge.</p>
-                        </div>
-                        <button class="action-btn" id="btn-equip-club" style="padding:6px 14px; font-size:0.84rem;" disabled>Non possédé</button>
-                    </div>
-
-                    <div class="craft-card">
-                        <div class="craft-info">
-                            <h4>🏹 Arc de Chasse en Bois (5 dégâts / flèche)</h4>
-                            <p id="chest-bow-desc">Non possédé — Fabriquez-le à l'Atelier (10 Bois).</p>
-                        </div>
-                        <button class="action-btn" id="btn-equip-bow" style="padding:6px 14px; font-size:0.84rem;" disabled>Non possédé</button>
-                    </div>
-
-                    <div class="craft-card">
-                        <div class="craft-info">
-                            <h4>🎒 Carquois en Cuir (Capacité : 10 flèches)</h4>
-                            <p id="chest-quiver-desc">Non possédé — Fabriquez-le à l'Atelier (2 Bois).</p>
-                        </div>
-                        <button class="action-btn" id="btn-equip-quiver" style="padding:6px 14px; font-size:0.84rem;" disabled>Non possédé</button>
-                    </div>
-
-                    <div class="craft-card">
-                        <div class="craft-info">
-                            <h4>➶ Flèches (Carquois : <span id="chest-quiver-arrows-ui" style="color:#ffd166;">0 / 10</span>)</h4>
-                            <p>Réserve de flèches stockées dans le coffre : <strong id="chest-reserve-arrows-ui" style="color:#ffd166;">0</strong> flèche(s)</p>
-                        </div>
-                        <button class="action-btn" id="btn-load-quiver-arrows" style="padding:6px 14px; font-size:0.84rem;" disabled>Remplir le carquois</button>
-                    </div>
-
-                    <div id="chest-weapon-feedback" style="margin-top:8px; text-align:center; color:#52b788; font-weight:600; min-height:20px; font-size:0.9rem;"></div>
                 </div>
             </div>
         </div>
@@ -2540,7 +2463,7 @@
                     pivot.add(boot);
                 }
                 charGroup.add(pivot);
-                return { pivot, handMesh };
+                return { pivot, handMesh, limb };
             }
 
             const leftArmObj = createLimb(0.18, 0.62, 0.18, matTunic, -0.39, 1.48, false);
@@ -2552,12 +2475,17 @@
                 group: charGroup,
                 torso,
                 headGroup,
+                hairTop,
+                matTunic,
+                matPants,
                 leftArm: leftArmObj.pivot,
                 leftHand: leftArmObj.handMesh,
                 rightArm: rightArmObj.pivot,
                 rightHand: rightArmObj.handMesh,
                 leftLeg: leftLegObj.pivot,
-                rightLeg: rightLegObj.pivot
+                rightLeg: rightLegObj.pivot,
+                leftLegLimb: leftLegObj.limb,
+                rightLegLimb: rightLegObj.limb
             };
         }
 
@@ -2565,6 +2493,97 @@
         player.group.position.set(0, 0, 5.5);
         player.group.rotation.y = Math.PI;
         scene.add(player.group);
+
+        // Épaulettes dorées 3D pour "Armure armurée" (visibles uniquement quand Armure armurée est équipée)
+        const playerShoulderPads = new THREE.Group();
+        for (let sx of [-0.38, 0.38]) {
+            const pad = new THREE.Mesh(
+                new THREE.BoxGeometry(0.26, 0.16, 0.42),
+                new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.85, roughness: 0.2 })
+            );
+            pad.position.set(sx, 0.34, 0);
+            playerShoulderPads.add(pad);
+        }
+        playerShoulderPads.visible = false;
+        player.torso.add(playerShoulderPads);
+
+        // Éclairs jaunes / bandes rouges sur les jambes pour "Pantalon kicourvite" et "Jambières de l'enfer"
+        const matYellowBolt = new THREE.MeshBasicMaterial({ color: 0xffea00 });
+        const matHellRed = new THREE.MeshStandardMaterial({ color: 0xe63946, emissive: 0x590d11, roughness: 0.4 });
+        const leftLegStripe = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.48, 0.06), matYellowBolt);
+        leftLegStripe.position.set(0, -0.35, 0.09);
+        leftLegStripe.visible = false;
+        player.leftLeg.add(leftLegStripe);
+        const rightLegStripe = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.48, 0.06), matYellowBolt);
+        rightLegStripe.position.set(0, -0.35, 0.09);
+        rightLegStripe.visible = false;
+        player.rightLeg.add(rightLegStripe);
+
+        // Groupe 3D pour les Casques équipés sur la tête de Godefroy
+        const playerHelmetGroup = new THREE.Group();
+        player.headGroup.add(playerHelmetGroup);
+
+        function rebuildPlayerHelmet3D(helmetId) {
+            while (playerHelmetGroup.children.length > 0) {
+                playerHelmetGroup.remove(playerHelmetGroup.children[0]);
+            }
+            if (!helmetId || helmetId === 'pas_de_casque') {
+                player.hairTop.visible = true;
+                return;
+            }
+            player.hairTop.visible = false;
+
+            if (helmetId === 'casque_bois') {
+                const dome = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.45, 0.25, 0.45),
+                    new THREE.MeshStandardMaterial({ color: 0x6b3e1e, roughness: 0.85 })
+                );
+                dome.position.y = 0.14;
+                const rim = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.47, 0.06, 0.47),
+                    new THREE.MeshStandardMaterial({ color: 0x4a2810, roughness: 0.9 })
+                );
+                rim.position.y = 0.03;
+                playerHelmetGroup.add(dome, rim);
+            } else if (helmetId === 'casque_cornes') {
+                const dome = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.45, 0.26, 0.45),
+                    new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.8 })
+                );
+                dome.position.y = 0.14;
+                playerHelmetGroup.add(dome);
+                const matHorn = new THREE.MeshStandardMaterial({ color: 0xf4ebd0, roughness: 0.4 });
+                for (let side of [-1, 1]) {
+                    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.28, 8), matHorn);
+                    horn.position.set(side * 0.28, 0.24, 0);
+                    horn.rotation.z = -side * 0.65;
+                    playerHelmetGroup.add(horn);
+                }
+            } else if (helmetId === 'heaume') {
+                const matSteel = new THREE.MeshStandardMaterial({ color: 0xc0c8d2, metalness: 0.8, roughness: 0.25 });
+                const helm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.46), matSteel);
+                helm.position.y = 0.04;
+                const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.48), matGold);
+                crossV.position.y = 0.04;
+                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.48), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+                visor.position.y = 0.06;
+                playerHelmetGroup.add(helm, crossV, visor);
+            } else if (helmetId === 'heaume_or') {
+                const matGoldHelm = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.9, roughness: 0.18, emissive: 0x332200 });
+                const helm = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.45, 0.47), matGoldHelm);
+                helm.position.y = 0.04;
+                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.49), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+                visor.position.y = 0.06;
+                playerHelmetGroup.add(helm, visor);
+                const matBigHorn = new THREE.MeshStandardMaterial({ color: 0xfff3b0, metalness: 0.5, roughness: 0.3 });
+                for (let side of [-1, 1]) {
+                    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.46, 10), matBigHorn);
+                    horn.position.set(side * 0.34, 0.28, 0);
+                    horn.rotation.z = -side * 0.58;
+                    playerHelmetGroup.add(horn);
+                }
+            }
+        }
 
         // Chope 3D attachée à la main droite du joueur pour l'animation "Boire une bière"
         const playerDrinkingMug = createMug(0, -0.05, 0.14, 0.95, matGold);
@@ -2589,8 +2608,8 @@
 
         const tableClubMeshes = [];
 
-        // Fonction de création d'un Gourdin en bois clouté 3D
-        function createClubMesh(scale = 1, isTablePickup = false) {
+        // Fonction de création d'un Gourdin 3D (avec ou sans piques / anneau doré selon le modèle !)
+        function createClubMesh(scale = 1, isTablePickup = false, withSpikes = false, withGoldRing = false) {
             const clubGroup = new THREE.Group();
             const mWood = isTablePickup ? matTableClubWood : new THREE.MeshStandardMaterial({ color: 0x5a3518, roughness: 0.85 });
             const mSpike = isTablePickup ? matTableClubIron : matIron;
@@ -2609,29 +2628,36 @@
             tip.position.y = 0.71 * scale;
             clubGroup.add(tip);
 
-            const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.091 * scale, 0.091 * scale, 0.04 * scale, 10), matGold);
-            ring.position.y = 0.35 * scale;
-            clubGroup.add(ring);
-
-            if (isTablePickup) {
-                tableClubMeshes.push(handle, head, tip, ring);
+            if (withGoldRing) {
+                const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.095 * scale, 0.095 * scale, 0.055 * scale, 12), matGold);
+                ring.position.y = 0.38 * scale;
+                clubGroup.add(ring);
+                const ring2 = new THREE.Mesh(new THREE.CylinderGeometry(0.098 * scale, 0.098 * scale, 0.045 * scale, 12), matGold);
+                ring2.position.y = 0.64 * scale;
+                clubGroup.add(ring2);
+                if (isTablePickup) tableClubMeshes.push(ring, ring2);
             }
 
-            // Clous en fer sur le gourdin
-            for (let a = 0; a < 6; a++) {
-                const angle = (a / 6) * Math.PI * 2;
-                const spike = new THREE.Mesh(new THREE.ConeGeometry(0.024 * scale, 0.08 * scale, 5), mSpike);
-                spike.position.set(Math.cos(angle) * 0.085 * scale, 0.56 * scale, Math.sin(angle) * 0.085 * scale);
-                spike.rotation.z = -Math.cos(angle) * Math.PI / 2;
-                spike.rotation.x = Math.sin(angle) * Math.PI / 2;
-                clubGroup.add(spike);
-                if (isTablePickup) tableClubMeshes.push(spike);
+            if (isTablePickup) {
+                tableClubMeshes.push(handle, head, tip);
+            }
+
+            if (withSpikes) {
+                for (let a = 0; a < 6; a++) {
+                    const angle = (a / 6) * Math.PI * 2;
+                    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.026 * scale, 0.09 * scale, 5), mSpike);
+                    spike.position.set(Math.cos(angle) * 0.086 * scale, 0.56 * scale, Math.sin(angle) * 0.086 * scale);
+                    spike.rotation.z = -Math.cos(angle) * Math.PI / 2;
+                    spike.rotation.x = Math.sin(angle) * Math.PI / 2;
+                    clubGroup.add(spike);
+                    if (isTablePickup) tableClubMeshes.push(spike);
+                }
             }
             return clubGroup;
         }
 
-        // Gourdin bien gros (scale 1.65) posé en évidence sur la table avant-droite (x: 2.35, z: 4.5) avec surbrillance !
-        const tableClubMesh = createClubMesh(1.65, true);
+        // Gourdin classique posé en évidence sur la table avant-droite (x: 2.15, z: 4.5) avec surbrillance !
+        const tableClubMesh = createClubMesh(1.65, true, false, false);
         tableClubMesh.position.set(2.15, 0.99, 4.5);
         tableClubMesh.rotation.z = Math.PI / 2.15;
         tableClubMesh.rotation.y = 0.45;
@@ -2642,42 +2668,144 @@
         tableClubLight.position.set(2.35, 1.35, 4.5);
         tavernGroup.add(tableClubLight);
 
-        // Gourdin équipé dans la MAIN GAUCHE de Godefroy !
-        const playerEquippedClub = createClubMesh(1.15, false);
+        // Conteneur 3D universel de l'arme de mêlée équipée dans la MAIN GAUCHE de Godefroy !
+        const playerEquippedClub = new THREE.Group();
         playerEquippedClub.position.set(0, -0.05, 0.05);
         playerEquippedClub.rotation.x = Math.PI / 2.1;
         playerEquippedClub.visible = false;
         player.leftHand.add(playerEquippedClub);
 
+        // Constructeur 3D de toutes les armes de mêlée du tableau (Gourdins, Épées, Haches)
+        function rebuildPlayerMeleeWeapon3D(weaponId) {
+            while (playerEquippedClub.children.length > 0) {
+                playerEquippedClub.remove(playerEquippedClub.children[0]);
+            }
+            if (weaponId === 'gourdin') {
+                playerEquippedClub.add(createClubMesh(1.12, false, false, false));
+            } else if (weaponId === 'gros_gourdin') {
+                playerEquippedClub.add(createClubMesh(1.32, false, true, false));
+            } else if (weaponId === 'gourdin_golbute') {
+                playerEquippedClub.add(createClubMesh(1.36, false, true, true));
+            } else if (weaponId === 'epee' || weaponId === 'epee_qui_tue' || weaponId === 'defouraillamort') {
+                const sGroup = new THREE.Group();
+                const isBig = (weaponId === 'epee_qui_tue');
+                const isDarkPurple = (weaponId === 'defouraillamort');
+                const bladeLen = isBig ? 0.98 : (isDarkPurple ? 0.92 : 0.72);
+                const bladeW = isBig ? 0.095 : (isDarkPurple ? 0.09 : 0.07);
+
+                const matBlade = isDarkPurple
+                    ? new THREE.MeshStandardMaterial({ color: 0x1a0b2e, emissive: 0x7b2cbf, emissiveIntensity: 0.7, metalness: 0.85, roughness: 0.2 })
+                    : new THREE.MeshStandardMaterial({ color: 0xd8e2ec, metalness: 0.85, roughness: 0.2 });
+                const matGuard = isDarkPurple
+                    ? new THREE.MeshStandardMaterial({ color: 0x9d4edd, metalness: 0.8, roughness: 0.25 })
+                    : matGold;
+
+                const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.24, 8), matDarkWood);
+                grip.position.y = 0.12;
+                const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), matGuard);
+                pommel.position.y = 0.0;
+                const guard = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.06), matGuard);
+                guard.position.y = 0.24;
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(bladeW, bladeLen, 0.024), matBlade);
+                blade.position.y = 0.24 + bladeLen / 2;
+                blade.castShadow = true;
+                sGroup.add(grip, pommel, guard, blade);
+                playerEquippedClub.add(sGroup);
+            } else if (weaponId === 'hache_sanglante' || weaponId === 'hache_ich' || weaponId === 'hache_lumiere') {
+                const aGroup = new THREE.Group();
+                let bladeColor = 0xc1121f, emissiveColor = 0x590d11, shaftMat = matDarkWood;
+                if (weaponId === 'hache_ich') {
+                    bladeColor = 0x2dc653;
+                    emissiveColor = 0x10451d;
+                    shaftMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.7 });
+                } else if (weaponId === 'hache_lumiere') {
+                    bladeColor = 0xffe066;
+                    emissiveColor = 0xffb703;
+                    shaftMat = matGold;
+                }
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.92, 9), shaftMat);
+                shaft.position.y = 0.46;
+                const matAxeBlade = new THREE.MeshStandardMaterial({
+                    color: bladeColor,
+                    emissive: emissiveColor,
+                    emissiveIntensity: weaponId === 'hache_lumiere' ? 0.95 : 0.45,
+                    metalness: 0.8,
+                    roughness: 0.22
+                });
+                const bladeL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.035), matAxeBlade);
+                bladeL.position.set(0.16, 0.74, 0);
+                const bladeR = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.035), matAxeBlade);
+                bladeR.position.set(-0.16, 0.74, 0);
+                const spikeTop = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 6), matAxeBlade);
+                spikeTop.position.y = 0.98;
+                aGroup.add(shaft, bladeL, bladeR, spikeTop);
+
+                if (weaponId === 'hache_lumiere') {
+                    const axeLight = new THREE.PointLight(0xffe066, 1.35, 6.5);
+                    axeLight.position.set(0, 0.8, 0);
+                    aGroup.add(axeLight);
+                }
+                playerEquippedClub.add(aGroup);
+            }
+        }
+
         // Arc 3D équipé dans la MAIN GAUCHE de Godefroy quand on l'équipe dans le Coffre > Armes !
         const playerEquippedBow = new THREE.Group();
+        const matEquippedBowLimb = new THREE.MeshStandardMaterial({ color: 0x6b3e1e, roughness: 0.7 });
         const equippedBowArc = new THREE.Mesh(
             new THREE.TorusGeometry(0.45, 0.025, 8, 18, Math.PI),
-            new THREE.MeshStandardMaterial({ color: 0x6b3e1e, roughness: 0.7 })
+            matEquippedBowLimb
         );
         equippedBowArc.rotation.z = -Math.PI / 2;
         const equippedBowString = new THREE.Mesh(
             new THREE.CylinderGeometry(0.005, 0.005, 0.88, 6),
             new THREE.MeshBasicMaterial({ color: 0xf4ebd0 })
         );
-        playerEquippedBow.add(equippedBowArc, equippedBowString);
+        // Ornements recourbés (Arc de Jeanne) & Flammes (Arc sacré)
+        const equippedBowOrnaments = new THREE.Group();
+        for (let sy of [-0.45, 0.45]) {
+            const tipGold = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), matGold);
+            tipGold.position.set(0.05, sy, 0);
+            equippedBowOrnaments.add(tipGold);
+        }
+        equippedBowOrnaments.visible = false;
+
+        const equippedBowFlames = new THREE.Group();
+        const matSacredFlame = new THREE.MeshBasicMaterial({ color: 0xff6b00 });
+        for (let f = -3; f <= 3; f++) {
+            const ang = (f / 4) * (Math.PI * 0.45);
+            const fl = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.14, 6), matSacredFlame);
+            fl.position.set(Math.cos(ang) * 0.48, Math.sin(ang) * 0.48, 0);
+            fl.rotation.z = ang - Math.PI / 2;
+            equippedBowFlames.add(fl);
+        }
+        equippedBowFlames.visible = false;
+
+        playerEquippedBow.add(equippedBowArc, equippedBowString, equippedBowOrnaments, equippedBowFlames);
         playerEquippedBow.position.set(0, -0.05, 0.12);
         playerEquippedBow.rotation.y = Math.PI / 2;
         playerEquippedBow.visible = false;
         player.leftHand.add(playerEquippedBow);
 
-        // Carquois 3D porté dans le dos de Godefroy quand on l'équipe dans le Coffre > Armes !
+        // Carquois 3D porté dans le dos de Godefroy (s'équipe automatiquement avec l'arc et se repose automatiquement quand on pose l'arc !)
         const playerEquippedQuiver = new THREE.Group();
+        const matQuiverLeather = new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 0.85 });
         const quiverTube = new THREE.Mesh(
             new THREE.CylinderGeometry(0.11, 0.085, 0.56, 10),
-            new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 0.85 })
+            matQuiverLeather
         );
         const quiverRim = new THREE.Mesh(
             new THREE.CylinderGeometry(0.12, 0.12, 0.05, 10),
             matGold
         );
         quiverRim.position.y = 0.26;
-        playerEquippedQuiver.add(quiverTube, quiverRim);
+        const quiverGrandOrnaments = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.116, 0.105, 0.08, 10),
+            matGold
+        );
+        quiverGrandOrnaments.position.y = 0.0;
+        quiverGrandOrnaments.visible = false;
+        playerEquippedQuiver.add(quiverTube, quiverRim, quiverGrandOrnaments);
         for (let q = -1; q <= 1; q++) {
             const qShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.25, 6), matLightWood);
             qShaft.position.set(q * 0.03, 0.36, 0);
@@ -3569,7 +3697,7 @@
         forestColliders.push({ x: CASTLE_X, z: CASTLE_Z, r: 24 });
 
         // ==========================================
-        // E. SANGLIERS SAUVAGES & SANGLIER ROUGE (20% D'APPARITION, 50 PV, 30 DÉGÂTS, VAUT 50 PIÈCES)
+        // E. SANGLIERS DE LA VALLÉE (SANGLIER 25 PV, SANGLIER ÉNERVÉ 50 PV [20%], SANGLIER ROYAL 100 PV [5%]) + BARRE DE VIE AU-DESSUS D'EUX
         // ==========================================
         function createBoarMesh() {
             const bGroup = new THREE.Group();
@@ -3591,6 +3719,15 @@
             head.position.set(0, 0.55, 0.78);
             head.castShadow = true;
             bGroup.add(head);
+
+            // Couronne dorée 3D (visible uniquement sur le Sanglier Royal !)
+            const crown = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.22, 0.17, 0.2, 8),
+                new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.9, roughness: 0.15, emissive: 0x442b00 })
+            );
+            crown.position.set(0, 0.9, 0.78);
+            crown.visible = false;
+            bGroup.add(crown);
 
             const snout = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.32), matDarkFur);
             snout.position.set(0, 0.44, 1.12);
@@ -3616,20 +3753,133 @@
                 legs.push(leg);
             });
 
-            return { group: bGroup, legs, body, matFur, matDarkFur };
+            // BARRE DE VIE FLOTTANTE 3D AU-DESSUS DU SANGLIER (visible dès qu'on l'attaque !)
+            const hpBarGroup = new THREE.Group();
+            hpBarGroup.position.set(0, 1.65, 0);
+            hpBarGroup.visible = false;
+
+            const BAR_W = 1.45;
+            const BAR_H = 0.17;
+            const borderPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(BAR_W + 0.08, BAR_H + 0.07),
+                new THREE.MeshBasicMaterial({ color: 0xd4a238, side: THREE.DoubleSide })
+            );
+            const bgPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(BAR_W, BAR_H),
+                new THREE.MeshBasicMaterial({ color: 0x160a05, side: THREE.DoubleSide })
+            );
+            bgPlane.position.z = 0.005;
+
+            const fillGeo = new THREE.PlaneGeometry(BAR_W, BAR_H - 0.03);
+            fillGeo.translate(BAR_W / 2, 0, 0); // Ancré à gauche pour rétrécir proprement avec scale.x !
+            const matHpFill = new THREE.MeshBasicMaterial({ color: 0xe63946, side: THREE.DoubleSide });
+            const hpFillMesh = new THREE.Mesh(fillGeo, matHpFill);
+            hpFillMesh.position.set(-BAR_W / 2, 0, 0.01);
+
+            // Texte Canvas au-dessus de la barre de vie (Nom + PV)
+            const labelCanvas = document.createElement('canvas');
+            labelCanvas.width = 320;
+            labelCanvas.height = 64;
+            const labelTex = new THREE.CanvasTexture(labelCanvas);
+            const labelPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.65, 0.33),
+                new THREE.MeshBasicMaterial({ map: labelTex, transparent: true, side: THREE.DoubleSide })
+            );
+            labelPlane.position.set(0, 0.25, 0.01);
+
+            hpBarGroup.add(borderPlane, bgPlane, hpFillMesh, labelPlane);
+            bGroup.add(hpBarGroup);
+
+            return {
+                group: bGroup,
+                legs,
+                body,
+                crown,
+                matFur,
+                matDarkFur,
+                hpBarGroup,
+                hpFillMesh,
+                matHpFill,
+                labelCanvas,
+                labelTex
+            };
         }
 
-        function configureBoarVariant(boar, forceRed = null) {
-            const isRed = (forceRed !== null) ? forceRed : (Math.random() < 0.20);
-            boar.isRed = isRed;
-            boar.maxHp = isRed ? 50 : 25;
-            boar.hp = boar.maxHp;
-            boar.damage = isRed ? 30 : 20;
-            boar.mesh.matFur.color.setHex(isRed ? 0xb21e28 : 0x3b2416);
-            boar.mesh.matDarkFur.color.setHex(isRed ? 0x640d14 : 0x24150c);
-            const sc = isRed ? 1.18 : 1.0;
-            boar.group.scale.set(sc, sc, sc);
+        function updateBoarFloatingHpBar(boar) {
+            if (!boar || !boar.mesh || !boar.mesh.hpBarGroup) return;
+            const ratio = Math.max(0, Math.min(1, boar.hp / boar.maxHp));
+            boar.mesh.hpFillMesh.scale.x = Math.max(0.001, ratio);
+
+            const ctx = boar.mesh.labelCanvas.getContext('2d');
+            ctx.clearRect(0, 0, 320, 64);
+            ctx.fillStyle = 'rgba(18, 10, 4, 0.82)';
+            ctx.fillRect(10, 8, 300, 48);
+            ctx.strokeStyle = '#d4a238';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(10, 8, 300, 48);
+
+            ctx.font = 'bold 21px Cinzel, Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = boar.variant === 'royal' ? '#ffd166' : (boar.variant === 'enerve' ? '#ff758f' : '#f4e6c9');
+            const labelName = boar.variant === 'royal' ? '👑 Sanglier royal' : (boar.variant === 'enerve' ? '🐗 Sanglier énervé' : '🐗 Sanglier');
+            ctx.fillText(`${labelName} : ${boar.hp}/${boar.maxHp}`, 160, 32);
+            boar.mesh.labelTex.needsUpdate = true;
+        }
+
+        function configureBoarVariant(boar, forcedVariant = null) {
+            // Tableau des créatures :
+            // - Sanglier royal : 5% d'apparition | 100 PV | 50 dégâts | 150 or
+            // - Sanglier énervé : 20% d'apparition | 50 PV | 30 dégâts | 50 or
+            // - Sanglier : 25 PV | 20 dégâts | 10 or
+            let variant = forcedVariant;
+            if (!variant) {
+                const r = Math.random();
+                if (r < 0.05) {
+                    variant = 'royal';
+                } else if (r < 0.25) {
+                    variant = 'enerve';
+                } else {
+                    variant = 'normal';
+                }
+            }
+            boar.variant = variant;
+            boar.isRed = (variant === 'enerve');
+            boar.isRoyal = (variant === 'royal');
+            boar.burnTicksRemaining = 0;
+            boar.burnTickTimer = 0;
+
+            if (variant === 'royal') {
+                boar.maxHp = 100;
+                boar.hp = 100;
+                boar.damage = 50;
+                boar.mesh.matFur.color.setHex(0x800f2f);
+                boar.mesh.matDarkFur.color.setHex(0xd4a238);
+                boar.mesh.crown.visible = true;
+                boar.mesh.matHpFill.color.setHex(0xffd166);
+                boar.group.scale.set(1.36, 1.36, 1.36);
+            } else if (variant === 'enerve') {
+                boar.maxHp = 50;
+                boar.hp = 50;
+                boar.damage = 30;
+                boar.mesh.matFur.color.setHex(0xb21e28);
+                boar.mesh.matDarkFur.color.setHex(0x640d14);
+                boar.mesh.crown.visible = false;
+                boar.mesh.matHpFill.color.setHex(0xff4d6d);
+                boar.group.scale.set(1.18, 1.18, 1.18);
+            } else {
+                boar.maxHp = 25;
+                boar.hp = 25;
+                boar.damage = 20;
+                boar.mesh.matFur.color.setHex(0x3b2416);
+                boar.mesh.matDarkFur.color.setHex(0x24150c);
+                boar.mesh.crown.visible = false;
+                boar.mesh.matHpFill.color.setHex(0xe63946);
+                boar.group.scale.set(1.0, 1.0, 1.0);
+            }
             boar.group.rotation.z = 0;
+            boar.mesh.hpBarGroup.visible = false;
+            updateBoarFloatingHpBar(boar);
         }
 
         // Sangliers éloignés du Puy du Fou (PUY_X = 76, PUY_Z = -18) pour qu'ils n'attaquent pas le joueur quand il parle au Vieux !
@@ -3649,10 +3899,14 @@
                 body: bMesh.body,
                 homeX: bx,
                 homeZ: bz,
+                variant: 'normal',
                 isRed: false,
+                isRoyal: false,
                 hp: 25,
                 maxHp: 25,
                 damage: 20,
+                burnTicksRemaining: 0,
+                burnTickTimer: 0,
                 alive: true,
                 dyingTimer: 0,
                 respawnTimer: 0,
@@ -3668,9 +3922,9 @@
             configureBoarVariant(boarObj);
             wildBoars.push(boarObj);
         });
-        // Si le tirage à 20% n'en a activé aucun au démarrage, garantir qu'1 des 5 sangliers (20%) soit un Sanglier Rouge dès le début
-        if (!wildBoars.some(b => b.isRed) && wildBoars.length > 0) {
-            configureBoarVariant(wildBoars[Math.floor(Math.random() * wildBoars.length)], true);
+        // Garantir qu'au moins 1 Sanglier énervé (20%) soit présent au démarrage
+        if (!wildBoars.some(b => b.variant === 'enerve') && wildBoars.length > 0) {
+            configureBoarVariant(wildBoars[Math.floor(Math.random() * wildBoars.length)], 'enerve');
         }
 
         // ==========================================
@@ -4146,20 +4400,244 @@
         }
 
         // ==========================================
-        // 9. STATISTIQUES DU JOUEUR, BESACE, COFFRE (ARMES, CARQUOIS 10 FLÈCHES, GRIMOIRES, BUTIN PROTÉGÉ)
+        // 9. SYSTÈME COMPLET D'ÉQUIPEMENT (TABLEAU PDF), STATISTIQUES, NIVEAUX (0 -> 9), BESACE & COFFRE
         // ==========================================
         let currentZone = 'tavern'; // 'tavern' | 'forest'
         let playerEcus = 0;
+        let playerMaxHp = 100;
         let playerHp = 100;
-        let playerLevel = 1;
+        let playerLevel = 0; // Commence au lvl 0 (le Gourdin sur la table fait passer lvl 1 !)
         let playerDamage = 1;
-        let hasClub = false;
-        let hasBow = false;
-        let hasQuiver = false;
-        let equippedWeapon = 'none'; // 'none' | 'club' | 'bow'
+        let playerRegenPerSec = 0;
+        let playerSpeedMult = 1.0;
+        let playerAttackSpeedMult = 1.0;
+
+        let hasClub = false; // Gourdin de la table de l'auberge
+        let hasBow = false;  // Au moins un arc débloqué
+        let hasQuiver = false; // Au moins un carquois débloqué
         let isQuiverEquipped = false;
-        const QUIVER_CAPACITY = 10;
-        const BOW_ARROW_DAMAGE = 5;
+        let quiverCapacity = 10;
+
+        // Catalogue complet des équipements du tableau PDF !
+        const EQUIPMENT_CATALOG = {
+            // --- ARMES DE MÊLÉE (font monter de niveau : lvl 1 à lvl 9) ---
+            gourdin: {
+                id: 'gourdin', category: 'armes', subType: 'melee',
+                name: "Gourdin", desc: "Trouvable sur une table de l'auberge",
+                effectText: "Dégâts = 5", damage: 5,
+                costGold: 0, costWood: 0, tablePickupOnly: true,
+                reqLevel: 0, grantsLevel: 1, levelLabel: "Fait passer lvl 1"
+            },
+            gros_gourdin: {
+                id: 'gros_gourdin', category: 'armes', subType: 'melee',
+                name: "Gros gourdin", desc: "Avec des piques",
+                effectText: "Dégâts = 7", damage: 7,
+                costGold: 0, costWood: 10,
+                reqLevel: 1, grantsLevel: 2, levelLabel: "Fait passer lvl 2"
+            },
+            gourdin_golbute: {
+                id: 'gourdin_golbute', category: 'armes', subType: 'melee',
+                name: "Gourdin de golbute", desc: "Avec l'anneau doré décoratif + les piques",
+                effectText: "Dégâts = 10", damage: 10,
+                costGold: 40, costWood: 12,
+                reqLevel: 2, grantsLevel: 3, levelLabel: "Fait passer lvl 3"
+            },
+            epee: {
+                id: 'epee', category: 'armes', subType: 'melee',
+                name: "Épée", desc: "Classique",
+                effectText: "Dégâts = 15", damage: 15,
+                costGold: 100, costWood: 14,
+                reqLevel: 3, grantsLevel: 4, levelLabel: "Fait passer lvl 4"
+            },
+            epee_qui_tue: {
+                id: 'epee_qui_tue', category: 'armes', subType: 'melee',
+                name: "Épée qui tue", desc: "Plus grande que la classique",
+                effectText: "Dégâts = 25", damage: 25,
+                costGold: 220, costWood: 16,
+                reqLevel: 4, grantsLevel: 5, levelLabel: "Fait passer lvl 5"
+            },
+            defouraillamort: {
+                id: 'defouraillamort', category: 'armes', subType: 'melee',
+                name: "Défouraillamort", desc: "Noire et violette",
+                effectText: "Dégâts = 40", damage: 40,
+                costGold: 400, costWood: 17,
+                reqLevel: 5, grantsLevel: 6, levelLabel: "Fait passer lvl 6"
+            },
+            hache_sanglante: {
+                id: 'hache_sanglante', category: 'armes', subType: 'melee',
+                name: "Hache sanglante", desc: "Rouge",
+                effectText: "Dégâts = 60", damage: 60,
+                costGold: 650, costWood: 19,
+                reqLevel: 6, grantsLevel: 7, levelLabel: "Fait passer lvl 7"
+            },
+            hache_ich: {
+                id: 'hache_ich', category: 'armes', subType: 'melee',
+                name: "Hache ich", desc: "Verte et noire",
+                effectText: "Dégâts = 85", damage: 85,
+                costGold: 1000, costWood: 20,
+                reqLevel: 7, grantsLevel: 8, levelLabel: "Fait passer lvl 8"
+            },
+            hache_lumiere: {
+                id: 'hache_lumiere', category: 'armes', subType: 'melee',
+                name: "Hache de lumière", desc: "Fait de la lumière et est dorée",
+                effectText: "Dégâts = 110", damage: 110,
+                costGold: 1500, costWood: 21,
+                reqLevel: 8, grantsLevel: 9, levelLabel: "Fait passer lvl 9"
+            },
+
+            // --- ARCS ---
+            arc_bois: {
+                id: 'arc_bois', category: 'armes', subType: 'bow',
+                name: "Arc en bois", desc: "Classique",
+                effectText: "Dégâts = 5", damage: 5, burnTicks: 0,
+                costGold: 0, costWood: 5,
+                reqLevel: 1, levelLabel: "Peut se débloquer au lvl 1"
+            },
+            arc_jeanne: {
+                id: 'arc_jeanne', category: 'armes', subType: 'bow',
+                name: "L'arc de Jeanne", desc: "Orné et recourbé au bout",
+                effectText: "Dégâts = 15", damage: 15, burnTicks: 0,
+                costGold: 80, costWood: 10,
+                reqLevel: 4, levelLabel: "Peut se débloquer au lvl 4"
+            },
+            arc_sacre: {
+                id: 'arc_sacre', category: 'armes', subType: 'bow',
+                name: "L'arc sacré", desc: "Il fait des flammes, il est grand et sophistiqué",
+                effectText: "Dégâts = 40 + 5 + 5 + 5 en dégâts qui suivent", damage: 40, burnTicks: 3, burnDamage: 5,
+                costGold: 500, costWood: 15,
+                reqLevel: 7, levelLabel: "Peut se débloquer au lvl 7"
+            },
+
+            // --- CARQUOIS ---
+            carquois: {
+                id: 'carquois', category: 'armes', subType: 'quiver',
+                name: "Carquois", desc: "Carquois normal (s'équipe auto. avec l'arc)",
+                effectText: "Capacité de 10 flèches", capacity: 10,
+                costGold: 0, costWood: 4,
+                reqLevel: 1, levelLabel: "Peut se débloquer au lvl 1"
+            },
+            grand_carquois: {
+                id: 'grand_carquois', category: 'armes', subType: 'quiver',
+                name: "Grand carquois", desc: "Il est orné (s'équipe auto. avec l'arc)",
+                effectText: "Capacité de 40 flèches", capacity: 40,
+                costGold: 0, costWood: 20,
+                reqLevel: 3, levelLabel: "Peut se débloquer au lvl 3"
+            },
+
+            // --- TENUES : CASQUES ---
+            pas_de_casque: {
+                id: 'pas_de_casque', category: 'casques', subType: 'helmet',
+                name: "Pas de casque", desc: "Tête nue",
+                effectText: "Aucun bonus", regen: 0,
+                costGold: 0, costWood: 0, defaultOwned: true,
+                reqLevel: 0, levelLabel: "Déjà équipé au lvl 0"
+            },
+            casque_bois: {
+                id: 'casque_bois', category: 'casques', subType: 'helmet',
+                name: "Casque en bois", desc: "Casque classique",
+                effectText: "Santé qui se régénère de 2/s", regen: 2,
+                costGold: 0, costWood: 5,
+                reqLevel: 1, levelLabel: "Peut se débloquer au lvl 1"
+            },
+            casque_cornes: {
+                id: 'casque_cornes', category: 'casques', subType: 'helmet',
+                name: "Casque à cornes", desc: "Avec des cornes",
+                effectText: "Santé qui se régénère de 5/s", regen: 5,
+                costGold: 25, costWood: 6,
+                reqLevel: 3, levelLabel: "Peut se débloquer au lvl 3"
+            },
+            heaume: {
+                id: 'heaume', category: 'casques', subType: 'helmet',
+                name: "Heaume", desc: "Heaume de chevalier",
+                effectText: "Santé qui se régénère de 12/s", regen: 12,
+                costGold: 200, costWood: 10,
+                reqLevel: 6, levelLabel: "Peut se débloquer au lvl 6"
+            },
+            heaume_or: {
+                id: 'heaume_or', category: 'casques', subType: 'helmet',
+                name: "Heaume en or", desc: "Heaume en or avec des grosses cornes",
+                effectText: "Santé qui se régénère de 20/s", regen: 20,
+                costGold: 550, costWood: 12,
+                reqLevel: 8, levelLabel: "Peut se débloquer au lvl 8"
+            },
+
+            // --- TENUES : PANTALONS ---
+            pantalon_normal: {
+                id: 'pantalon_normal', category: 'pantalons', subType: 'pants',
+                name: "Pantalon normal", desc: "Équipé au début : marron",
+                effectText: "Vitesse normale", speedBonus: 0, attackSpeedBonus: 0,
+                costGold: 0, costWood: 0, defaultOwned: true,
+                reqLevel: 0, levelLabel: "Déjà équipé au lvl 0"
+            },
+            falzar_compete: {
+                id: 'falzar_compete', category: 'pantalons', subType: 'pants',
+                name: "Falzar de compète", desc: "Pantacourt",
+                effectText: "Vitesse +10%", speedBonus: 0.10, attackSpeedBonus: 0,
+                costGold: 20, costWood: 7,
+                reqLevel: 2, levelLabel: "Peut se débloquer au lvl 2"
+            },
+            pantalon_kicourvite: {
+                id: 'pantalon_kicourvite', category: 'pantalons', subType: 'pants',
+                name: "Pantalon kicourvite", desc: "Pantalon noir avec des éclairs jaunes",
+                effectText: "Vitesse +25%", speedBonus: 0.25, attackSpeedBonus: 0,
+                costGold: 140, costWood: 11,
+                reqLevel: 5, levelLabel: "Peut se débloquer au lvl 5"
+            },
+            jambieres_enfer: {
+                id: 'jambieres_enfer', category: 'pantalons', subType: 'pants',
+                name: "Jambières de l'enfer", desc: "Noires et rouges",
+                effectText: "Vitesse +15% et vitesse d'attaque +15%", speedBonus: 0.15, attackSpeedBonus: 0.15,
+                costGold: 380, costWood: 14,
+                reqLevel: 7, levelLabel: "Peut se débloquer au lvl 7"
+            },
+
+            // --- TENUES : VESTES ---
+            veste_gueux: {
+                id: 'veste_gueux', category: 'vestes', subType: 'vest',
+                name: "Veste de gueux", desc: "Normale",
+                effectText: "PV = 100", maxHp: 100,
+                costGold: 0, costWood: 0, defaultOwned: true,
+                reqLevel: 0, levelLabel: "Déjà équipée au lvl 0"
+            },
+            veste_cuir: {
+                id: 'veste_cuir', category: 'vestes', subType: 'vest',
+                name: "Veste en cuir", desc: "Veste marron",
+                effectText: "PV = 150", maxHp: 150,
+                costGold: 30, costWood: 8,
+                reqLevel: 3, levelLabel: "Peut se débloquer au lvl 3"
+            },
+            cote_maille: {
+                id: 'cote_maille', category: 'vestes', subType: 'vest',
+                name: "Côte de maille", desc: "Comme une côte de maille",
+                effectText: "PV = 240", maxHp: 240,
+                costGold: 75, costWood: 10,
+                reqLevel: 4, levelLabel: "Peut se débloquer au lvl 4"
+            },
+            armure: {
+                id: 'armure', category: 'vestes', subType: 'vest',
+                name: "Armure", desc: "Armure argentée",
+                effectText: "PV = 450", maxHp: 450,
+                costGold: 280, costWood: 12,
+                reqLevel: 6, levelLabel: "Peut se débloquer au lvl 6"
+            },
+            armure_armuree: {
+                id: 'armure_armuree', category: 'vestes', subType: 'vest',
+                name: "Armure armurée", desc: "Armure dorée avec des épaulettes",
+                effectText: "PV = 650", maxHp: 650,
+                costGold: 480, costWood: 14,
+                reqLevel: 7, levelLabel: "Peut se débloquer au lvl 7"
+            }
+        };
+
+        // Ensemble des équipements débloqués / possédés dans le coffre
+        const ownedEquipment = new Set(['pas_de_casque', 'pantalon_normal', 'veste_gueux']);
+
+        // Équipements actuellement portés par Godefroy
+        let equippedWeaponId = null; // ex: 'gourdin', 'epee', 'arc_bois', 'arc_jeanne', 'arc_sacre'...
+        let equippedWeapon = 'none'; // 'none' | 'club' (mêlée) | 'bow' (arc)
+        let equippedHelmetId = 'pas_de_casque';
+        let equippedPantsId = 'pantalon_normal';
+        let equippedVestId = 'veste_gueux';
 
         let hasTavernWoodStash = false;
         let hasTavernGrimoire = false;
@@ -4167,11 +4645,12 @@
         let hasBarnGrimoire = false;
 
         // Butin porté sur soi dans la besace (perdu si on meurt !)
-        let besaceMeat = 0;
-        let besaceRedMeat = 0; // Viande de sanglier rouge (vaut 50 pièces)
+        let besaceMeat = 0;      // Sanglier normal (10 or)
+        let besaceRedMeat = 0;   // Sanglier énervé (50 or)
+        let besaceRoyalMeat = 0; // Sanglier royal (150 or)
         let besaceWood = 0;
-        let besaceArrows = 0;  // Flèches dans le carquois équipé (max 10)
-        let besaceDucks = 0;   // Viande de canard
+        let besaceArrows = 0;    // Flèches dans le carquois équipé (max 10 ou 40)
+        let besaceDucks = 0;     // Viande de canard
 
         // Réserve stockée à l'abri dans le Coffre Personnel (conservée si on meurt !)
         let chestArrows = 0;
@@ -4187,6 +4666,22 @@
         let isLearningVocab = false;
         let vocabLearningTimer = 0;
         let activeLearningGrimoire = null;
+
+        function setPlayerLevel(newLvl) {
+            if (newLvl > playerLevel) {
+                playerLevel = newLvl;
+            }
+            const lvlEl = document.getElementById('level-count');
+            if (lvlEl) lvlEl.textContent = playerLevel;
+            const atLvlEl = document.getElementById('atelier-level-count');
+            if (atLvlEl) atLvlEl.textContent = playerLevel;
+        }
+
+        function getBestOwnedQuiverCapacity() {
+            if (ownedEquipment.has('grand_carquois')) return 40;
+            if (ownedEquipment.has('carquois')) return 10;
+            return 10;
+        }
 
         function updateGoldUI() {
             document.getElementById('gold-count').textContent = playerEcus;
@@ -4218,15 +4713,24 @@
                 redMeatCountEl.textContent = besaceRedMeat;
                 redMeatRow.style.display = besaceRedMeat > 0 ? 'flex' : 'none';
             }
+            const royalMeatRow = document.getElementById('royal-meat-row');
+            const royalMeatCountEl = document.getElementById('royal-meat-count');
+            if (royalMeatRow && royalMeatCountEl) {
+                royalMeatCountEl.textContent = besaceRoyalMeat;
+                royalMeatRow.style.display = besaceRoyalMeat > 0 ? 'flex' : 'none';
+            }
             document.getElementById('wood-count').textContent = besaceWood;
-            document.getElementById('arrow-count').textContent = `${besaceArrows} / ${QUIVER_CAPACITY}`;
+            quiverCapacity = getBestOwnedQuiverCapacity();
+            document.getElementById('arrow-count').textContent = `${besaceArrows} / ${quiverCapacity}`;
             document.getElementById('duck-count').textContent = besaceDucks;
             const atelierWoodEl = document.getElementById('atelier-wood-count');
             if (atelierWoodEl) atelierWoodEl.textContent = besaceWood;
             const atelierGoldEl = document.getElementById('atelier-gold-count');
             if (atelierGoldEl) atelierGoldEl.textContent = playerEcus;
+            const atelierLvlEl = document.getElementById('atelier-level-count');
+            if (atelierLvlEl) atelierLvlEl.textContent = playerLevel;
             const duckArrowsEl = document.getElementById('duck-arrows-ui');
-            if (duckArrowsEl) duckArrowsEl.textContent = `${besaceArrows} / ${QUIVER_CAPACITY}`;
+            if (duckArrowsEl) duckArrowsEl.textContent = `${besaceArrows} / ${quiverCapacity}`;
             updateChestSafeLootUI();
         }
 
@@ -4269,7 +4773,6 @@
             vocabLearningTimer = 0;
             activeLearningGrimoire = grimoireObj;
 
-            // Afficher le grand Grimoire marron devant le joueur avec la barre de chargement qui progresse !
             const overlay = document.getElementById('grimoire-study-overlay');
             const bookTitle = document.getElementById('study-grimoire-book-title');
             const label = document.getElementById('vocab-learning-label');
@@ -4345,128 +4848,351 @@
         }
 
         function updateHpUI() {
-            document.getElementById('hp-text').textContent = `${playerHp} / 100`;
-            document.getElementById('hp-bar').style.width = `${playerHp}%`;
+            playerHp = Math.min(playerMaxHp, Math.max(0, Math.round(playerHp)));
+            document.getElementById('hp-text').textContent = `${playerHp} / ${playerMaxHp}`;
+            document.getElementById('hp-bar').style.width = `${Math.min(100, (playerHp / playerMaxHp) * 100)}%`;
+            const regenBadge = document.getElementById('regen-badge');
+            if (regenBadge) {
+                regenBadge.textContent = playerRegenPerSec > 0 ? `(+${playerRegenPerSec}/s)` : '';
+            }
         }
 
-        function equipWeapon(weaponType) {
-            if (weaponType === 'club' && hasClub) {
+        // ÉQUIPER UNE ARME OU UN ARC (LE CARQUOIS S'ÉQUIPE OU SE REPOSE AUTOMATIQUEMENT QUAND ON PREND OU POSE L'ARC !)
+        function equipItemFromChest(itemId) {
+            const item = EQUIPMENT_CATALOG[itemId];
+            if (!item || !ownedEquipment.has(itemId)) return;
+
+            if (item.subType === 'melee') {
+                // On pose l'arc (si on en avait un) -> le carquois se repose automatiquement !
+                if (isFieldBowAiming) closeFieldBowAiming();
+                equippedWeaponId = item.id;
                 equippedWeapon = 'club';
-                playerDamage = 5;
-                document.getElementById('damage-count').textContent = "5 (Gourdin)";
+                playerDamage = item.damage;
+                document.getElementById('damage-count').textContent = `${item.damage} (${item.name})`;
+
+                rebuildPlayerMeleeWeapon3D(item.id);
                 playerEquippedClub.visible = true;
                 playerEquippedBow.visible = false;
-            } else if (weaponType === 'bow' && hasBow) {
+
+                // Reposer automatiquement le carquois et ranger ses flèches dans le coffre
+                if (isQuiverEquipped) {
+                    isQuiverEquipped = false;
+                    playerEquippedQuiver.visible = false;
+                }
+                if (besaceArrows > 0) {
+                    chestArrows += besaceArrows;
+                    besaceArrows = 0;
+                }
+                updateBesaceUI();
+            } else if (item.subType === 'bow') {
+                // On prend un arc -> notre carquois s'équipe automatiquement (et se remplit de flèches) !
+                equippedWeaponId = item.id;
                 equippedWeapon = 'bow';
-                playerDamage = 5;
-                document.getElementById('damage-count').textContent = "5 (Arc)";
+                playerDamage = item.damage;
+                document.getElementById('damage-count').textContent = `${item.damage} (${item.name})`;
+
                 playerEquippedClub.visible = false;
                 playerEquippedBow.visible = true;
+
+                // Apparence 3D de l'arc (Arc en bois, Arc de Jeanne, Arc sacré)
+                if (item.id === 'arc_bois') {
+                    matEquippedBowLimb.color.setHex(0x6b3e1e);
+                    bowLimb.material.color.setHex(0x6b3e1e);
+                    equippedBowOrnaments.visible = false;
+                    equippedBowFlames.visible = false;
+                } else if (item.id === 'arc_jeanne') {
+                    matEquippedBowLimb.color.setHex(0x9c6644);
+                    bowLimb.material.color.setHex(0xd4a238);
+                    equippedBowOrnaments.visible = true;
+                    equippedBowFlames.visible = false;
+                } else if (item.id === 'arc_sacre') {
+                    matEquippedBowLimb.color.setHex(0xffb703);
+                    bowLimb.material.color.setHex(0xff6b00);
+                    equippedBowOrnaments.visible = true;
+                    equippedBowFlames.visible = true;
+                }
+
+                // Équiper automatiquement le meilleur carquois possédé !
+                if (ownedEquipment.has('grand_carquois') || ownedEquipment.has('carquois')) {
+                    isQuiverEquipped = true;
+                    quiverCapacity = getBestOwnedQuiverCapacity();
+                    playerEquippedQuiver.visible = true;
+                    quiverGrandOrnaments.visible = ownedEquipment.has('grand_carquois');
+
+                    if (chestArrows > 0 && besaceArrows < quiverCapacity) {
+                        const take = Math.min(quiverCapacity - besaceArrows, chestArrows);
+                        besaceArrows += take;
+                        chestArrows -= take;
+                    }
+                } else {
+                    isQuiverEquipped = false;
+                    playerEquippedQuiver.visible = false;
+                }
+                updateBesaceUI();
+            } else if (item.subType === 'helmet') {
+                equippedHelmetId = item.id;
+                playerRegenPerSec = item.regen || 0;
+                rebuildPlayerHelmet3D(item.id);
+                updateHpUI();
+            } else if (item.subType === 'pants') {
+                equippedPantsId = item.id;
+                playerSpeedMult = 1.0 + (item.speedBonus || 0);
+                playerAttackSpeedMult = 1.0 + (item.attackSpeedBonus || 0);
+
+                // Apparence 3D du pantalon
+                leftLegStripe.visible = false;
+                rightLegStripe.visible = false;
+                player.leftLegLimb.scale.y = 1.0;
+                player.rightLegLimb.scale.y = 1.0;
+                if (item.id === 'pantalon_normal') {
+                    player.matPants.color.setHex(0x4a3b2c);
+                } else if (item.id === 'falzar_compete') {
+                    player.matPants.color.setHex(0x3a5a40);
+                    player.leftLegLimb.scale.y = 0.78; // Pantacourt !
+                    player.rightLegLimb.scale.y = 0.78;
+                } else if (item.id === 'pantalon_kicourvite') {
+                    player.matPants.color.setHex(0x141414);
+                    leftLegStripe.material = matYellowBolt;
+                    rightLegStripe.material = matYellowBolt;
+                    leftLegStripe.visible = true;
+                    rightLegStripe.visible = true;
+                } else if (item.id === 'jambieres_enfer') {
+                    player.matPants.color.setHex(0x1b0909);
+                    leftLegStripe.material = matHellRed;
+                    rightLegStripe.material = matHellRed;
+                    leftLegStripe.visible = true;
+                    rightLegStripe.visible = true;
+                }
+            } else if (item.subType === 'vest') {
+                equippedVestId = item.id;
+                const oldMax = playerMaxHp;
+                playerMaxHp = item.maxHp || 100;
+                if (playerMaxHp > oldMax) {
+                    playerHp += (playerMaxHp - oldMax);
+                } else {
+                    playerHp = Math.min(playerHp, playerMaxHp);
+                }
+                updateHpUI();
+
+                // Apparence 3D de la veste / armure
+                playerShoulderPads.visible = false;
+                player.matTunic.metalness = 0.0;
+                player.matTunic.roughness = 0.85;
+                if (item.id === 'veste_gueux') {
+                    player.matTunic.color.setHex(0x6b705c);
+                } else if (item.id === 'veste_cuir') {
+                    player.matTunic.color.setHex(0x6f4518);
+                    player.matTunic.roughness = 0.65;
+                } else if (item.id === 'cote_maille') {
+                    player.matTunic.color.setHex(0x8d99ae);
+                    player.matTunic.metalness = 0.65;
+                    player.matTunic.roughness = 0.4;
+                } else if (item.id === 'armure') {
+                    player.matTunic.color.setHex(0xd8e2ec);
+                    player.matTunic.metalness = 0.88;
+                    player.matTunic.roughness = 0.2;
+                } else if (item.id === 'armure_armuree') {
+                    player.matTunic.color.setHex(0xffd166);
+                    player.matTunic.metalness = 0.9;
+                    player.matTunic.roughness = 0.18;
+                    playerShoulderPads.visible = true;
+                }
             }
+
             updateWeaponInventoryStatus();
-            renderChestWeaponsPanel();
+        }
+
+        function unequipBowAndPutAwayQuiver() {
+            if (isFieldBowAiming) closeFieldBowAiming();
+            equippedWeaponId = null;
+            equippedWeapon = 'none';
+            playerDamage = 1;
+            document.getElementById('damage-count').textContent = "1";
+            playerEquippedClub.visible = false;
+            playerEquippedBow.visible = false;
+            isQuiverEquipped = false;
+            playerEquippedQuiver.visible = false;
+            if (besaceArrows > 0) {
+                chestArrows += besaceArrows;
+                besaceArrows = 0;
+            }
+            updateBesaceUI();
+            updateWeaponInventoryStatus();
         }
 
         function updateWeaponInventoryStatus() {
-            const statusEl = document.getElementById('inv-weapon-status');
-            if (!statusEl) return;
-            if (equippedWeapon === 'bow') {
-                statusEl.textContent = `Arc équipé (${besaceArrows}/${QUIVER_CAPACITY} flèches)`;
-            } else if (equippedWeapon === 'club') {
-                statusEl.textContent = "Gourdin équipé (5 dégâts)";
-            } else if (hasClub || hasBow) {
-                statusEl.textContent = "Armes disponibles (Non équipées)";
-            } else {
-                statusEl.textContent = "Aucune arme équipée";
+            const wStatusEl = document.getElementById('inv-weapon-status');
+            if (wStatusEl) {
+                if (equippedWeaponId && EQUIPMENT_CATALOG[equippedWeaponId]) {
+                    const it = EQUIPMENT_CATALOG[equippedWeaponId];
+                    if (it.subType === 'bow') {
+                        wStatusEl.textContent = `${it.name} (${besaceArrows}/${quiverCapacity} flèches)`;
+                    } else {
+                        wStatusEl.textContent = `${it.name} (${it.damage} dég.)`;
+                    }
+                } else {
+                    wStatusEl.textContent = "Aucune arme équipée";
+                }
+            }
+            const hStatusEl = document.getElementById('inv-helmet-status');
+            if (hStatusEl && EQUIPMENT_CATALOG[equippedHelmetId]) {
+                const it = EQUIPMENT_CATALOG[equippedHelmetId];
+                hStatusEl.textContent = it.regen > 0 ? `${it.name} (+${it.regen} PV/s)` : it.name;
+            }
+            const pStatusEl = document.getElementById('inv-pants-status');
+            if (pStatusEl && EQUIPMENT_CATALOG[equippedPantsId]) {
+                pStatusEl.textContent = EQUIPMENT_CATALOG[equippedPantsId].name;
+            }
+            const vStatusEl = document.getElementById('inv-vest-status');
+            if (vStatusEl && EQUIPMENT_CATALOG[equippedVestId]) {
+                const it = EQUIPMENT_CATALOG[equippedVestId];
+                vStatusEl.textContent = `${it.name} (${it.maxHp} PV)`;
             }
         }
 
-        function renderChestWeaponsPanel() {
-            const clubDesc = document.getElementById('chest-club-desc');
-            const btnClub = document.getElementById('btn-equip-club');
-            const bowDesc = document.getElementById('chest-bow-desc');
-            const btnBow = document.getElementById('btn-equip-bow');
-            const quiverDesc = document.getElementById('chest-quiver-desc');
-            const btnQuiver = document.getElementById('btn-equip-quiver');
-            const quiverArrowsUi = document.getElementById('chest-quiver-arrows-ui');
-            const reserveArrowsUi = document.getElementById('chest-reserve-arrows-ui');
-            const btnLoadArrows = document.getElementById('btn-load-quiver-arrows');
-            if (!btnClub) return;
+        // Rendu dynamique de la catégorie choisie dans le Coffre Personnel (Arme, Casque, Pantalon, Veste, Compagnon)
+        let activeChestCategoryKey = null;
 
-            // 1. Gourdin
-            if (hasClub) {
-                clubDesc.textContent = "Arme de mêlée robuste — Inflige 5 points de dégâts au corps-à-corps.";
-                if (equippedWeapon === 'club') {
-                    btnClub.textContent = "Équipé ✓";
-                    btnClub.disabled = true;
-                } else {
-                    btnClub.textContent = "Équiper le Gourdin";
-                    btnClub.disabled = false;
-                }
-            } else {
-                clubDesc.textContent = "Non possédé — Ramassez-le sur la table de l'auberge.";
-                btnClub.textContent = "Non possédé";
-                btnClub.disabled = true;
+        function renderChestCategoryItems(slotKey) {
+            activeChestCategoryKey = slotKey;
+            const container = document.getElementById('chest-equipment-list-container');
+            const feedbackEl = document.getElementById('chest-weapon-feedback');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (slotKey === 'compagnon') {
+                container.innerHTML = `<div class="unlock-slot-card"><span>🔒 Aucun compagnon débloqué pour le moment</span><span style="font-style:italic; font-size:0.84rem; color:#8a7256;">À venir</span></div>`;
+                return;
             }
 
-            // 2. Arc de Chasse
-            if (hasBow) {
-                bowDesc.textContent = "Arc en bois (5 dégâts / flèche) — Nécessite le Carquois équipé et des flèches. Appuyez sur [Espace] dehors pour viser !";
-                if (equippedWeapon === 'bow') {
-                    btnBow.textContent = "Équipé ✓";
-                    btnBow.disabled = true;
-                } else {
-                    btnBow.textContent = "Équiper l'Arc";
-                    btnBow.disabled = false;
+            const catMap = {
+                arme: 'armes',
+                casque: 'casques',
+                pantalon: 'pantalons',
+                veste: 'vestes'
+            };
+            const targetCat = catMap[slotKey];
+            const items = Object.values(EQUIPMENT_CATALOG).filter(it => it.category === targetCat);
+
+            items.forEach(item => {
+                const isOwned = ownedEquipment.has(item.id);
+                const card = document.createElement('div');
+                card.className = 'craft-card';
+                if (!isOwned) {
+                    card.style.opacity = '0.62';
                 }
-            } else {
-                bowDesc.textContent = "Non possédé — Fabriquez-le à l'Atelier dans Armes (10 Bois).";
-                btnBow.textContent = "Non possédé";
-                btnBow.disabled = true;
-            }
 
-            // 3. Carquois (capacité 10)
-            if (hasQuiver) {
-                quiverDesc.textContent = `Carquois en cuir d'une capacité de ${QUIVER_CAPACITY} flèches.`;
-                if (isQuiverEquipped) {
-                    btnQuiver.textContent = "Carquois équipé ✓";
-                    btnQuiver.disabled = true;
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'craft-info';
+                infoDiv.innerHTML = `<h4>${item.name} <span style="font-size:0.82rem; color:#ffd166;">(${item.effectText})</span></h4>
+                                     <p>${item.desc} — <em style="color:#b79c78;">${isOwned ? 'Possédé dans le coffre' : `À débloquer à l'Atelier (${item.levelLabel})`}</em></p>`;
+
+                const btn = document.createElement('button');
+                btn.className = 'action-btn';
+                btn.style.padding = '6px 14px';
+                btn.style.fontSize = '0.84rem';
+
+                if (!isOwned) {
+                    btn.textContent = item.tablePickupOnly ? "Sur la table" : "Non débloqué";
+                    btn.disabled = true;
+                } else if (item.subType === 'quiver') {
+                    // Le carquois s'équipe et se repose automatiquement quand on prend ou pose l'arc !
+                    const isActiveQuiver = isQuiverEquipped && ((item.id === 'grand_carquois' && ownedEquipment.has('grand_carquois')) || (item.id === 'carquois' && !ownedEquipment.has('grand_carquois')));
+                    btn.textContent = isActiveQuiver ? "Équipé auto. (Arc) ✓" : "Auto avec l'Arc";
+                    btn.disabled = true;
                 } else {
-                    btnQuiver.textContent = "Équiper le Carquois";
-                    btnQuiver.disabled = false;
+                    const isCurrentlyEquipped =
+                        (item.subType === 'melee' && equippedWeaponId === item.id) ||
+                        (item.subType === 'bow' && equippedWeaponId === item.id) ||
+                        (item.subType === 'helmet' && equippedHelmetId === item.id) ||
+                        (item.subType === 'pants' && equippedPantsId === item.id) ||
+                        (item.subType === 'vest' && equippedVestId === item.id);
+
+                    if (isCurrentlyEquipped && item.subType === 'bow') {
+                        btn.textContent = "Poser l'Arc";
+                        btn.addEventListener('click', () => {
+                            unequipBowAndPutAwayQuiver();
+                            if (feedbackEl) feedbackEl.textContent = "🏹 Vous avez posé l'Arc : votre Carquois s'est reposé automatiquement dans le coffre.";
+                            renderChestCategoryItems(slotKey);
+                        });
+                    } else if (isCurrentlyEquipped) {
+                        btn.textContent = "Équipé ✓";
+                        btn.disabled = true;
+                    } else {
+                        btn.textContent = item.subType === 'bow' ? "Prendre l'Arc" : "Équiper";
+                        btn.addEventListener('click', () => {
+                            equipItemFromChest(item.id);
+                            if (feedbackEl) {
+                                if (item.subType === 'bow') {
+                                    if (isQuiverEquipped) {
+                                        feedbackEl.textContent = `🏹 ${item.name} équipé ! Votre Carquois (${besaceArrows}/${quiverCapacity} flèches) s'est équipé automatiquement.`;
+                                    } else {
+                                        feedbackEl.textContent = `🏹 ${item.name} équipé ! (Débloquez un Carquois et des flèches à l'Atelier pour pouvoir tirer.)`;
+                                    }
+                                } else if (item.subType === 'melee') {
+                                    feedbackEl.textContent = `⚔️ ${item.name} équipé (Dégâts : ${item.damage}) ! Votre Carquois a été reposé automatiquement.`;
+                                } else {
+                                    feedbackEl.textContent = `✓ ${item.name} équipé (${item.effectText}) !`;
+                                }
+                            }
+                            renderChestCategoryItems(slotKey);
+                        });
+                    }
                 }
-            } else {
-                quiverDesc.textContent = "Non possédé — Fabriquez-le à l'Atelier dans Armes (2 Bois).";
-                btnQuiver.textContent = "Non possédé";
-                btnQuiver.disabled = true;
-            }
 
-            // 4. Flèches (Carquois max 10 vs Réserve du coffre)
-            quiverArrowsUi.textContent = `${besaceArrows} / ${QUIVER_CAPACITY}`;
-            reserveArrowsUi.textContent = chestArrows;
+                card.appendChild(infoDiv);
+                card.appendChild(btn);
+                container.appendChild(card);
+            });
 
-            if (!isQuiverEquipped) {
-                btnLoadArrows.textContent = "Équipez d'abord un Carquois";
-                btnLoadArrows.disabled = true;
-            } else if (besaceArrows >= QUIVER_CAPACITY) {
-                btnLoadArrows.textContent = "Carquois plein (10/10) ✓";
-                btnLoadArrows.disabled = true;
-            } else if (chestArrows <= 0) {
-                btnLoadArrows.textContent = "0 flèche en réserve (Atelier)";
-                btnLoadArrows.disabled = true;
-            } else {
-                btnLoadArrows.textContent = "Prendre des flèches (Max 10)";
-                btnLoadArrows.disabled = false;
+            // Si on est dans la catégorie 2. Arme, afficher aussi la réserve de flèches du coffre !
+            if (slotKey === 'arme') {
+                const arrowCard = document.createElement('div');
+                arrowCard.className = 'craft-card';
+                const cap = getBestOwnedQuiverCapacity();
+                arrowCard.innerHTML = `<div class="craft-info">
+                    <h4>➶ Flèches (Carquois : <span style="color:#ffd166;">${besaceArrows} / ${cap}</span>)</h4>
+                    <p>Réserve de flèches dans le coffre : <strong style="color:#ffd166;">${chestArrows}</strong> flèche(s)</p>
+                </div>`;
+                const loadBtn = document.createElement('button');
+                loadBtn.className = 'action-btn';
+                loadBtn.style.padding = '6px 14px';
+                loadBtn.style.fontSize = '0.84rem';
+                if (!isQuiverEquipped) {
+                    loadBtn.textContent = "Prenez un Arc pour charger";
+                    loadBtn.disabled = true;
+                } else if (besaceArrows >= cap) {
+                    loadBtn.textContent = `Carquois plein (${cap}/${cap}) ✓`;
+                    loadBtn.disabled = true;
+                } else if (chestArrows <= 0) {
+                    loadBtn.textContent = "0 flèche en réserve (Atelier)";
+                    loadBtn.disabled = true;
+                } else {
+                    loadBtn.textContent = `Garnir le carquois (Max ${cap})`;
+                    loadBtn.addEventListener('click', () => {
+                        const take = Math.min(cap - besaceArrows, chestArrows);
+                        besaceArrows += take;
+                        chestArrows -= take;
+                        updateBesaceUI();
+                        updateWeaponInventoryStatus();
+                        if (feedbackEl) feedbackEl.textContent = `➶ +${take} flèche(s) chargée(s) dans votre carquois (${besaceArrows}/${cap}) !`;
+                        renderChestCategoryItems('arme');
+                    });
+                }
+                arrowCard.appendChild(loadBtn);
+                container.appendChild(arrowCard);
             }
         }
 
         function pickupClub() {
             if (hasClub) return;
             hasClub = true;
+            ownedEquipment.add('gourdin');
+            setPlayerLevel(1); // Le Gourdin de la table fait passer lvl 1 !
             tableClubMesh.visible = false;
             tableClubLight.visible = false;
             if (equippedWeapon === 'none') {
-                equipWeapon('club');
+                equipItemFromChest('gourdin');
             } else {
                 updateWeaponInventoryStatus();
             }
@@ -4485,11 +5211,12 @@
             playerEcus = 0;
             besaceMeat = 0;
             besaceRedMeat = 0;
+            besaceRoyalMeat = 0;
             besaceWood = 0;
             besaceDucks = 0;
             besaceArrows = 0;
 
-            playerHp = 100;
+            playerHp = playerMaxHp;
             updateHpUI();
             updateGoldUI();
             updateBesaceUI();
@@ -4624,8 +5351,7 @@
         const slotDetailTitle = document.getElementById('slot-detail-title');
         const slotDetailDesc = document.getElementById('slot-detail-desc');
         const grimoireChestSubpanel = document.getElementById('grimoire-chest-subpanel');
-        const weaponChestSubpanel = document.getElementById('weapon-chest-subpanel');
-        const chestGenericSlotsBox = document.getElementById('chest-generic-slots-box');
+        const chestEquipmentSubpanel = document.getElementById('chest-equipment-subpanel');
 
         const slotDescriptions = {
             grimoire: {
@@ -4633,28 +5359,24 @@
                 desc: "Les grimoires que vous collectez sont rassemblés ici. Cliquez sur Étudier pour afficher le grimoire devant vous et lancer l'apprentissage de vocabulaire."
             },
             arme: {
-                title: "2. Arme & Carquois",
-                desc: "Équipez ici vos armes possédées (Gourdin ou Arc), votre Carquois (capacité 10) et vos flèches :"
+                title: "2. Armes, Arcs & Carquois",
+                desc: "Prenez ici votre arme de mêlée ou votre Arc (votre Carquois s'équipe ou se repose automatiquement quand vous prenez ou posez un Arc) :"
             },
             casque: {
-                title: "3. Casque",
-                desc: "Voici les emplacements des différents casques que vous pourrez débloquer :",
-                slotLabel: "Casque à débloquer"
+                title: "3. Tenues — Casques (Régénération de Santé)",
+                desc: "Équipez un casque débloqué à l'Atelier pour régénérer votre santé chaque seconde :"
             },
             pantalon: {
-                title: "4. Pantalon",
-                desc: "Voici les emplacements des différents pantalons que vous pourrez débloquer :",
-                slotLabel: "Pantalon à débloquer"
+                title: "4. Tenues — Pantalons (Bonus de Vitesse)",
+                desc: "Équipez un pantalon débloqué à l'Atelier pour courir et frapper plus vite :"
             },
             veste: {
-                title: "5. Veste",
-                desc: "Voici les emplacements des différentes vestes et tenues que vous pourrez débloquer :",
-                slotLabel: "Veste à débloquer"
+                title: "5. Tenues — Vestes & Armures (Points de Vie Max)",
+                desc: "Équipez une veste ou une armure débloquée à l'Atelier pour augmenter vos PV maximum :"
             },
             compagnon: {
                 title: "6. Compagnon",
-                desc: "Voici les emplacements des compagnons qui pourront vous suivre :",
-                slotLabel: "Compagnon à débloquer"
+                desc: "Voici les emplacements des compagnons qui pourront vous suivre :"
             }
         };
 
@@ -4672,21 +5394,13 @@
                     if (key === 'grimoire') {
                         renderCollectedGrimoiresInChest();
                         grimoireChestSubpanel.style.display = 'block';
-                        weaponChestSubpanel.style.display = 'none';
-                        chestGenericSlotsBox.style.display = 'none';
-                    } else if (key === 'arme') {
-                        document.getElementById('chest-weapon-feedback').textContent = '';
-                        renderChestWeaponsPanel();
-                        grimoireChestSubpanel.style.display = 'none';
-                        weaponChestSubpanel.style.display = 'block';
-                        chestGenericSlotsBox.style.display = 'none';
+                        chestEquipmentSubpanel.style.display = 'none';
                     } else {
+                        const fb = document.getElementById('chest-weapon-feedback');
+                        if (fb) fb.textContent = '';
+                        renderChestCategoryItems(key);
                         grimoireChestSubpanel.style.display = 'none';
-                        weaponChestSubpanel.style.display = 'none';
-                        chestGenericSlotsBox.style.display = 'block';
-                        const label = info.slotLabel || "Emplacement";
-                        document.getElementById('chest-generic-slot-1').textContent = `🔒 ${label} n°1 — Emplacement vide pour le moment`;
-                        document.getElementById('chest-generic-slot-2').textContent = `🔒 ${label} n°2 — Emplacement vide pour le moment`;
+                        chestEquipmentSubpanel.style.display = 'block';
                     }
                 }
             });
@@ -4696,60 +5410,13 @@
             isInsideChestCategory = false;
             slotDetailPanel.style.display = 'none';
             grimoireChestSubpanel.style.display = 'none';
-            weaponChestSubpanel.style.display = 'none';
-            chestGenericSlotsBox.style.display = 'none';
+            chestEquipmentSubpanel.style.display = 'none';
             chestCategoriesGrid.style.display = 'grid';
         }
 
         document.getElementById('btn-chest-cat-back').addEventListener('click', (e) => {
             e.stopPropagation();
             returnToChestMainMenu();
-        });
-
-        // Boutons d'équipement dans Coffre > 2. Arme
-        document.getElementById('btn-equip-club').addEventListener('click', () => {
-            if (!hasClub) return;
-            equipWeapon('club');
-            document.getElementById('chest-weapon-feedback').textContent = "🪵 Gourdin équipé ! Vous pouvez attaquer au corps-à-corps avec [Espace].";
-        });
-
-        document.getElementById('btn-equip-bow').addEventListener('click', () => {
-            if (!hasBow) return;
-            equipWeapon('bow');
-            if (!isQuiverEquipped) {
-                document.getElementById('chest-weapon-feedback').textContent = "🏹 Arc équipé ! N'oubliez pas d'équiper aussi votre Carquois (capacité 10) et de prendre des flèches ci-dessous.";
-            } else if (besaceArrows <= 0) {
-                document.getElementById('chest-weapon-feedback').textContent = "🏹 Arc équipé ! Cliquez sur 'Prendre des flèches' pour garnir votre carquois.";
-            } else {
-                document.getElementById('chest-weapon-feedback').textContent = `🏹 Arc équipé avec ${besaceArrows}/${QUIVER_CAPACITY} flèches ! Fermez le coffre pour tirer au stand ou appuyer sur [Espace] dehors.`;
-            }
-        });
-
-        document.getElementById('btn-equip-quiver').addEventListener('click', () => {
-            if (!hasQuiver) return;
-            isQuiverEquipped = true;
-            playerEquippedQuiver.visible = true;
-            // Si on a déjà des flèches en réserve dans le coffre, remplir automatiquement le carquois jusqu'à 10 !
-            if (chestArrows > 0 && besaceArrows < QUIVER_CAPACITY) {
-                const take = Math.min(QUIVER_CAPACITY - besaceArrows, chestArrows);
-                besaceArrows += take;
-                chestArrows -= take;
-            }
-            updateBesaceUI();
-            updateWeaponInventoryStatus();
-            renderChestWeaponsPanel();
-            document.getElementById('chest-weapon-feedback').textContent = `🎒 Carquois équipé (${besaceArrows}/${QUIVER_CAPACITY} flèches) !`;
-        });
-
-        document.getElementById('btn-load-quiver-arrows').addEventListener('click', () => {
-            if (!isQuiverEquipped || chestArrows <= 0 || besaceArrows >= QUIVER_CAPACITY) return;
-            const take = Math.min(QUIVER_CAPACITY - besaceArrows, chestArrows);
-            besaceArrows += take;
-            chestArrows -= take;
-            updateBesaceUI();
-            updateWeaponInventoryStatus();
-            renderChestWeaponsPanel();
-            document.getElementById('chest-weapon-feedback').textContent = `➶ +${take} flèche(s) placée(s) dans votre carquois (${besaceArrows}/${QUIVER_CAPACITY}) !`;
         });
 
         // Déposer / Retirer l'Or et le Bois dans le Coffre Personnel (pour les protéger de la mort)
@@ -4866,6 +5533,7 @@
             isChestOpen = true;
             chestLidTargetAngle = -Math.PI * 0.62;
             updateChestSafeLootUI();
+            updateWeaponInventoryStatus();
             returnToChestMainMenu();
             chestModal.style.display = 'block';
             promptEl.style.display = 'none';
@@ -4882,49 +5550,158 @@
         document.getElementById('close-chest-btn').addEventListener('click', closeChestModal);
 
         // ==========================================
-        // 9-BIS. L'ATELIER DE MENUISERIE (CATÉGORIES EXCLUSIVES AVEC BOUTON RETOUR AU MENU PRINCIPAL DE L'ATELIER)
+        // 9-BIS. L'ATELIER DE MENUISERIE & FORGE (TOUS LES ÉQUIPEMENTS DU TABLEAU PDF)
         // ==========================================
         let isAtelierOpen = false;
         let isInsideAtelierCategory = false;
+        let currentAtelierCategory = null;
         const atelierModal = document.getElementById('atelier-modal');
         const atelierCategoriesGrid = document.getElementById('atelier-categories-grid');
         const atelierCategoryView = document.getElementById('atelier-category-view');
         const atelierCatViewTitle = document.getElementById('atelier-cat-view-title');
         const atelierSubtitleHint = document.getElementById('atelier-subtitle-hint');
         const atelierStatusEl = document.getElementById('atelier-status');
-        const atelierWeaponsPanel = document.getElementById('atelier-weapons-panel');
-        const atelierOtherPanel = document.getElementById('atelier-other-panel');
+        const atelierItemsContainer = document.getElementById('atelier-items-container');
 
         function returnToAtelierMainMenu() {
             isInsideAtelierCategory = false;
+            currentAtelierCategory = null;
             atelierStatusEl.textContent = "";
             atelierCategoryView.style.display = 'none';
-            atelierWeaponsPanel.style.display = 'none';
-            atelierOtherPanel.style.display = 'none';
             atelierCategoriesGrid.style.display = 'grid';
             atelierSubtitleHint.style.display = 'inline';
         }
 
-        function updateAtelierCraftButtonsUI() {
-            const bowBtn = document.getElementById('btn-craft-bow');
-            if (bowBtn) {
-                if (hasBow) {
-                    bowBtn.textContent = "Déjà fabriqué ✓";
-                    bowBtn.disabled = true;
-                } else {
-                    bowBtn.textContent = "Fabriquer (10 🪵)";
-                    bowBtn.disabled = false;
-                }
+        function formatCostLabel(gold, wood) {
+            const parts = [];
+            if (gold > 0) parts.push(`${gold} Or 🪙`);
+            if (wood > 0) parts.push(`${wood} Bois 🪵`);
+            return parts.length > 0 ? parts.join(' & ') : 'Gratuit';
+        }
+
+        function renderAtelierCategoryItems(catKey) {
+            currentAtelierCategory = catKey;
+            if (!atelierItemsContainer) return;
+            atelierItemsContainer.innerHTML = '';
+
+            if (catKey === 'outils' || catKey === 'divers') {
+                atelierItemsContainer.innerHTML = `<div class="unlock-slot-card">
+                    <span>🔒 Aucun schéma disponible dans cette catégorie pour le moment</span>
+                    <span style="font-style:italic; font-size:0.85rem; color:#8a7256;">Vide pour le moment</span>
+                </div>`;
+                return;
             }
-            const quiverBtn = document.getElementById('btn-craft-quiver');
-            if (quiverBtn) {
-                if (hasQuiver) {
-                    quiverBtn.textContent = "Déjà fabriqué ✓";
-                    quiverBtn.disabled = true;
+
+            const items = Object.values(EQUIPMENT_CATALOG).filter(it => it.category === catKey && !it.defaultOwned && !it.tablePickupOnly);
+
+            items.forEach(item => {
+                const isOwned = ownedEquipment.has(item.id);
+                const hasReqLevel = playerLevel >= item.reqLevel;
+                const canAfford = (playerEcus >= item.costGold && besaceWood >= item.costWood);
+
+                const card = document.createElement('div');
+                card.className = 'craft-card';
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'craft-info';
+                const costStr = formatCostLabel(item.costGold, item.costWood);
+                const levelColor = hasReqLevel ? '#52b788' : '#e63946';
+
+                infoDiv.innerHTML = `<h4>${item.name} <span style="font-size:0.84rem; color:#ffd166;">(${item.effectText})</span></h4>
+                    <p>${item.desc} &nbsp;|&nbsp; Coût : <strong>${costStr}</strong> &nbsp;|&nbsp; <span style="color:${levelColor}; font-weight:600;">${item.levelLabel}</span></p>`;
+
+                const btn = document.createElement('button');
+                btn.className = 'action-btn';
+                btn.style.padding = '6px 14px';
+                btn.style.fontSize = '0.84rem';
+
+                if (isOwned) {
+                    btn.textContent = "Débloqué ✓";
+                    btn.disabled = true;
+                } else if (!hasReqLevel) {
+                    btn.textContent = `Niveau ${item.reqLevel} requis`;
+                    btn.disabled = true;
                 } else {
-                    quiverBtn.textContent = "Fabriquer (2 🪵)";
-                    quiverBtn.disabled = false;
+                    btn.textContent = `Fabriquer (${costStr})`;
+                    btn.addEventListener('click', () => {
+                        if (playerEcus < item.costGold || besaceWood < item.costWood) {
+                            atelierStatusEl.style.color = '#e63946';
+                            atelierStatusEl.textContent = `Ressources insuffisantes ! Il faut ${costStr} (vous avez ${playerEcus} Or et ${besaceWood} Bois).`;
+                            return;
+                        }
+                        playerEcus -= item.costGold;
+                        besaceWood -= item.costWood;
+                        ownedEquipment.add(item.id);
+
+                        if (item.subType === 'bow') hasBow = true;
+                        if (item.subType === 'quiver') {
+                            hasQuiver = true;
+                            quiverCapacity = getBestOwnedQuiverCapacity();
+                            // Si un arc est déjà équipé, le nouveau carquois s'équipe automatiquement !
+                            if (equippedWeapon === 'bow') {
+                                isQuiverEquipped = true;
+                                playerEquippedQuiver.visible = true;
+                                quiverGrandOrnaments.visible = ownedEquipment.has('grand_carquois');
+                            }
+                        }
+
+                        if (item.grantsLevel && item.grantsLevel > playerLevel) {
+                            setPlayerLevel(item.grantsLevel);
+                        }
+
+                        updateGoldUI();
+                        updateBesaceUI();
+                        updateWeaponInventoryStatus();
+                        renderAtelierCategoryItems(catKey);
+
+                        atelierStatusEl.style.color = '#52b788';
+                        if (item.grantsLevel) {
+                            atelierStatusEl.textContent = `🎉 ${item.name} fabriqué ! Vous passez Niveau ${playerLevel} ! (Rendez-vous au Coffre pour vous en équiper.)`;
+                        } else {
+                            atelierStatusEl.textContent = `✓ ${item.name} fabriqué et envoyé dans votre Coffre Personnel !`;
+                        }
+                    });
                 }
+
+                card.appendChild(infoDiv);
+                card.appendChild(btn);
+                atelierItemsContainer.appendChild(card);
+            });
+
+            // Dans 1. Armes, ajouter aussi la fabrication de Lots de 10 Flèches (1 Bois)
+            if (catKey === 'armes') {
+                const arrowCard = document.createElement('div');
+                arrowCard.className = 'craft-card';
+                arrowCard.innerHTML = `<div class="craft-info">
+                    <h4>➶ Lot de 10 Flèches <span style="font-size:0.84rem; color:#ffd166;">(Munitions d'Arc)</span></h4>
+                    <p>Taille 10 flèches pour votre carquois (Réserve coffre : <strong>${chestArrows}</strong>) &nbsp;|&nbsp; Coût : <strong>1 Bois 🪵</strong></p>
+                </div>`;
+                const btnArr = document.createElement('button');
+                btnArr.className = 'action-btn';
+                btnArr.style.padding = '6px 14px';
+                btnArr.style.fontSize = '0.84rem';
+                btnArr.textContent = "Fabriquer (1 Bois 🪵)";
+                btnArr.addEventListener('click', () => {
+                    if (besaceWood < 1) {
+                        atelierStatusEl.style.color = '#e63946';
+                        atelierStatusEl.textContent = "Il vous faut au moins 1 Bois dans votre besace pour tailler 10 flèches !";
+                        return;
+                    }
+                    besaceWood -= 1;
+                    if (isQuiverEquipped && besaceArrows < quiverCapacity) {
+                        const addNow = Math.min(10, quiverCapacity - besaceArrows);
+                        besaceArrows += addNow;
+                        chestArrows += (10 - addNow);
+                    } else {
+                        chestArrows += 10;
+                    }
+                    updateBesaceUI();
+                    renderAtelierCategoryItems('armes');
+                    atelierStatusEl.style.color = '#52b788';
+                    atelierStatusEl.textContent = `➶ +10 Flèches fabriquées ! (Carquois : ${besaceArrows}/${quiverCapacity} | Réserve du coffre : ${chestArrows})`;
+                });
+                arrowCard.appendChild(btnArr);
+                atelierItemsContainer.appendChild(arrowCard);
             }
         }
 
@@ -4936,20 +5713,11 @@
                 isInsideAtelierCategory = true;
                 atelierStatusEl.textContent = "";
 
-                // Masquer la grille des autres catégories pour n'afficher que la catégorie choisie + bouton Retour !
                 atelierCategoriesGrid.style.display = 'none';
                 atelierSubtitleHint.style.display = 'none';
                 atelierCatViewTitle.textContent = title;
                 atelierCategoryView.style.display = 'block';
-
-                if (cat === 'armes') {
-                    updateAtelierCraftButtonsUI();
-                    atelierWeaponsPanel.style.display = 'block';
-                    atelierOtherPanel.style.display = 'none';
-                } else {
-                    atelierWeaponsPanel.style.display = 'none';
-                    atelierOtherPanel.style.display = 'block';
-                }
+                renderAtelierCategoryItems(cat);
             });
         });
 
@@ -4963,7 +5731,6 @@
             closeDialogue();
             isAtelierOpen = true;
             updateBesaceUI();
-            updateAtelierCraftButtonsUI();
             returnToAtelierMainMenu();
             atelierModal.style.display = 'block';
             promptEl.style.display = 'none';
@@ -4977,60 +5744,8 @@
 
         document.getElementById('close-atelier-btn').addEventListener('click', closeAtelierModal);
 
-        document.getElementById('btn-craft-bow').addEventListener('click', () => {
-            if (hasBow) {
-                atelierStatusEl.style.color = '#52b788';
-                atelierStatusEl.textContent = "Vous possédez déjà l'Arc de Chasse ! Équipez-le dans votre Coffre > Armes.";
-                return;
-            }
-            if (besaceWood < 10) {
-                atelierStatusEl.style.color = '#e63946';
-                atelierStatusEl.textContent = `Il vous faut 10 bois dans votre besace pour fabriquer l'Arc (vous en avez ${besaceWood}).`;
-                return;
-            }
-            besaceWood -= 10;
-            hasBow = true;
-            updateBesaceUI();
-            updateWeaponInventoryStatus();
-            updateAtelierCraftButtonsUI();
-            atelierStatusEl.style.color = '#52b788';
-            atelierStatusEl.textContent = "🏹 Arc de Chasse fabriqué ! Allez dans votre Coffre Personnel > Armes pour vous en équiper (avec un Carquois et des flèches).";
-        });
-
-        document.getElementById('btn-craft-quiver').addEventListener('click', () => {
-            if (hasQuiver) {
-                atelierStatusEl.style.color = '#52b788';
-                atelierStatusEl.textContent = "Vous possédez déjà le Carquois ! Équipez-le dans votre Coffre > Armes.";
-                return;
-            }
-            if (besaceWood < 2) {
-                atelierStatusEl.style.color = '#e63946';
-                atelierStatusEl.textContent = `Il vous faut 2 bois dans votre besace pour fabriquer le Carquois (vous en avez ${besaceWood}).`;
-                return;
-            }
-            besaceWood -= 2;
-            hasQuiver = true;
-            updateBesaceUI();
-            updateAtelierCraftButtonsUI();
-            atelierStatusEl.style.color = '#52b788';
-            atelierStatusEl.textContent = "🎒 Carquois (capacité 10 flèches) fabriqué ! Allez dans votre Coffre Personnel > Armes pour l'équiper.";
-        });
-
-        document.getElementById('btn-craft-arrows').addEventListener('click', () => {
-            if (besaceWood < 1) {
-                atelierStatusEl.style.color = '#e63946';
-                atelierStatusEl.textContent = "Il vous faut au moins 1 bois dans votre besace pour tailler 10 flèches !";
-                return;
-            }
-            besaceWood -= 1;
-            chestArrows += 10;
-            updateBesaceUI();
-            atelierStatusEl.style.color = '#52b788';
-            atelierStatusEl.textContent = `➶ +10 Flèches fabriquées et déposées dans votre Coffre > Armes ! (Réserve du coffre : ${chestArrows} flèches)`;
-        });
-
         // ==========================================
-        // 9-TER. MINI-JEU POV AU STAND DE TIR & MODE TIR À L'ARC EN EXTÉRIEUR (TOUCHE ESPACE, 5 DÉGÂTS)
+        // 9-TER. MINI-JEU POV AU STAND DE TIR & MODE TIR À L'ARC EN EXTÉRIEUR (TOUCHE ESPACE)
         // ==========================================
         let isDuckHuntOpen = false;
         let isDrawingBow = false;
@@ -5125,7 +5840,7 @@
             flyingArrows.length = 0;
         }
 
-        // MODE TIR À L'ARC EN DEHORS DU STAND DE CANARD (TOUCHE ESPACE : IMMOBILISÉ, 5 DÉGÂTS PAR FLÈCHE, RÉAPPUYER SUR ESPACE POUR SORTIR)
+        // MODE TIR À L'ARC EN DEHORS DU STAND DE CANARD (TOUCHE ESPACE : IMMOBILISÉ, RÉAPPUYER SUR ESPACE POUR SORTIR)
         function openFieldBowAiming() {
             if (isDuckHuntOpen || isFieldBowAiming) return;
             closeDialogue();
@@ -5134,10 +5849,10 @@
             bowDrawPower = 0;
             updateBowStringGeometry(0);
 
-            // Aligner la visée initiale sur l'orientation actuelle de Godefroy
             fieldAimYaw = player.group.rotation.y;
+            const bowItem = EQUIPMENT_CATALOG[equippedWeaponId] || EQUIPMENT_CATALOG.arc_bois;
 
-            document.getElementById('duck-score-wrapper').innerHTML = `🏹 <strong>Mode Visée à l'Arc (5 dégâts)</strong>`;
+            document.getElementById('duck-score-wrapper').innerHTML = `🏹 <strong>${bowItem.name} (${bowItem.effectText})</strong>`;
             document.getElementById('duck-hud-hint').textContent = "Immobilisé — Clic gauche : Bander & Tirer | Réappuyez sur [Espace] pour quitter la visée";
             document.getElementById('close-duck-hunt-btn').textContent = "Quitter la visée [Espace]";
             updateBesaceUI();
@@ -5248,7 +5963,6 @@
                 return;
             }
 
-            // Son de la flèche décochée !
             playSound(sfx.shootArrow);
 
             bowDrawPower = 0;
@@ -5261,7 +5975,6 @@
             updateWeaponInventoryStatus();
             povNockedArrow.visible = (isQuiverEquipped && besaceArrows > 0);
 
-            // Créer une flèche 3D bien visible avec traînée de vitesse qui part directement de l'arc à très haute vitesse !
             raycaster.setFromCamera(mouseNDC, camera);
             const dir = raycaster.ray.direction.clone().normalize();
 
@@ -5276,13 +5989,15 @@
             arrowMesh.lookAt(startPos.clone().add(flightDir));
             scene.add(arrowMesh);
 
-            // Vitesse fulgurante (165 m/s) et 5 points de dégâts !
+            const bowItem = EQUIPMENT_CATALOG[equippedWeaponId] || EQUIPMENT_CATALOG.arc_bois;
             const speed = 165;
             flyingArrows.push({
                 mesh: arrowMesh,
                 vel: flightDir.multiplyScalar(speed),
                 life: 3.5,
-                damage: BOW_ARROW_DAMAGE
+                damage: bowItem.damage || 5,
+                burnTicks: bowItem.burnTicks || 0,
+                burnDamage: bowItem.burnDamage || 0
             });
         }
 
@@ -5298,17 +6013,14 @@
             isDrinkingAnim = true;
             drinkAnimTimer = 0;
 
-            // Lancer le son Boire_bière.mp3 pendant qu'on boit la bière !
             playSound(sfx.drinkBeer);
 
-            // Place Godefroy face à Golbute devant le comptoir (à z = -3.85 pour être hors de la boîte de collision du bar !)
             player.group.position.set(1.5, 0, -3.85);
             player.group.rotation.y = Math.PI;
             playerDrinkingMug.visible = true;
 
-            playerHp = 100;
-            document.getElementById('hp-text').textContent = "100 / 100";
-            document.getElementById('hp-bar').style.width = "100%";
+            playerHp = playerMaxHp;
+            updateHpUI();
         }
 
         // ==========================================
@@ -5540,7 +6252,7 @@
         document.getElementById('btn-tab-sell').addEventListener('click', () => {
             hideAllGolbuteSubPanels();
             golbuteSellPanelEl.style.display = 'flex';
-            dialogueText.textContent = `« Voyons ce que tu as dans ta besace : ${besaceMeat} viande(s) de sanglier, ${besaceRedMeat} sanglier(s) rouge(s), ${besaceWood} bois et ${besaceDucks} viande(s) de canard. Que me vends-tu ? »`;
+            dialogueText.textContent = `« Voyons ce que tu as dans ta besace : ${besaceMeat} sanglier(s), ${besaceRedMeat} sanglier(s) énervé(s), ${besaceRoyalMeat} sanglier(s) royal/royaux, ${besaceWood} bois et ${besaceDucks} viande(s) de canard. Que me vends-tu ? »`;
         });
 
         document.getElementById('btn-tab-quests').addEventListener('click', () => {
@@ -5616,27 +6328,28 @@
             }
         });
 
-        // VENDRE : La viande de sanglier vaut 10 sous, et le sanglier rouge vaut 50 pièces !
+        // VENDRE : Sanglier = 10 or, Sanglier énervé = 50 or, Sanglier royal = 150 or !
         document.getElementById('btn-sell-meat').addEventListener('click', () => {
-            if (besaceMeat <= 0 && besaceRedMeat <= 0) {
+            if (besaceMeat <= 0 && besaceRedMeat <= 0 && besaceRoyalMeat <= 0) {
                 dialogueText.textContent = "« Tu n'as aucune viande de sanglier dans ta besace ! Va chasser les sangliers dans la vallée. »";
                 return;
             }
             const qtyNormal = besaceMeat;
             const qtyRed = besaceRedMeat;
-            const earned = (qtyNormal * 10) + (qtyRed * 50);
+            const qtyRoyal = besaceRoyalMeat;
+            const earned = (qtyNormal * 10) + (qtyRed * 50) + (qtyRoyal * 150);
             besaceMeat = 0;
             besaceRedMeat = 0;
+            besaceRoyalMeat = 0;
             playerEcus += earned;
             updateBesaceUI();
             updateGoldUI();
-            if (qtyRed > 0 && qtyNormal > 0) {
-                dialogueText.textContent = `« Quelle chasse ! Je te rachète ${qtyNormal} viande(s) de sanglier (10 sous) et ${qtyRed} sanglier(s) rouge(s) (50 pièces) pour +${earned} pièces au total ! »`;
-            } else if (qtyRed > 0) {
-                dialogueText.textContent = `« Par tous les saints, un Sanglier Rouge ! Voici +${earned} pièces (50 pièces l'unité) pour tes ${qtyRed} trophée(s) ! »`;
-            } else {
-                dialogueText.textContent = `« Marché conclu ! Je te rachète ${qtyNormal} viande(s) de sanglier (10 sous l'unité) pour +${earned} sous ! »`;
-            }
+
+            const details = [];
+            if (qtyNormal > 0) details.push(`${qtyNormal} sanglier(s) (10 or)`);
+            if (qtyRed > 0) details.push(`${qtyRed} sanglier(s) énervé(s) (50 or)`);
+            if (qtyRoyal > 0) details.push(`${qtyRoyal} sanglier(s) royal/royaux (150 or)`);
+            dialogueText.textContent = `« Marché conclu ! Je te rachète ${details.join(', ')} pour +${earned} or au total ! »`;
         });
 
         // VENDRE : Bois coupé
@@ -5830,19 +6543,33 @@
             }, 220);
         }
 
-        // Fonction commune pour infliger des dégâts à un sanglier (au gourdin ou à la flèche de 5 dégâts !)
-        function applyDamageToBoar(boar, dmg, fromX, fromZ) {
+        // Fonction commune pour infliger des dégâts à un sanglier (au corps-à-corps, à l'arc ou par brûlure de l'Arc sacré !)
+        function applyDamageToBoar(boar, dmg, fromX, fromZ, burnTicks = 0, burnDamage = 0) {
             if (!boar || !boar.alive) return;
             boar.hp = Math.max(0, boar.hp - dmg);
             boar.hitFlash = 0.28;
             impactCameraShake = 0.25;
             treeHudTimer = 4.0;
 
+            if (burnTicks > 0) {
+                boar.burnTicksRemaining = burnTicks;
+                boar.burnDamage = burnDamage || 5;
+                boar.burnTickTimer = 0.85;
+            }
+
+            // Afficher et mettre à jour la barre de vie flottante AU-DESSUS du sanglier attaqué !
+            if (boar.mesh && boar.mesh.hpBarGroup) {
+                boar.mesh.hpBarGroup.visible = true;
+                updateBoarFloatingHpBar(boar);
+            }
+
             // Recul du sanglier sous l'impact
-            const pushAngle = Math.atan2(boar.group.position.x - fromX, boar.group.position.z - fromZ);
-            boar.group.position.x += Math.sin(pushAngle) * 1.1;
-            boar.group.position.z += Math.cos(pushAngle) * 1.1;
-            boar.group.position.y = getTerrainHeight(boar.group.position.x, boar.group.position.z);
+            if (fromX !== null && fromZ !== null) {
+                const pushAngle = Math.atan2(boar.group.position.x - fromX, boar.group.position.z - fromZ);
+                boar.group.position.x += Math.sin(pushAngle) * 1.1;
+                boar.group.position.z += Math.cos(pushAngle) * 1.1;
+                boar.group.position.y = getTerrainHeight(boar.group.position.x, boar.group.position.z);
+            }
 
             // Si le sanglier était tranquille et survit, il se retourne pour charger Godefroy !
             if (boar.hp > 0 && boar.state === 'idle') {
@@ -5858,26 +6585,33 @@
 
             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
             if (hudTitleSpan) {
-                hudTitleSpan.textContent = boar.isRed ? "🐗 Sanglier Rouge (50 pièces)" : "🐗 Sanglier Sauvage";
+                hudTitleSpan.textContent = boar.variant === 'royal'
+                    ? "👑 Sanglier royal (150 or)"
+                    : (boar.variant === 'enerve' ? "🐗 Sanglier énervé (50 or)" : "🐗 Sanglier (10 or)");
             }
             document.getElementById('boar-hp-text').textContent = `${boar.hp} / ${boar.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
-            hpBarEl.style.background = boar.isRed
-                ? 'linear-gradient(90deg, #640d14, #ff4d6d)'
-                : 'linear-gradient(90deg, #9b2226, #e63946)';
+            hpBarEl.style.background = boar.variant === 'royal'
+                ? 'linear-gradient(90deg, #b58900, #ffd166)'
+                : (boar.variant === 'enerve'
+                    ? 'linear-gradient(90deg, #640d14, #ff4d6d)'
+                    : 'linear-gradient(90deg, #9b2226, #e63946)');
             hpBarEl.style.width = `${(boar.hp / boar.maxHp) * 100}%`;
             document.getElementById('boar-hud').style.display = 'block';
 
             if (boar.hp <= 0) {
                 // Animation de mort : le sanglier se couche sur le flanc avant de disparaître !
                 boar.alive = false;
+                boar.burnTicksRemaining = 0;
                 boar.state = 'dying';
                 boar.dyingTimer = 0;
 
-                if (boar.isRed) {
-                    besaceRedMeat += 1; // Sanglier Rouge : vaut 50 pièces !
+                if (boar.variant === 'royal') {
+                    besaceRoyalMeat += 1; // Sanglier royal : vaut 150 or !
+                } else if (boar.variant === 'enerve') {
+                    besaceRedMeat += 1;   // Sanglier énervé : vaut 50 or !
                 } else {
-                    besaceMeat += 1;    // Sanglier normal : vaut 10 sous !
+                    besaceMeat += 1;      // Sanglier : vaut 10 or !
                 }
                 updateBesaceUI();
                 playRandomHahaSound();
@@ -5900,7 +6634,7 @@
             if (isAttacking || attackCooldownTimer > 0) return;
             isAttacking = true;
             attackAnimTimer = 0;
-            attackCooldownTimer = ATTACK_COOLDOWN;
+            attackCooldownTimer = ATTACK_COOLDOWN / playerAttackSpeedMult;
             attackHitDelivered = false;
             playSound(sfx.attack);
         }
@@ -6301,6 +7035,7 @@
 
         const clock = new THREE.Clock();
         let waterDamageTimer = 0;
+        let regenTimer = 0;
 
         // Interactable persistant du Vieux du Puy du Fou avec ses 2 répliques possibles !
         const puyDuFouNpcInteractable = {
@@ -6325,6 +7060,18 @@
             }
             if (impactCameraShake > 0) {
                 impactCameraShake = Math.max(0, impactCameraShake - dt * 1.4);
+            }
+
+            // Régénération automatique de santé par seconde grâce au Casque équipé (2/s, 5/s, 12/s ou 20/s) !
+            if (playerRegenPerSec > 0 && playerHp > 0 && playerHp < playerMaxHp) {
+                regenTimer += dt;
+                if (regenTimer >= 1.0) {
+                    regenTimer -= 1.0;
+                    playerHp = Math.min(playerMaxHp, playerHp + playerRegenPerSec);
+                    updateHpUI();
+                }
+            } else {
+                regenTimer = 0;
             }
 
             // Animation du Grand Grimoire Marron affiché devant le joueur pendant l'apprentissage de vocabulaire
@@ -6569,21 +7316,21 @@
                     }
                 }
 
-                // 3. Collision flèche -> Sanglier Sauvage ou Sanglier Rouge (5 points de dégâts !)
+                // 3. Collision flèche -> Sanglier / Sanglier énervé / Sanglier royal (Dégâts de l'arc équipé + brûlures de l'Arc sacré !)
                 let hitBoar = false;
                 if (currentZone === 'forest' && !hitDuck && !hitDistantBullseye) {
                     for (const boar of wildBoars) {
                         if (!boar.alive) continue;
                         const boarCenter = new THREE.Vector3(boar.group.position.x, boar.group.position.y + 0.65, boar.group.position.z);
-                        if (arr.mesh.position.distanceTo(boarCenter) < 1.75) {
+                        if (arr.mesh.position.distanceTo(boarCenter) < 1.85) {
                             hitBoar = true;
-                            applyDamageToBoar(boar, arr.damage || BOW_ARROW_DAMAGE, player.group.position.x, player.group.position.z);
+                            applyDamageToBoar(boar, arr.damage || 5, player.group.position.x, player.group.position.z, arr.burnTicks || 0, arr.burnDamage || 0);
                             break;
                         }
                     }
                 }
 
-                // 4. Collision flèche -> Arbre de la vallée (5 points de dégâts !)
+                // 4. Collision flèche -> Arbre de la vallée
                 let hitTree = false;
                 if (currentZone === 'forest' && !hitDuck && !hitDistantBullseye && !hitBoar) {
                     for (const tree of choppableTrees) {
@@ -6592,7 +7339,7 @@
                         const treeBaseY = getTerrainHeight(tree.x, tree.z);
                         if (dXZ < 0.95 * tree.scale && arr.mesh.position.y >= treeBaseY && arr.mesh.position.y <= treeBaseY + 5.5 * tree.scale) {
                             hitTree = true;
-                            tree.hp = Math.max(0, tree.hp - (arr.damage || BOW_ARROW_DAMAGE));
+                            tree.hp = Math.max(0, tree.hp - (arr.damage || 5));
                             tree.shakeTimer = 0.35;
                             treeHudTimer = 4.0;
                             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
@@ -6757,6 +7504,11 @@
                 const isNearPuyDuFou = Math.hypot(px - PUY_X, pz - PUY_Z) < 22.0;
 
                 for (const boar of wildBoars) {
+                    // Orienter la barre de vie flottante au-dessus du sanglier face à la caméra !
+                    if (boar.mesh && boar.mesh.hpBarGroup && boar.mesh.hpBarGroup.visible) {
+                        boar.mesh.hpBarGroup.lookAt(camera.position);
+                    }
+
                     if (!boar.alive) {
                         if (boar.state === 'dying') {
                             // Animation de mort : le sanglier se couche sur le flanc pendant ~2.1s pour qu'on comprenne bien qu'il meurt !
@@ -6771,6 +7523,7 @@
                                 boar.state = 'dead';
                                 boar.group.visible = false;
                                 boar.group.rotation.z = 0;
+                                if (boar.mesh && boar.mesh.hpBarGroup) boar.mesh.hpBarGroup.visible = false;
                                 boar.respawnTimer = 25.0;
                                 document.getElementById('boar-hud').style.display = 'none';
                             }
@@ -6779,13 +7532,24 @@
                             if (boar.respawnTimer <= 0) {
                                 boar.alive = true;
                                 boar.state = 'idle';
-                                // Probabilité de 20% de faire apparaître un Sanglier Rouge (50 PV, 30 dégâts, vaut 50 pièces) !
+                                // Tirage selon le tableau : Sanglier (25 PV), Sanglier énervé (20%, 50 PV), Sanglier royal (5%, 100 PV) !
                                 configureBoarVariant(boar);
                                 boar.group.position.set(boar.homeX, getTerrainHeight(boar.homeX, boar.homeZ), boar.homeZ);
                                 boar.group.visible = true;
                             }
                         }
                         continue;
+                    }
+
+                    // Dégâts qui suivent de L'arc sacré (40 + 5 + 5 + 5) !
+                    if (boar.burnTicksRemaining > 0) {
+                        boar.burnTickTimer -= dt;
+                        if (boar.burnTickTimer <= 0) {
+                            boar.burnTicksRemaining -= 1;
+                            boar.burnTickTimer = 0.85;
+                            applyDamageToBoar(boar, boar.burnDamage || 5, null, null);
+                            if (!boar.alive) continue;
+                        }
                     }
 
                     if (boar.hitFlash > 0) {
@@ -6968,9 +7732,9 @@
             }
 
             const isMoving = (moveForward !== 0 || moveRight !== 0);
-            // Course activée après 1 seconde de maintien et vitesse de sprint réduite de 15% (11.7 * 0.85 = 9.95)
+            // Course activée après 1 seconde de maintien + bonus de vitesse du Pantalon équipé (+10%, +25% ou +15%) !
             const isSprinting = isMoving && (forwardHoldTime >= 1.0);
-            const speed = isSprinting ? 9.95 : 4.4;
+            const speed = (isSprinting ? 9.95 : 4.4) * playerSpeedMult;
 
             if (isMoving) {
                 const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).normalize();
@@ -7046,9 +7810,9 @@
                 player.group.position.y = 0;
             }
 
-            // Animation d'attaque LOURDE avec Espace (Élan marqué + Frappe puissante à fort impact !)
+            // Animation d'attaque LOURDE avec Espace (accélérée de +15% si Jambières de l'enfer équipées !)
             if (isAttacking) {
-                attackAnimTimer += dt;
+                attackAnimTimer += dt * playerAttackSpeedMult;
                 const p = attackAnimTimer / ATTACK_DURATION;
                 if (p < 0.38) {
                     // Grand élan vers l'arrière et le haut (wind-up)
