@@ -954,16 +954,16 @@
         }
 
         .open-book-wrapper {
-            width: 840px;
-            max-width: 95vw;
+            width: min(1320px, 96vw);
+            height: min(90vh, 860px);
             background: linear-gradient(135deg, #542d12, #2b1406);
             border: 4px solid #d4a238;
             border-radius: 14px;
-            padding: 18px 22px 16px 22px;
+            padding: 16px 22px 14px 22px;
             box-shadow: 0 26px 75px rgba(0, 0, 0, 0.96), inset 0 0 25px rgba(0, 0, 0, 0.8);
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
         }
 
         .open-book-top-bar {
@@ -975,9 +975,10 @@
         }
 
         .open-book-spread {
+            flex: 1;
+            min-height: 0;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            min-height: 430px;
             background: linear-gradient(90deg, #ead7b7 0%, #f5e8cf 46%, #d8c098 50%, #f5e8cf 54%, #ead7b7 100%);
             border: 2px solid #7c5426;
             border-radius: 8px;
@@ -999,11 +1000,13 @@
         }
 
         .book-page {
-            padding: 26px 34px 22px 34px;
+            padding: 16px 26px 12px 26px;
             color: #2c180a;
             font-family: 'Crimson Text', Georgia, serif;
-            font-size: 1.12rem;
-            line-height: 1.6;
+            font-size: 1.05rem;
+            line-height: 1.45;
+            min-height: 0;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -1011,17 +1014,18 @@
 
         .book-page-header {
             font-family: 'Cinzel', serif;
-            font-size: 0.98rem;
+            font-size: 1.02rem;
             color: #5c3317;
             border-bottom: 1px solid rgba(92, 51, 23, 0.35);
-            padding-bottom: 6px;
-            margin-bottom: 14px;
+            padding-bottom: 5px;
+            margin-bottom: 8px;
             text-align: center;
             font-weight: 700;
         }
 
         .book-page-body {
             flex: 1;
+            min-height: 0;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -1036,16 +1040,15 @@
             align-items: stretch;
             text-align: left;
             font-style: normal;
-            max-height: 365px;
             overflow-y: auto;
-            padding-right: 4px;
-            gap: 9px;
+            padding-right: 6px;
+            gap: 5px;
         }
 
         .vocab-entry-item {
-            border-bottom: 1px dotted rgba(92, 51, 23, 0.28);
-            padding-bottom: 7px;
-            line-height: 1.35;
+            border-bottom: 1px dotted rgba(92, 51, 23, 0.25);
+            padding-bottom: 4px;
+            line-height: 1.28;
         }
 
         .vocab-entry-item:last-child {
@@ -1056,31 +1059,29 @@
         .vocab-entry-word {
             font-family: 'Cinzel', serif;
             font-weight: 800;
-            font-size: 0.96rem;
+            font-size: 0.92rem;
             color: #5a1818;
         }
 
         .vocab-entry-def {
-            font-size: 0.93rem;
+            font-size: 0.92rem;
             color: #2c180a;
-            margin-top: 2px;
         }
 
         .vocab-entry-ex {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: #6b4423;
             font-style: italic;
-            margin-top: 2px;
         }
 
-        /* ÉPREUVE DE SÉDUCTION DE LA COMTESSE (QUIZ 15 BONNES RÉPONSES SANS FAUTE) */
+        /* ÉPREUVE DE SÉDUCTION DE LA COMTESSE (AFFICHAGE AGRANDI + CHRONOMÈTRE 20S PAR QUESTION) */
         #countess-quiz-modal {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(14, 5, 10, 0.82);
+            background: rgba(14, 5, 10, 0.84);
             display: none;
             align-items: center;
             justify-content: center;
@@ -1089,34 +1090,93 @@
         }
 
         .countess-quiz-card {
-            width: min(680px, 94vw);
+            width: min(960px, 95vw);
             background: linear-gradient(160deg, rgba(56, 14, 30, 0.98) 0%, rgba(26, 8, 16, 0.99) 100%);
-            border: 3px solid #ffd166;
-            border-radius: 14px;
-            padding: 24px 28px;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), inset 0 0 32px rgba(255, 209, 102, 0.14);
+            border: 4px solid #ffd166;
+            border-radius: 16px;
+            padding: 32px 38px;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.96), inset 0 0 36px rgba(255, 209, 102, 0.16);
             color: #f4e6c9;
         }
 
         .quiz-choices-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 16px;
+            gap: 16px;
+            margin-top: 22px;
         }
 
         .quiz-choice-btn {
-            background: linear-gradient(180deg, rgba(84, 24, 45, 0.92), rgba(44, 12, 24, 0.95));
+            background: linear-gradient(180deg, rgba(84, 24, 45, 0.94), rgba(44, 12, 24, 0.96));
             border: 2px solid #c59b27;
-            border-radius: 9px;
+            border-radius: 11px;
             color: #ffd166;
             font-family: 'Cinzel', serif;
-            font-size: 1rem;
+            font-size: 1.2rem;
             font-weight: 700;
-            padding: 13px 14px;
+            padding: 18px 20px;
             cursor: pointer;
             transition: transform 0.12s, background 0.15s, border-color 0.15s;
             text-align: center;
+        }
+
+        /* HUD DE LA COURSE SUR MOUTON AVEC LE BERGER */
+        #sheep-race-hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            display: none;
+            z-index: 42;
+        }
+
+        .sheep-race-top-bar {
+            position: absolute;
+            top: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 12, 6, 0.93);
+            border: 2px solid #ffd166;
+            border-radius: 30px;
+            padding: 9px 26px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            pointer-events: auto;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.85);
+            font-family: 'Cinzel', serif;
+            font-size: 0.94rem;
+            color: #ffd166;
+        }
+
+        #sheep-race-countdown {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Cinzel', serif;
+            font-size: 4.4rem;
+            font-weight: 800;
+            color: #ffd166;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.95), 0 0 20px rgba(255, 183, 3, 0.6);
+            display: none;
+        }
+
+        #sheep-race-result-banner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(160deg, rgba(32, 20, 10, 0.97), rgba(16, 10, 5, 0.99));
+            border: 3px solid #ffd166;
+            border-radius: 14px;
+            padding: 26px 34px;
+            text-align: center;
+            pointer-events: auto;
+            display: none;
+            box-shadow: 0 22px 65px rgba(0, 0, 0, 0.95);
         }
 
         .quiz-choice-btn:hover:not(:disabled) {
@@ -1353,6 +1413,11 @@
             <div id="countess-dialogue-actions" class="golbute-tabs" style="display:none;">
                 <button class="action-btn" id="btn-countess-heu">💬 « Heu oui oui »</button>
                 <button class="action-btn" id="btn-countess-start-quiz" style="display:none;">❤️ Commencer le test (15 sans faute)</button>
+            </div>
+
+            <!-- Bouton Course sur Mouton quand on parle au Berger -->
+            <div id="shepherd-dialogue-actions" class="golbute-tabs" style="display:none;">
+                <button class="action-btn" id="btn-start-sheep-race">🐑 Lancer la Course sur Mouton !</button>
             </div>
 
             <!-- Sous-menu : Parier au Curling de Golbute (remplace les boutons principaux + bouton Retour) -->
@@ -1713,50 +1778,81 @@
             </div>
         </div>
 
-        <!-- ÉPREUVE DE LA COMTESSE MYOPE : SÉDUIRE LA COMTESSE (15 RÉPONSES JUSTES D'AFFILÉE PARMI LES 240 MOTS) -->
+        <!-- ÉPREUVE DE LA COMTESSE MYOPE : SÉDUIRE LA COMTESSE (AFFICHAGE AGRANDI + DÉLAI DE 20S PAR QUESTION) -->
         <div id="countess-quiz-modal">
             <div class="countess-quiz-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255, 209, 102, 0.35); padding-bottom:10px; margin-bottom:14px;">
-                    <span style="font-family:'Cinzel',serif; font-size:1.18rem; font-weight:800; color:#ffd166;">👑 Séduire la Comtesse — Test du Mari</span>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255, 209, 102, 0.35); padding-bottom:12px; margin-bottom:16px;">
+                    <span style="font-family:'Cinzel',serif; font-size:1.42rem; font-weight:800; color:#ffd166;">👑 Séduire la Comtesse — Test du Mari</span>
                     <button class="close-btn" id="btn-close-countess-quiz">Abandonner [Échap]</button>
                 </div>
 
-                <!-- Barre de progression 0 / 15 sans faute -->
-                <div style="margin-bottom:14px;">
-                    <div style="display:flex; justify-content:space-between; font-family:'Cinzel',serif; font-size:0.88rem; color:#ffccd5; margin-bottom:6px;">
-                        <span id="quiz-progress-label">❤️ Série sans faute : 0 / 15</span>
-                        <span id="quiz-question-num" style="color:#ffd166;">Question 1 sur 15</span>
+                <!-- Barre de progression 0 / 15 sans faute + Chronomètre de 20 secondes par question -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px; margin-bottom:18px;">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-family:'Cinzel',serif; font-size:0.96rem; color:#ffccd5; margin-bottom:6px;">
+                            <span id="quiz-progress-label">❤️ Série sans faute : 0 / 15</span>
+                            <span id="quiz-question-num" style="color:#ffd166;">Question 1 / 15</span>
+                        </div>
+                        <div class="bar-bg" style="height:13px; border-color:#c59b27;">
+                            <div class="bar-fill" id="quiz-progress-bar" style="width:0%; background:linear-gradient(90deg, #ff4d6d, #ffd166); transition:width 0.25s ease;"></div>
+                        </div>
                     </div>
-                    <div class="bar-bg" style="height:12px; border-color:#c59b27;">
-                        <div class="bar-fill" id="quiz-progress-bar" style="width:0%; background:linear-gradient(90deg, #ff4d6d, #ffd166); transition:width 0.25s ease;"></div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-family:'Cinzel',serif; font-size:0.96rem; color:#ffd166; margin-bottom:6px;">
+                            <span>⏱️ Délai de réponse :</span>
+                            <strong id="quiz-timer-label">20.0 s</strong>
+                        </div>
+                        <div class="bar-bg" style="height:13px; border-color:#c59b27;">
+                            <div class="bar-fill" id="quiz-timer-bar" style="width:100%; background:linear-gradient(90deg, #52b788, #ffd166); transition:none;"></div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Zone principale de la définition posée par la Comtesse -->
+                <!-- Zone principale de la définition posée par la Comtesse (agrandie) -->
                 <div id="quiz-active-panel">
-                    <div style="font-size:0.95rem; color:#f4d58d; margin-bottom:8px; font-style:italic;">
+                    <div style="font-size:1.08rem; color:#f4d58d; margin-bottom:10px; font-style:italic;">
                         La Comtesse plisse les yeux derrière son face-à-main : « Mon cher époux, quel mot correspond à cette définition ? »
                     </div>
-                    <div style="background:linear-gradient(180deg, #f5e8cf, #ead7b7); border:2px solid #8a6421; border-radius:9px; padding:16px 18px; color:#2c180a; font-size:1.14rem; line-height:1.5; box-shadow:inset 0 0 18px rgba(82,45,16,0.2);">
+                    <div style="background:linear-gradient(180deg, #f5e8cf, #ead7b7); border:2px solid #8a6421; border-radius:11px; padding:22px 26px; color:#2c180a; font-size:1.34rem; line-height:1.55; box-shadow:inset 0 0 18px rgba(82,45,16,0.2);">
                         « <strong id="quiz-definition-text">...</strong> »
                     </div>
 
                     <div class="quiz-choices-grid" id="quiz-choices-grid"></div>
-                    <div id="quiz-step-feedback" style="min-height:24px; margin-top:12px; text-align:center; font-family:'Cinzel',serif; font-weight:700; font-size:0.95rem; color:#80ed99;"></div>
+                    <div id="quiz-step-feedback" style="min-height:28px; margin-top:14px; text-align:center; font-family:'Cinzel',serif; font-weight:700; font-size:1.08rem; color:#80ed99;"></div>
                 </div>
 
-                <!-- Panneau d'échec si le joueur fait la moindre faute -->
-                <div id="quiz-fail-panel" style="display:none; text-align:center; padding:10px 6px;">
-                    <div style="font-size:2.4rem; margin-bottom:6px;">🧐</div>
-                    <h3 style="font-family:'Cinzel',serif; color:#ff758f; font-size:1.22rem; margin-bottom:8px;">Imposteur démasqué !</h3>
-                    <p id="quiz-fail-detail" style="font-size:1.03rem; color:#f4e6c9; margin-bottom:10px;"></p>
-                    <p style="font-style:italic; color:#ffd166; margin-bottom:18px;">
+                <!-- Panneau d'échec si le joueur fait la moindre faute ou dépasse les 20s -->
+                <div id="quiz-fail-panel" style="display:none; text-align:center; padding:14px 10px;">
+                    <div style="font-size:2.8rem; margin-bottom:8px;">🧐</div>
+                    <h3 style="font-family:'Cinzel',serif; color:#ff758f; font-size:1.4rem; margin-bottom:10px;">Imposteur démasqué !</h3>
+                    <p id="quiz-fail-detail" style="font-size:1.15rem; color:#f4e6c9; margin-bottom:12px;"></p>
+                    <p style="font-style:italic; font-size:1.08rem; color:#ffd166; margin-bottom:20px;">
                         « Mon véritable mari n'aurait jamais commis une telle bourde ! Revenez quand vous aurez mieux révisé vos grimoires ! »
                     </p>
-                    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-                        <button class="action-btn" id="btn-retry-countess-quiz">🔄 Retenter l'épreuve (0 / 15)</button>
-                        <button class="close-btn" id="btn-quit-countess-quiz">🚪 Se retirer pour réviser</button>
+                    <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+                        <button class="action-btn" id="btn-retry-countess-quiz" style="padding:10px 20px; font-size:1rem;">🔄 Retenter l'épreuve (0 / 15)</button>
+                        <button class="close-btn" id="btn-quit-countess-quiz" style="padding:10px 20px; font-size:1rem;">🚪 Se retirer pour réviser</button>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HUD DE LA COURSE SUR MOUTON AVEC LE BERGER -->
+        <div id="sheep-race-hud">
+            <div class="sheep-race-top-bar">
+                <span>🐑 Position : <strong id="sheep-race-rank-ui" style="color:#80ed99;">1er / 2</strong></span>
+                <span>🏁 Étapes : <strong id="sheep-race-cp-ui">0 / 16</strong></span>
+                <span style="font-size:0.82rem; color:#e6d5b8;">↑ Galoper &nbsp;|&nbsp; ← → Zigzaguer &nbsp;|&nbsp; <strong>ESPACE</strong> Sauter les obstacles</span>
+                <button class="close-btn" id="btn-quit-sheep-race">Arrêter [Échap]</button>
+            </div>
+            <div id="sheep-race-countdown">3</div>
+            <div id="sheep-race-result-banner">
+                <div id="sheep-race-result-title" style="font-family:'Cinzel',serif; font-size:1.65rem; font-weight:800; color:#ffd166; margin-bottom:10px;">🏆 Victoire !</div>
+                <p id="sheep-race-result-sub" style="font-size:1.08rem; color:#f4e6c9; margin-bottom:18px;"></p>
+                <div style="display:flex; justify-content:center; gap:12px;">
+                    <button class="action-btn" id="btn-replay-sheep-race">🐑 Refaire la course</button>
+                    <button class="close-btn" id="btn-finish-sheep-race">Descendre du mouton</button>
                 </div>
             </div>
         </div>
@@ -2751,6 +2847,22 @@
         playerRoyalCape.add(capeCloth, capeCollar);
         playerRoyalCape.visible = false;
         player.torso.add(playerRoyalCape);
+
+        // Jabot blanc de noble & médaillon royal doré sur le plastron quand on enfile les "Habits de Comte"
+        const playerComteNobleFront = new THREE.Group();
+        const nobleJabot = new THREE.Mesh(
+            new THREE.BoxGeometry(0.22, 0.34, 0.05),
+            new THREE.MeshStandardMaterial({ color: 0xfaf3eb, roughness: 0.5 })
+        );
+        nobleJabot.position.set(0, 0.16, 0.18);
+        const nobleMedallion = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.085, 0),
+            new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.9, roughness: 0.15, emissive: 0x332200 })
+        );
+        nobleMedallion.position.set(0, 0.12, 0.21);
+        playerComteNobleFront.add(nobleJabot, nobleMedallion);
+        playerComteNobleFront.visible = false;
+        player.torso.add(playerComteNobleFront);
 
         // Éclairs jaunes / bandes rouges sur les jambes pour "Pantalon kicourvite" et "Jambières de l'enfer"
         const matYellowBolt = new THREE.MeshBasicMaterial({ color: 0xffea00 });
@@ -4591,9 +4703,9 @@
             updateBoarFloatingHpBar(boar);
         }
 
-        // Sangliers éloignés du Puy du Fou (PUY_X = 76, PUY_Z = -18) pour qu'ils n'attaquent pas le joueur quand il parle au Vieux !
+        // Sangliers éloignés du Puy du Fou (PUY_X = 76, PUY_Z = -18) et nombreux dans la grande zone Est autour du Moulin (X ≈ +95 à +145) !
         const boarHomePositions = [
-            [96, 68], [108, 95], [-82, 72], [18, 108], [115, 38]
+            [94, 66], [108, 102], [18, 108], [115, 38], [142, 82], [136, 48], [128, 106]
         ];
         boarHomePositions.forEach(([bx, bz]) => {
             const bMesh = createBoarMesh();
@@ -5776,12 +5888,325 @@
         ];
         cloudPositions.forEach(([cx, cy, cz, sc]) => createSkyCloud(cx, cy, cz, sc));
 
+        // ==========================================
+        // G-BIS. LE GRAND MOULIN À VENT 3D (À L'OPPOSÉ DU BERGER DANS LA LARGEUR, AU CŒUR DE LA ZONE DES SANGLIERS : X = +122, Z = +72)
+        // ==========================================
+        const MILL_X = 122;
+        const MILL_Z = 72;
+        const millGroundY = getTerrainHeight(MILL_X, MILL_Z);
+        const windmillGroup = new THREE.Group();
+        windmillGroup.position.set(MILL_X, millGroundY, MILL_Z);
+        // Tourné vers le centre de la vallée (-X / -Z) pour qu'on voie bien ses grandes ailes tournantes !
+        windmillGroup.rotation.y = -Math.PI * 0.62;
+
+        const matMillStone = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x8a8278, roughness: 0.9 });
+        const matMillWall = new THREE.MeshStandardMaterial({ color: 0xeadbc8, roughness: 0.85 });
+        const matMillSailCloth = new THREE.MeshStandardMaterial({ color: 0xfbf6ec, roughness: 0.7, side: THREE.DoubleSide });
+
+        // Soubassement octogonal en pierre + tour blanchie à la chaux + toit conique en bardeaux de bois
+        const millStoneBase = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 5.4, 4.6, 12), matMillStone);
+        millStoneBase.position.y = 2.3;
+        millStoneBase.castShadow = true;
+        millStoneBase.receiveShadow = true;
+        windmillGroup.add(millStoneBase);
+
+        const millUpperTower = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4.75, 10.6, 12), matMillWall);
+        millUpperTower.position.y = 9.9;
+        millUpperTower.castShadow = true;
+        millUpperTower.receiveShadow = true;
+        windmillGroup.add(millUpperTower);
+
+        for (let ringY of [4.6, 9.8, 15.1]) {
+            const rRad = ringY < 5 ? 4.9 : (ringY < 11 ? 4.3 : 3.72);
+            const woodRing = new THREE.Mesh(new THREE.CylinderGeometry(rRad, rRad, 0.35, 12), matDarkWood);
+            woodRing.position.y = ringY;
+            windmillGroup.add(woodRing);
+        }
+
+        const millRoof = new THREE.Mesh(new THREE.ConeGeometry(4.35, 5.4, 12), matDarkWood);
+        millRoof.position.y = 17.8;
+        millRoof.castShadow = true;
+        windmillGroup.add(millRoof);
+
+        // Porte cintrée en bois, perron en pierre, fenêtres illuminées et sacs de farine au pied du moulin
+        const millDoor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.0, 0.35), matDarkWood);
+        millDoor.position.set(0, 1.6, 5.15);
+        const millStep = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 1.3), matMillStone);
+        millStep.position.set(0, 0.18, 5.6);
+        const millWin1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 0.3), matWarmWindow);
+        millWin1.position.set(0, 7.4, 4.4);
+        const millWin2 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.2, 0.3), matWarmWindow);
+        millWin2.position.set(3.9, 11.2, 0);
+        windmillGroup.add(millDoor, millStep, millWin1, millWin2);
+
+        const matFlourSack = new THREE.MeshStandardMaterial({ color: 0xd8c39e, roughness: 0.92 });
+        [[-2.2, 5.1], [-2.9, 4.7], [2.4, 4.9]].forEach(([sx, sz], idx) => {
+            const sack = new THREE.Mesh(new THREE.SphereGeometry(0.58, 8, 8), matFlourSack);
+            sack.scale.set(0.95, 1.25, 0.85);
+            sack.position.set(sx, 0.62 + (idx === 1 ? 0.1 : 0), sz);
+            sack.castShadow = true;
+            windmillGroup.add(sack);
+        });
+
+        // Axe central et 4 GRANDES AILES TOURNANTES DU MOULIN (envergure ~20m !)
+        const millAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 2.4, 10), matDarkWood);
+        millAxle.rotation.x = Math.PI / 2;
+        millAxle.position.set(0, 13.6, 4.35);
+        windmillGroup.add(millAxle);
+
+        const windmillBladesPivot = new THREE.Group();
+        windmillBladesPivot.position.set(0, 13.6, 5.45);
+        for (let b = 0; b < 4; b++) {
+            const bladeArm = new THREE.Group();
+            bladeArm.rotation.z = (b * Math.PI) / 2;
+
+            const spar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 9.8, 0.22), matDarkWood);
+            spar.position.y = 4.9;
+            spar.castShadow = true;
+            bladeArm.add(spar);
+
+            const sail = new THREE.Mesh(new THREE.BoxGeometry(1.65, 7.6, 0.05), matMillSailCloth);
+            sail.position.set(0.92, 5.6, 0.06);
+            sail.castShadow = true;
+            bladeArm.add(sail);
+
+            for (let rungY = 2.2; rungY <= 9.2; rungY += 1.4) {
+                const rung = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.09, 0.1), matLightWood);
+                rung.position.set(0.85, rungY, 0.02);
+                bladeArm.add(rung);
+            }
+            windmillBladesPivot.add(bladeArm);
+        }
+        windmillGroup.add(windmillBladesPivot);
+        forestGroup.add(windmillGroup);
+        forestColliders.push({ x: MILL_X, z: MILL_Z, r: 5.6 });
+
+        // ==========================================
+        // G-TER. CIRCUIT DE LA COURSE SUR MOUTON AVEC LE BERGER (SUR TOUTE LA LONGUEUR DROITE EN BORD DE MAP, ALLER-RETOUR ZIG-ZAG + OBSTACLES !)
+        // ==========================================
+        // Étapes du parcours : Départ près du Berger (-58, 126) -> Côté Château en bordure droite (-X) -> Zig-zag jusqu'au côté Cascade (-132, -148) -> Retour au Berger (-58, 126)
+        const SHEEP_RACE_WAYPOINTS = [
+            { x: -58, z: 126 },   // 0 : Arche de Départ / Arrivée près du Berger
+            { x: -106, z: 144 },  // 1 : Montée côté Château
+            { x: -154, z: 136 },  // 2 : Entrée bordure droite (hauteur Château)
+            { x: -178, z: 98 },   // 3 : Zig-zag extérieur 1
+            { x: -150, z: 60 },   // 4 : Zig-zag intérieur 1
+            { x: -182, z: 20 },   // 5 : Zig-zag extérieur 2
+            { x: -152, z: -20 },  // 6 : Zig-zag intérieur 2
+            { x: -180, z: -60 },  // 7 : Zig-zag extérieur 3
+            { x: -148, z: -102 }, // 8 : Zig-zag intérieur 3
+            { x: -158, z: -138 }, // 9 : Approche bout de map côté Cascade
+            { x: -124, z: -148 }, // 10 : Demi-tour côté Cascade !
+            { x: -100, z: -110 }, // 11 : Retour zig-zag 1
+            { x: -122, z: -64 },  // 12 : Retour zig-zag 2
+            { x: -94, z: -18 },   // 13 : Retour zig-zag 3
+            { x: -118, z: 28 },   // 14 : Retour zig-zag 4 (à droite de la grange)
+            { x: -88, z: 78 },    // 15 : Dernier virage vers le pré du Berger
+            { x: -58, z: 126 }    // 16 : Ligne d'Arrivée près du Berger !
+        ];
+
+        // Courbe lissée du chemin de course pour dessiner la piste en terre battue, placer les obstacles et éviter qu'un arbre aléatoire ne coupe la route
+        const raceCurvePoints3D = SHEEP_RACE_WAYPOINTS.map(wp => new THREE.Vector3(wp.x, 0, wp.z));
+        const sheepRaceCurve = new THREE.CatmullRomCurve3(raceCurvePoints3D, false, 'catmullrom', 0.35);
+        const sampledRaceTrackPts = sheepRaceCurve.getSpacedPoints(220);
+
+        function isNearSheepRaceTrackOrWindmill(tx, tz) {
+            if (Math.hypot(tx - MILL_X, tz - MILL_Z) < 12.5) return true;
+            for (let i = 0; i < sampledRaceTrackPts.length; i += 2) {
+                const pt = sampledRaceTrackPts[i];
+                if (Math.hypot(tx - pt.x, tz - pt.z) < 5.6) return true;
+            }
+            return false;
+        }
+
+        const sheepRaceTrackGroup = new THREE.Group();
+        const matRaceDirt = new THREE.MeshStandardMaterial({ color: 0x8d6742, roughness: 0.96 });
+        for (let i = 0; i < sampledRaceTrackPts.length - 1; i++) {
+            const p1 = sampledRaceTrackPts[i];
+            const p2 = sampledRaceTrackPts[i + 1];
+            const mx = (p1.x + p2.x) * 0.5;
+            const mz = (p1.z + p2.z) * 0.5;
+            const segLen = Math.hypot(p2.x - p1.x, p2.z - p1.z) + 0.55;
+            const segAngle = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+            const dirtSlab = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, segLen), matRaceDirt);
+            dirtSlab.position.set(mx, getTerrainHeight(mx, mz) + 0.03, mz);
+            dirtSlab.rotation.y = segAngle;
+            dirtSlab.receiveShadow = true;
+            sheepRaceTrackGroup.add(dirtSlab);
+        }
+
+        // Arche festive de Départ / Arrivée près du Berger (-58, 126)
+        const startFinishArch = new THREE.Group();
+        const sfY = getTerrainHeight(-58, 126);
+        startFinishArch.position.set(-58, sfY, 126);
+        const sfAngle = Math.atan2(-106 - (-58), 144 - 126);
+        startFinishArch.rotation.y = sfAngle;
+        for (let sx of [-3.6, 3.6]) {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 5.2, 8), matDarkWood);
+            post.position.set(sx, 2.6, 0);
+            post.castShadow = true;
+            startFinishArch.add(post);
+        }
+        const archBanner = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.85, 0.22), matRedFabric);
+        archBanner.position.set(0, 4.9, 0);
+        const archTrim = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.16, 0.26), matGold);
+        archTrim.position.set(0, 5.35, 0);
+        startFinishArch.add(archBanner, archTrim);
+        sheepRaceTrackGroup.add(startFinishArch);
+
+        // Balises des étapes (poteaux fanions) + flèche dorée lumineuse flottant au-dessus de la prochaine étape à franchir
+        const sheepRaceGateMarkers = [];
+        for (let w = 1; w < SHEEP_RACE_WAYPOINTS.length; w++) {
+            const wp = SHEEP_RACE_WAYPOINTS[w];
+            const prev = SHEEP_RACE_WAYPOINTS[w - 1];
+            const ang = Math.atan2(wp.x - prev.x, wp.z - prev.z);
+            const gGroup = new THREE.Group();
+            gGroup.position.set(wp.x, getTerrainHeight(wp.x, wp.z), wp.z);
+            gGroup.rotation.y = ang;
+
+            for (let side of [-3.1, 3.1]) {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.8, 6), matLightWood);
+                pole.position.set(side, 1.4, 0);
+                const flag = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 4), w === 10 ? matGold : matRedFabric);
+                flag.rotation.z = -Math.PI / 2;
+                flag.position.set(side + (side > 0 ? 0.3 : -0.3), 2.55, 0);
+                gGroup.add(pole, flag);
+            }
+            sheepRaceTrackGroup.add(gGroup);
+            sheepRaceGateMarkers.push(gGroup);
+        }
+
+        const nextRaceGateBeacon = new THREE.Group();
+        const beaconRing = new THREE.Mesh(
+            new THREE.TorusGeometry(2.6, 0.14, 8, 24),
+            new THREE.MeshBasicMaterial({ color: 0xffd166 })
+        );
+        beaconRing.rotation.x = Math.PI / 2;
+        beaconRing.position.y = 0.25;
+        const beaconCone = new THREE.Mesh(
+            new THREE.ConeGeometry(0.65, 1.35, 6),
+            new THREE.MeshBasicMaterial({ color: 0xffbe0b })
+        );
+        beaconCone.rotation.x = Math.PI;
+        beaconCone.position.y = 4.2;
+        nextRaceGateBeacon.add(beaconRing, beaconCone);
+        nextRaceGateBeacon.visible = false;
+        forestGroup.add(nextRaceGateBeacon);
+
+        // 12 OBSTACLES À SAUTER SUR LE PARCOURS (haies en bois, bottes de foin et troncs d'arbres couchés !)
+        const sheepRaceObstacles = [];
+        const obstacleFractions = [0.09, 0.17, 0.25, 0.33, 0.41, 0.49, 0.56, 0.65, 0.73, 0.81, 0.89, 0.95];
+        obstacleFractions.forEach((u, idx) => {
+            const pt = sheepRaceCurve.getPointAt(u);
+            const tan = sheepRaceCurve.getTangentAt(u);
+            const obsAngle = Math.atan2(tan.x, tan.z);
+            const oy = getTerrainHeight(pt.x, pt.z);
+            const obsGroup = new THREE.Group();
+            obsGroup.position.set(pt.x, oy, pt.z);
+            obsGroup.rotation.y = obsAngle;
+
+            const kind = idx % 3;
+            if (kind === 0) {
+                // Haie rustique en bois rouge & or
+                for (let sx of [-1.9, 1.9]) {
+                    const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.15, 0.22), matDarkWood);
+                    post.position.set(sx, 0.57, 0);
+                    obsGroup.add(post);
+                }
+                const bar1 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.18, 0.16), matRedFabric);
+                bar1.position.set(0, 0.92, 0);
+                const bar2 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.16, 0.16), matGold);
+                bar2.position.set(0, 0.55, 0);
+                obsGroup.add(bar1, bar2);
+            } else if (kind === 1) {
+                // Rangée de bottes de paille à sauter
+                for (let hx of [-1.25, 0, 1.25]) {
+                    const bale = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.92, 0.95), matHay);
+                    bale.position.set(hx, 0.46, 0);
+                    bale.castShadow = true;
+                    obsGroup.add(bale);
+                }
+            } else {
+                // Gros tronc d'arbre couché en travers du sentier
+                const logObs = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 4.1, 10), matDarkWood);
+                logObs.rotation.z = Math.PI / 2;
+                logObs.position.set(0, 0.44, 0);
+                logObs.castShadow = true;
+                obsGroup.add(logObs);
+            }
+
+            sheepRaceTrackGroup.add(obsGroup);
+            sheepRaceObstacles.push({ x: pt.x, z: pt.z, cooldown: 0 });
+        });
+
+        forestGroup.add(sheepRaceTrackGroup);
+
+        // Modélisation des 2 Moutons de Course (béliers robustes à cornes recourbées et tapis de selle !)
+        function createRacingSheepMesh(saddleHex) {
+            const sGroup = new THREE.Group();
+            const matWool = new THREE.MeshStandardMaterial({ color: 0xf9f7f0, roughness: 0.9 });
+            const matSheepDark = new THREE.MeshStandardMaterial({ color: 0x2b211b, roughness: 0.9 });
+            const matSaddle = new THREE.MeshStandardMaterial({ color: saddleHex, roughness: 0.7 });
+
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.74, 1.32), matWool);
+            body.position.y = 0.82;
+            body.castShadow = true;
+            sGroup.add(body);
+
+            const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.72), matSaddle);
+            saddle.position.set(0, 1.18, -0.04);
+            const saddleTrim = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.06, 0.76), matGold);
+            saddleTrim.position.set(0, 1.14, -0.04);
+            sGroup.add(saddle, saddleTrim);
+
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 1.12, 0.68);
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.5), matSheepDark);
+            head.position.set(0, 0.04, 0.16);
+            const woolCap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.18, 0.36), matWool);
+            woolCap.position.set(0, 0.24, 0.1);
+            headGroup.add(head, woolCap);
+
+            for (let side of [-1, 1]) {
+                const horn = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.16, 0.045, 7, 14, Math.PI * 1.35),
+                    new THREE.MeshStandardMaterial({ color: 0xd9c5a0, roughness: 0.5 })
+                );
+                horn.position.set(side * 0.27, 0.12, 0.1);
+                horn.rotation.y = side * (Math.PI / 2);
+                headGroup.add(horn);
+            }
+            sGroup.add(headGroup);
+
+            const legs = [];
+            [[-0.28, 0.44], [0.28, 0.44], [-0.28, -0.44], [0.28, -0.44]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.52, 0.17), matSheepDark);
+                leg.position.set(lx, 0.26, lz);
+                leg.castShadow = true;
+                sGroup.add(leg);
+                legs.push(leg);
+            });
+
+            return { group: sGroup, headGroup, legs };
+        }
+
+        const playerRaceSheep = createRacingSheepMesh(0x9b2226);
+        playerRaceSheep.group.position.set(-56.2, getTerrainHeight(-56.2, 126), 126);
+        playerRaceSheep.group.rotation.y = sfAngle;
+        forestGroup.add(playerRaceSheep.group);
+
+        const shepherdRaceSheep = createRacingSheepMesh(0x2d6a4f);
+        shepherdRaceSheep.group.position.set(-59.8, getTerrainHeight(-59.8, 126), 126);
+        shepherdRaceSheep.group.rotation.y = sfAngle;
+        forestGroup.add(shepherdRaceSheep.group);
+
         const matTrunk = new THREE.MeshStandardMaterial({ color: 0x52341a, roughness: 0.9 });
         const matLeaves1 = new THREE.MeshStandardMaterial({ color: 0x2b5c25, roughness: 0.85 });
         const matLeaves2 = new THREE.MeshStandardMaterial({ color: 0x3b7531, roughness: 0.85 });
 
-        function createChoppableTree(x, z, scale = 1) {
+        function createChoppableTree(x, z, scale = 1, allowNearTrack = false) {
             if (Math.abs(x - getRiverCenterX(z)) < 12.5) return;
+            if (!allowNearTrack && isNearSheepRaceTrackOrWindmill(x, z)) return;
             const y = getTerrainHeight(x, z);
             const tGroup = new THREE.Group();
             tGroup.position.set(x, y, z);
@@ -5835,6 +6260,23 @@
             const tx = Math.cos(angle) * dist;
             const tz = Math.sin(angle) * dist;
             createChoppableTree(tx, tz, 1.1 + (i % 3) * 0.25);
+        }
+
+        // Sapins de slalom bordant les deux côtés du chemin sinueux de la Course sur Mouton (pour zigzaguer entre les arbres !)
+        for (let s = 8; s < sampledRaceTrackPts.length - 8; s += 7) {
+            const pt = sampledRaceTrackPts[s];
+            const nextPt = sampledRaceTrackPts[Math.min(sampledRaceTrackPts.length - 1, s + 1)];
+            const dx = nextPt.x - pt.x;
+            const dz = nextPt.z - pt.z;
+            const len = Math.hypot(dx, dz) || 1;
+            const perpX = -dz / len;
+            const perpZ = dx / len;
+            const side = (s % 14 === 0) ? 1 : -1;
+            const treeX = pt.x + perpX * side * 5.9;
+            const treeZ = pt.z + perpZ * side * 5.9;
+            if (Math.hypot(treeX, treeZ) < WORLD_LIMIT - 4 && !isNearSheepRaceTrackOrWindmill(treeX, treeZ)) {
+                createChoppableTree(treeX, treeZ, 1.15 + (s % 3) * 0.15, true);
+            }
         }
 
         // ==========================================
@@ -6531,12 +6973,31 @@
             }
         }
 
+        // Si on porte les Habits de Comte et qu'on ré-équipe une arme ou un heaume de guerrier, on quitte le déguisement complet du Comte
+        function stripComteDisguiseForCombatGear() {
+            if (equippedVestId !== 'habits_comte') return;
+            equippedVestId = 'veste_gueux';
+            playerMaxHp = 100;
+            playerHp = Math.min(playerHp, playerMaxHp);
+            playerShoulderPads.visible = false;
+            playerRoyalCape.visible = false;
+            playerComteNobleFront.visible = false;
+            player.matTunic.color.setHex(0x6b705c);
+            player.matTunic.metalness = 0.0;
+            player.matTunic.roughness = 0.85;
+            if (equippedPantsId === 'pantalon_normal') {
+                player.matPants.color.setHex(0x4a3b2c);
+            }
+            updateHpUI();
+        }
+
         // ÉQUIPER UNE ARME OU UN ARC (LE CARQUOIS S'ÉQUIPE OU SE REPOSE AUTOMATIQUEMENT QUAND ON PREND OU POSE L'ARC !)
         function equipItemFromChest(itemId) {
             const item = EQUIPMENT_CATALOG[itemId];
             if (!item || !ownedEquipment.has(itemId)) return;
 
             if (item.subType === 'melee') {
+                stripComteDisguiseForCombatGear();
                 // On pose l'arc (si on en avait un) -> le carquois se repose automatiquement !
                 if (isFieldBowAiming) closeFieldBowAiming();
                 equippedWeaponId = item.id;
@@ -6559,6 +7020,7 @@
                 }
                 updateBesaceUI();
             } else if (item.subType === 'bow') {
+                stripComteDisguiseForCombatGear();
                 // On prend un arc -> notre carquois s'équipe automatiquement (et se remplit de flèches) !
                 equippedWeaponId = item.id;
                 equippedWeapon = 'bow';
@@ -6604,11 +7066,17 @@
                 }
                 updateBesaceUI();
             } else if (item.subType === 'helmet') {
+                if (item.id !== 'pas_de_casque') {
+                    stripComteDisguiseForCombatGear();
+                }
                 equippedHelmetId = item.id;
                 playerRegenPerSec = item.regen || 0;
                 rebuildPlayerHelmet3D(item.id);
                 updateHpUI();
             } else if (item.subType === 'pants') {
+                if (item.id !== 'pantalon_normal') {
+                    stripComteDisguiseForCombatGear();
+                }
                 equippedPantsId = item.id;
                 playerSpeedMult = 1.0 + (item.speedBonus || 0);
                 playerAttackSpeedMult = 1.0 + (item.attackSpeedBonus || 0);
@@ -6619,7 +7087,7 @@
                 player.leftLegLimb.scale.y = 1.0;
                 player.rightLegLimb.scale.y = 1.0;
                 if (item.id === 'pantalon_normal') {
-                    player.matPants.color.setHex(0x4a3b2c);
+                    player.matPants.color.setHex(equippedVestId === 'habits_comte' ? 0x241023 : 0x4a3b2c);
                 } else if (item.id === 'falzar_compete') {
                     player.matPants.color.setHex(0x3a5a40);
                     player.leftLegLimb.scale.y = 0.78; // Pantacourt !
@@ -6638,6 +7106,7 @@
                     rightLegStripe.visible = true;
                 }
             } else if (item.subType === 'vest') {
+                const wasComte = (equippedVestId === 'habits_comte');
                 equippedVestId = item.id;
                 const oldMax = playerMaxHp;
                 playerMaxHp = item.maxHp || 100;
@@ -6651,8 +7120,13 @@
                 // Apparence 3D de la veste / armure / Habits de Comte
                 playerShoulderPads.visible = false;
                 playerRoyalCape.visible = false;
+                playerComteNobleFront.visible = false;
                 player.matTunic.metalness = 0.0;
                 player.matTunic.roughness = 0.85;
+                if (wasComte && item.id !== 'habits_comte' && equippedPantsId === 'pantalon_normal') {
+                    player.matPants.color.setHex(0x4a3b2c);
+                }
+
                 if (item.id === 'veste_gueux') {
                     player.matTunic.color.setHex(0x6b705c);
                 } else if (item.id === 'veste_cuir') {
@@ -6672,11 +7146,44 @@
                     player.matTunic.roughness = 0.18;
                     playerShoulderPads.visible = true;
                 } else if (item.id === 'habits_comte') {
+                    // TRANSFORMATION INTÉGRALE EN COMTE : plus de hache, plus d'arc, plus de carquois, plus de heaume ni de jambières de combat !
+                    if (isFieldBowAiming) closeFieldBowAiming();
+                    equippedWeaponId = null;
+                    equippedWeapon = 'none';
+                    playerDamage = 1;
+                    document.getElementById('damage-count').textContent = "1";
+                    playerEquippedClub.visible = false;
+                    playerEquippedBow.visible = false;
+                    if (isQuiverEquipped) {
+                        isQuiverEquipped = false;
+                        playerEquippedQuiver.visible = false;
+                    }
+                    if (besaceArrows > 0) {
+                        chestArrows += besaceArrows;
+                        besaceArrows = 0;
+                    }
+
+                    equippedHelmetId = 'pas_de_casque';
+                    playerRegenPerSec = 0;
+                    rebuildPlayerHelmet3D('pas_de_casque');
+
+                    equippedPantsId = 'pantalon_normal';
+                    playerSpeedMult = 1.0;
+                    playerAttackSpeedMult = 1.0;
+                    leftLegStripe.visible = false;
+                    rightLegStripe.visible = false;
+                    player.leftLegLimb.scale.y = 1.0;
+                    player.rightLegLimb.scale.y = 1.0;
+                    player.matPants.color.setHex(0x241023); // Chausses de velours sombre de Comte !
+
                     player.matTunic.color.setHex(0x800f2f);
                     player.matTunic.metalness = 0.35;
                     player.matTunic.roughness = 0.35;
                     playerShoulderPads.visible = true;
                     playerRoyalCape.visible = true;
+                    playerComteNobleFront.visible = true;
+                    updateHpUI();
+                    updateBesaceUI();
                 }
             }
 
@@ -6813,6 +7320,8 @@
                                     }
                                 } else if (item.subType === 'melee') {
                                     feedbackEl.textContent = `⚔️ ${item.name} équipé (Dégâts : ${item.damage}) ! Votre Carquois a été reposé automatiquement.`;
+                                } else if (item.id === 'habits_comte') {
+                                    feedbackEl.textContent = `👑 Habits de Comte enfilés ! Vous êtes entièrement changé (armes, heaume et jambières déposés au coffre).`;
                                 } else {
                                     feedbackEl.textContent = `✓ ${item.name} équipé (${item.effectText}) !`;
                                 }
@@ -7446,7 +7955,7 @@
         // ==========================================
         let isOpenGrimoireBookModalOpen = false;
         let currentGrimoireSpread = 0;
-        const WORDS_PER_BOOK_PAGE = 4;
+        const WORDS_PER_BOOK_PAGE = 12; // 12 mots par page = 24 mots par double-page (1 grimoire entier tient sur une seule double-page !)
 
         function buildDynamicGrimoirePages() {
             const lexicon = window.VOCABULARY_LEXICON || [];
@@ -7477,13 +7986,11 @@
 
                 const htmlItems = slice.map(entry => {
                     const numStr = String(entry.n).padStart(3, '0');
-                    const exHtml = entry.ex
-                        ? `<div class="vocab-entry-ex">Exemple : ${entry.ex}</div>`
+                    const exSpan = entry.ex
+                        ? ` <span class="vocab-entry-ex">(Ex. : ${entry.ex})</span>`
                         : '';
                     return `<div class="vocab-entry-item">
-                        <div class="vocab-entry-word">${numStr}. ${entry.word}</div>
-                        <div class="vocab-entry-def">— ${entry.def}</div>
-                        ${exHtml}
+                        <span class="vocab-entry-word">${numStr}. ${entry.word}</span> <span class="vocab-entry-def">— ${entry.def}</span>${exSpan}
                     </div>`;
                 }).join('');
 
@@ -8339,6 +8846,7 @@
         const dialogueActionsEl = document.getElementById('dialogue-actions');
         const gwendolineActionsEl = document.getElementById('gwendoline-actions');
         const countessDialogueActionsEl = document.getElementById('countess-dialogue-actions');
+        const shepherdDialogueActionsEl = document.getElementById('shepherd-dialogue-actions');
         const btnCountessHeuEl = document.getElementById('btn-countess-heu');
         const btnCountessStartQuizEl = document.getElementById('btn-countess-start-quiz');
         const dialogueBetActionsEl = document.getElementById('dialogue-bet-actions');
@@ -8351,17 +8859,20 @@
             if (questsPanelEl) questsPanelEl.style.display = 'none';
             if (gwendolineActionsEl) gwendolineActionsEl.style.display = 'none';
             if (countessDialogueActionsEl) countessDialogueActionsEl.style.display = 'none';
+            if (shepherdDialogueActionsEl) shepherdDialogueActionsEl.style.display = 'none';
         }
 
         // ==========================================
-        // 12-BIS. DIALOGUE DE LA COMTESSE MYOPE & ÉPREUVE DE SÉDUCTION (15 BONNES RÉPONSES SANS FAUTE)
+        // 12-BIS. DIALOGUE DE LA COMTESSE MYOPE & ÉPREUVE DE SÉDUCTION (15 BONNES RÉPONSES SANS FAUTE + DÉLAI 20S PAR QUESTION)
         // ==========================================
         let isCountessQuizOpen = false;
         let countessQuizStreak = 0;
         let countessQuizPool = [];
         let currentQuizQuestionObj = null;
         let isCountessQuizTransitioning = false;
+        let countessQuestionTimer = 20.0;
         const COUNTESS_TARGET_STREAK = 15;
+        const COUNTESS_QUESTION_TIME_LIMIT = 20.0;
 
         function openCountessIntroDialogue() {
             if (hasSeducedCountess) {
@@ -8441,6 +8952,45 @@
             document.getElementById('quiz-progress-bar').style.width = `${(countessQuizStreak / COUNTESS_TARGET_STREAK) * 100}%`;
         }
 
+        function updateCountessQuizTimerUI() {
+            const labelEl = document.getElementById('quiz-timer-label');
+            const barEl = document.getElementById('quiz-timer-bar');
+            const t = Math.max(0, countessQuestionTimer);
+            if (labelEl) {
+                labelEl.textContent = `${t.toFixed(1)} s`;
+                labelEl.style.color = t <= 5.0 ? '#ff4d6d' : '#ffd166';
+            }
+            if (barEl) {
+                const pct = Math.max(0, Math.min(100, (t / COUNTESS_QUESTION_TIME_LIMIT) * 100));
+                barEl.style.width = `${pct}%`;
+                barEl.style.background = t <= 5.0
+                    ? 'linear-gradient(90deg, #9b2226, #ff4d6d)'
+                    : (t <= 10.0 ? 'linear-gradient(90deg, #d9480f, #ffb703)' : 'linear-gradient(90deg, #52b788, #ffd166)');
+            }
+        }
+
+        function handleCountessQuizTimeout() {
+            if (!isCountessQuizOpen || isCountessQuizTransitioning || !currentQuizQuestionObj) return;
+            isCountessQuizTransitioning = true;
+            countessQuestionTimer = 0;
+            updateCountessQuizTimerUI();
+
+            const allBtns = document.querySelectorAll('#quiz-choices-grid .quiz-choice-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.textContent === currentQuizQuestionObj.word) {
+                    b.classList.add('correct');
+                }
+            });
+
+            setTimeout(() => {
+                if (!isCountessQuizOpen) return;
+                document.getElementById('quiz-active-panel').style.display = 'none';
+                document.getElementById('quiz-fail-detail').innerHTML = `⏱️ <strong>Temps écoulé (20s) !</strong> Vous avez trop hésité à la question ${countessQuizStreak + 1} : la définition désignait <strong>« ${currentQuizQuestionObj.word} »</strong> !`;
+                document.getElementById('quiz-fail-panel').style.display = 'block';
+            }, 600);
+        }
+
         function renderNextCountessQuizQuestion() {
             const lexicon = window.VOCABULARY_LEXICON || [];
             if (countessQuizPool.length === 0) {
@@ -8448,7 +8998,9 @@
             }
 
             currentQuizQuestionObj = countessQuizPool.pop();
+            countessQuestionTimer = COUNTESS_QUESTION_TIME_LIMIT;
             updateCountessQuizProgressUI();
+            updateCountessQuizTimerUI();
             document.getElementById('quiz-step-feedback').textContent = '';
             document.getElementById('quiz-definition-text').textContent = currentQuizQuestionObj.def;
 
@@ -8531,6 +9083,174 @@
         document.getElementById('btn-dismiss-victory-screen').addEventListener('click', () => {
             document.getElementById('victory-screen-overlay').style.display = 'none';
         });
+
+        // ==========================================
+        // 12-TER. COURSE SUR MOUTON AVEC LE BERGER (ZIG-ZAG EN BORD DE MAP DU CÔTÉ CHÂTEAU VERS CASCADE ET RETOUR AU BERGER !)
+        // ==========================================
+        let isSheepRaceActive = false;
+        let sheepRaceState = 'idle'; // 'idle' | 'countdown' | 'racing' | 'finished'
+        let sheepRaceCountdownTimer = 0;
+        let playerSheepX = -56.2;
+        let playerSheepZ = 126;
+        let playerSheepYaw = 0;
+        let playerSheepSpeed = 0;
+        let playerSheepJumpY = 0;
+        let playerSheepVy = 0;
+        let playerRaceWpIdx = 1;
+        let playerSheepCycle = 0;
+
+        let shepherdSheepX = -59.8;
+        let shepherdSheepZ = 126;
+        let shepherdSheepYaw = 0;
+        let shepherdSheepJumpY = 0;
+        let shepherdSheepVy = 0;
+        let shepherdRaceWpIdx = 1;
+        let shepherdSheepCycle = 0;
+
+        function updateNextRaceGateBeacon() {
+            if (!isSheepRaceActive || playerRaceWpIdx >= SHEEP_RACE_WAYPOINTS.length) {
+                nextRaceGateBeacon.visible = false;
+                return;
+            }
+            const targetWp = SHEEP_RACE_WAYPOINTS[playerRaceWpIdx];
+            nextRaceGateBeacon.position.set(targetWp.x, getTerrainHeight(targetWp.x, targetWp.z), targetWp.z);
+            nextRaceGateBeacon.visible = true;
+        }
+
+        function startSheepRaceWithShepherd() {
+            closeDialogue();
+            if (isFieldBowAiming) closeFieldBowAiming();
+            if (isDuckHuntOpen) closeDuckHuntGame();
+
+            isSheepRaceActive = true;
+            sheepRaceState = 'countdown';
+            sheepRaceCountdownTimer = 3.0;
+
+            const startAng = Math.atan2(
+                SHEEP_RACE_WAYPOINTS[1].x - SHEEP_RACE_WAYPOINTS[0].x,
+                SHEEP_RACE_WAYPOINTS[1].z - SHEEP_RACE_WAYPOINTS[0].z
+            );
+
+            playerSheepX = -56.2;
+            playerSheepZ = 126;
+            playerSheepYaw = startAng;
+            playerSheepSpeed = 0;
+            playerSheepJumpY = 0;
+            playerSheepVy = 0;
+            playerRaceWpIdx = 1;
+            playerSheepCycle = 0;
+
+            shepherdSheepX = -59.8;
+            shepherdSheepZ = 126;
+            shepherdSheepYaw = startAng;
+            shepherdSheepJumpY = 0;
+            shepherdSheepVy = 0;
+            shepherdRaceWpIdx = 1;
+            shepherdSheepCycle = 0;
+
+            sheepRaceObstacles.forEach(o => { o.cooldown = 0; });
+
+            playerRaceSheep.group.position.set(playerSheepX, getTerrainHeight(playerSheepX, playerSheepZ), playerSheepZ);
+            playerRaceSheep.group.rotation.set(0, playerSheepYaw, 0);
+            shepherdRaceSheep.group.position.set(shepherdSheepX, getTerrainHeight(shepherdSheepX, shepherdSheepZ), shepherdSheepZ);
+            shepherdRaceSheep.group.rotation.set(0, shepherdSheepYaw, 0);
+
+            // Froutraque et le Berger enfourchent chacun leur mouton !
+            player.group.position.set(playerSheepX, playerRaceSheep.group.position.y + 0.52, playerSheepZ);
+            player.group.rotation.y = playerSheepYaw;
+            player.leftLeg.rotation.x = -1.08;
+            player.rightLeg.rotation.x = -1.08;
+
+            shepherdNPC.group.position.set(shepherdSheepX, shepherdRaceSheep.group.position.y + 0.52, shepherdSheepZ);
+            shepherdNPC.group.rotation.y = shepherdSheepYaw;
+            shepherdNPC.leftLeg.rotation.x = -1.08;
+            shepherdNPC.rightLeg.rotation.x = -1.08;
+
+            camYaw = playerSheepYaw + Math.PI;
+            updateNextRaceGateBeacon();
+
+            document.getElementById('sheep-race-cp-ui').textContent = `0 / ${SHEEP_RACE_WAYPOINTS.length - 1}`;
+            document.getElementById('sheep-race-rank-ui').textContent = '1er / 2';
+            document.getElementById('sheep-race-rank-ui').style.color = '#80ed99';
+            document.getElementById('sheep-race-result-banner').style.display = 'none';
+            const cdEl = document.getElementById('sheep-race-countdown');
+            cdEl.textContent = '3';
+            cdEl.style.display = 'block';
+            document.getElementById('sheep-race-hud').style.display = 'block';
+            controlsBoxEl.style.display = 'none';
+            promptEl.style.display = 'none';
+        }
+
+        function triggerSheepJump() {
+            if (!isSheepRaceActive || sheepRaceState !== 'racing') return;
+            if (playerSheepJumpY <= 0.05) {
+                playerSheepVy = 9.8;
+            }
+        }
+
+        function finishSheepRace(playerWon) {
+            sheepRaceState = 'finished';
+            nextRaceGateBeacon.visible = false;
+            document.getElementById('sheep-race-countdown').style.display = 'none';
+
+            const titleEl = document.getElementById('sheep-race-result-title');
+            const subEl = document.getElementById('sheep-race-result-sub');
+            if (playerWon) {
+                playerEcus += 50;
+                updateGoldUI();
+                playRandomHahaSound();
+                titleEl.style.color = '#80ed99';
+                titleEl.textContent = '🏆 VICTOIRE SUR LE BERGER !';
+                subEl.textContent = 'Quel coup de rein sur le bélier ! Vous remportez la Course sur Mouton et gagnez +50 Écus 🪙 !';
+            } else {
+                titleEl.style.color = '#ff758f';
+                titleEl.textContent = '🐑 LE BERGER A GAGNÉ !';
+                subEl.textContent = 'Le Berger et son bélier ont franchi la ligne avant vous ! Retentez en sautant bien par-dessus les obstacles !';
+            }
+            document.getElementById('sheep-race-result-banner').style.display = 'block';
+        }
+
+        function stopSheepRaceAndDismount() {
+            if (!isSheepRaceActive) return;
+            isSheepRaceActive = false;
+            sheepRaceState = 'idle';
+            nextRaceGateBeacon.visible = false;
+            document.getElementById('sheep-race-hud').style.display = 'none';
+            document.getElementById('sheep-race-countdown').style.display = 'none';
+            document.getElementById('sheep-race-result-banner').style.display = 'none';
+            controlsBoxEl.style.display = 'block';
+
+            // Replacer les 2 moutons de course près de l'arche de départ et remettre le Berger et Froutraque debout à côté
+            const startAng = Math.atan2(
+                SHEEP_RACE_WAYPOINTS[1].x - SHEEP_RACE_WAYPOINTS[0].x,
+                SHEEP_RACE_WAYPOINTS[1].z - SHEEP_RACE_WAYPOINTS[0].z
+            );
+            playerRaceSheep.group.position.set(-56.2, getTerrainHeight(-56.2, 126), 126);
+            playerRaceSheep.group.rotation.set(0, startAng, 0);
+            playerRaceSheep.legs.forEach(l => { l.rotation.x = 0; });
+
+            shepherdRaceSheep.group.position.set(-59.8, getTerrainHeight(-59.8, 126), 126);
+            shepherdRaceSheep.group.rotation.set(0, startAng, 0);
+            shepherdRaceSheep.legs.forEach(l => { l.rotation.x = 0; });
+
+            shepherdNPC.group.position.set(SHEPHERD_X, getTerrainHeight(SHEPHERD_X, SHEPHERD_Z), SHEPHERD_Z);
+            shepherdNPC.group.rotation.y = Math.PI * 0.15;
+            shepherdNPC.leftLeg.rotation.x = 0;
+            shepherdNPC.rightLeg.rotation.x = 0;
+
+            const dismountX = SHEPHERD_X + 2.6;
+            const dismountZ = SHEPHERD_Z - 1.8;
+            player.group.position.set(dismountX, getTerrainHeight(dismountX, dismountZ), dismountZ);
+            player.group.rotation.y = -Math.PI * 0.35;
+            player.leftLeg.rotation.x = 0;
+            player.rightLeg.rotation.x = 0;
+            camYaw = player.group.rotation.y + Math.PI;
+        }
+
+        document.getElementById('btn-start-sheep-race').addEventListener('click', startSheepRaceWithShepherd);
+        document.getElementById('btn-quit-sheep-race').addEventListener('click', stopSheepRaceAndDismount);
+        document.getElementById('btn-finish-sheep-race').addEventListener('click', stopSheepRaceAndDismount);
+        document.getElementById('btn-replay-sheep-race').addEventListener('click', startSheepRaceWithShepherd);
 
         function openGolbuteBetMenu() {
             isDialogueOpen = true;
