@@ -1274,6 +1274,115 @@
             margin-bottom: 22px;
             text-shadow: 0 2px 8px #000;
         }
+
+        /* ENCART EXPLICATIF D'INTRODUCTION AU DÉBUT DU JEU */
+        #intro-story-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(24, 14, 7, 0.88), rgba(8, 4, 2, 0.96));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 95;
+            pointer-events: auto;
+            padding: 20px;
+        }
+
+        .intro-story-card {
+            max-width: 720px;
+            width: 94%;
+            background: linear-gradient(180deg, rgba(38, 23, 12, 0.98), rgba(20, 12, 6, 0.98));
+            border: 3px solid #c59b27;
+            border-radius: 14px;
+            padding: 30px 36px;
+            text-align: center;
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92), inset 0 0 40px rgba(197, 155, 39, 0.14);
+        }
+
+        .intro-story-card h2 {
+            font-family: 'Cinzel', serif;
+            color: #ffd166;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
+        }
+
+        .intro-story-text {
+            color: #f4e6c9;
+            font-size: 1.1rem;
+            line-height: 1.68;
+            margin-bottom: 24px;
+            white-space: pre-line;
+        }
+
+        /* ANIMATION VISUELLE D'OUVERTURE DE COFFRE (AFFICHE UNIQUEMENT LES OBJETS TROUVÉS, SANS TEXTE "VOUS AVEZ TROUVÉ...") */
+        #chest-loot-overlay {
+            position: fixed;
+            top: 44%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 48;
+            display: none;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        #chest-loot-cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .chest-loot-card {
+            min-width: 148px;
+            background: radial-gradient(circle at top, rgba(66, 42, 16, 0.97), rgba(22, 13, 6, 0.97));
+            border: 2px solid #ffd166;
+            border-radius: 14px;
+            padding: 16px 22px;
+            box-shadow: 0 0 36px rgba(255, 209, 102, 0.52), 0 12px 30px rgba(0, 0, 0, 0.85);
+            animation: chestLootPop 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+            opacity: 0;
+            transform: translateY(36px) scale(0.7);
+        }
+
+        @keyframes chestLootPop {
+            0% { opacity: 0; transform: translateY(38px) scale(0.65); }
+            70% { opacity: 1; transform: translateY(-6px) scale(1.06); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chest-loot-icon {
+            font-size: 2.7rem;
+            line-height: 1.15;
+            margin-bottom: 6px;
+            filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.7));
+        }
+
+        .chest-loot-label {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: #ffd166;
+            font-size: 1.05rem;
+            letter-spacing: 0.6px;
+        }
+
+        /* CHRONO DISCRET PENDANT LA COURSE SUR MOUTON */
+        #sheep-race-timer-box {
+            position: absolute;
+            top: 22px;
+            right: 26px;
+            background: rgba(18, 11, 6, 0.86);
+            border: 2px solid #c59b27;
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-family: 'Cinzel', serif;
+            color: #f4e6c9;
+            font-size: 1.08rem;
+            text-align: right;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+        }
     </style>
 </head>
 <body>
@@ -1837,8 +1946,12 @@
             </div>
         </div>
 
-        <!-- HUD DE LA COURSE SUR MOUTON AVEC LE BERGER (Sans barre de statistiques au-dessus) -->
+        <!-- HUD DE LA COURSE SUR MOUTON AVEC LE BERGER (Chrono + Record uniquement, sans barre de stats) -->
         <div id="sheep-race-hud">
+            <div id="sheep-race-timer-box">
+                <div>⏱️ <strong id="sheep-race-time-ui" style="color:#ffd166;">0.00 s</strong></div>
+                <div id="sheep-race-best-ui" style="font-size:0.78rem; color:#80ed99; margin-top:2px;"></div>
+            </div>
             <div id="sheep-race-offroad-badge" style="display:none; position:absolute; top:76px; left:50%; transform:translateX(-50%); background:rgba(120, 40, 12, 0.92); border:2px solid #f4a261; color:#ffd166; font-family:'Cinzel',serif; font-weight:700; padding:6px 18px; border-radius:20px; font-size:0.9rem; box-shadow:0 4px 16px rgba(0,0,0,0.65);">
                 🌿 Hors-piste dans l'herbe — Fortement ralenti !
             </div>
@@ -1850,6 +1963,26 @@
                     <button class="action-btn" id="btn-replay-sheep-race">🐑 Reparier &amp; Rejouer</button>
                     <button class="close-btn" id="btn-finish-sheep-race">Descendre du mouton</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- ANIMATION VISUELLE D'OUVERTURE DE COFFRE (OBJETS TROUVÉS) -->
+        <div id="chest-loot-overlay">
+            <div id="chest-loot-cards"></div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- ENCART D'INTRODUCTION DU JEU — MODIFIEZ VOTRE TEXTE ICI !  -->
+        <!-- ========================================================== -->
+        <div id="intro-story-overlay">
+            <div class="intro-story-card">
+                <h2 id="intro-story-title">La Vengeance de Froutraque le Truculent</h2>
+                <div id="intro-story-text" class="intro-story-text">
+Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
+
+(Modifiez ici votre texte d'introduction directement dans index.html : racontez l'histoire de votre vengeance contre le Comte du Château, la chasse aux sangliers, l'Atelier, les 10 Grimoires à découvrir et l'épreuve ultime auprès de la Comtesse !)
+                </div>
+                <button class="action-btn" id="btn-start-game-intro" style="padding:12px 32px; font-size:1.08rem;">⚔️ Commencer l'aventure</button>
             </div>
         </div>
 
@@ -4085,7 +4218,7 @@
             homeZ: -16,
             hp: 300,
             maxHp: 300,
-            damage: 100,
+            damage: 200,
             burnTicksRemaining: 0,
             burnTickTimer: 0,
             alive: true,
@@ -4990,7 +5123,7 @@
             homeZ: -16,
             hp: 750,
             maxHp: 750,
-            damage: 150,
+            damage: 300,
             burnTicksRemaining: 0,
             burnTickTimer: 0,
             activeInWave: false,
@@ -6814,7 +6947,7 @@
             habits_comte: {
                 id: 'habits_comte', category: 'vestes', subType: 'vest',
                 name: "Habits de Comte", desc: "Tenue royale pourpre & or avec cape du Comte",
-                effectText: "PV = 1000", maxHp: 1000,
+                effectText: "PV = 1", maxHp: 1,
                 costGold: 0, costWood: 0, castleChestOnly: true,
                 reqLevel: 0, levelLabel: "Trophée du Coffre du Comte au Château"
             }
@@ -7150,6 +7283,26 @@
             addCollectedGrimoire('bookcase', "Grimoire de la Bibliothèque");
         }
 
+        // ANIMATION VISUELLE D'OUVERTURE DE COFFRE : Affiche uniquement les objets obtenus (sans boîte de dialogue "Vous avez trouvé...")
+        let chestLootHideTimeout = null;
+        function showChestLootAnimation(items) {
+            const overlay = document.getElementById('chest-loot-overlay');
+            const cardsEl = document.getElementById('chest-loot-cards');
+            if (!overlay || !cardsEl) return;
+            cardsEl.innerHTML = items.map((it, idx) => `
+                <div class="chest-loot-card" style="animation-delay:${idx * 0.12}s;">
+                    <div class="chest-loot-icon">${it.icon}</div>
+                    <div class="chest-loot-label">${it.label}</div>
+                </div>
+            `).join('');
+            overlay.style.display = 'block';
+            promptEl.style.display = 'none';
+            if (chestLootHideTimeout) clearTimeout(chestLootHideTimeout);
+            chestLootHideTimeout = setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 3400);
+        }
+
         function openBarnChestAndCollectGrimoire() {
             if (hasBarnGrimoire) return;
             hasBarnGrimoire = true;
@@ -7157,15 +7310,10 @@
             barnGrimoireMesh.visible = false;
             barnChestLight.intensity = 0;
             addCollectedGrimoire('barn', "Grimoire du Vieux Coffre de la Grange");
-
-            isDialogueOpen = true;
-            dialogueSpeaker.textContent = "Vieux Coffre de la Grange";
-            dialogueText.textContent = `« Le couvercle grinçant s'ouvre... Vous découvrez un ancien Grimoire ! Il a été directement transposé dans la catégorie Grimoire de votre Coffre Personnel à la taverne. »`;
-            dialogueActionsEl.style.display = 'none';
-            hideAllGolbuteSubPanels();
-            dialogueCloseEl.style.display = 'block';
-            dialogueBox.style.display = 'block';
-            promptEl.style.display = 'none';
+            playRandomHahaSound();
+            showChestLootAnimation([
+                { icon: '📖', label: 'Grimoire' }
+            ]);
         }
 
         function updateHpUI() {
@@ -7646,15 +7794,10 @@
             besaceWood += 500;
             updateGoldUI();
             updateBesaceUI();
-
-            isDialogueOpen = true;
-            dialogueSpeaker.textContent = "Coffre de Test (Devant l'Auberge)";
-            dialogueText.textContent = `« Coffre de test ouvert ! Vous recevez +10 000 Or 🪙 et +500 Bois 🪵 pour tester tous les équipements de l'Atelier ! (Votre bourse : ${playerEcus} Or | ${besaceWood} Bois) »`;
-            dialogueActionsEl.style.display = 'none';
-            hideAllGolbuteSubPanels();
-            dialogueCloseEl.style.display = 'block';
-            dialogueBox.style.display = 'block';
-            promptEl.style.display = 'none';
+            showChestLootAnimation([
+                { icon: '🪙', label: '+10 000 Écus' },
+                { icon: '🪵', label: '+500 Bois' }
+            ]);
         }
 
         // VÉRIFIER SI TOUTES LES CRÉATURES DE LA GROTTE SONT ÉLIMINÉES -> FAIRE APPARAÎTRE LE COFFRE DE BUTIN (+ MESSAGE PREMIER TROLL TUÉ !)
@@ -7691,16 +7834,14 @@
             updateGoldUI();
             updateBesaceUI();
 
-            isDialogueOpen = true;
-            dialogueSpeaker.textContent = "Coffre de Butin de la Grotte";
-            dialogueText.textContent = gotCaveGrimoireNow
-                ? `« Toutes les créatures de la grotte ont été éliminées ! Vous trouvez dans ce coffre : +${currentCaveWaveGoldReward} Écus 🪙, +5 Bois 🪵 et 1 Grimoire 📖 (directement envoyé dans votre Coffre Personnel) ! »`
-                : `« Toutes les créatures de la grotte ont été éliminées ! Vous trouvez dans ce coffre : +${currentCaveWaveGoldReward} Écus 🪙 et +5 Bois 🪵 ! »`;
-            dialogueActionsEl.style.display = 'none';
-            hideAllGolbuteSubPanels();
-            dialogueCloseEl.style.display = 'block';
-            dialogueBox.style.display = 'block';
-            promptEl.style.display = 'none';
+            const lootItems = [
+                { icon: '🪙', label: `+${currentCaveWaveGoldReward} Écus` },
+                { icon: '🪵', label: '+5 Bois' }
+            ];
+            if (gotCaveGrimoireNow) {
+                lootItems.push({ icon: '📖', label: 'Grimoire' });
+            }
+            showChestLootAnimation(lootItems);
         }
 
         function openCastleRewardChest() {
@@ -7712,19 +7853,16 @@
             addCollectedGrimoire('comte_grimoire_2', "Grimoire Royal du Comte — Tome II");
             ownedEquipment.add('habits_comte');
             updateWeaponInventoryStatus();
+            playRandomHahaSound();
 
-            isDialogueOpen = true;
-            dialogueSpeaker.textContent = "Coffre Royal du Comte";
-            dialogueText.textContent = `« Victoire triomphale ! Vous recevez 2 Grimoires 📖 ainsi que les Habits de Comte 👑 (PV = 1000) ! Une porte secrète vient aussi de se révéler au fond de la salle... Allez d'abord enfiler les Habits de Comte dans votre Coffre Personnel > Vestes à la taverne avant d'y frapper ! »`;
-            dialogueActionsEl.style.display = 'none';
-            hideAllGolbuteSubPanels();
-            dialogueCloseEl.style.display = 'block';
-            dialogueBox.style.display = 'block';
-            promptEl.style.display = 'none';
+            showChestLootAnimation([
+                { icon: '📖', label: '2 Grimoires' },
+                { icon: '👑', label: 'Habits de Comte' }
+            ]);
         }
 
         // Transition entre la Taverne, la Vallée Paisible, la Grotte, le Château et la Chambre de la Comtesse
-        function enterForestZone(customX = 0, customZ = -56.5, customRotY = 0, customCamYaw = Math.PI) {
+        function enterForestZone(customX = 0, customZ = -52.5, customRotY = 0, customCamYaw = Math.PI) {
             consecutiveBeersDrunk = 0;
             closeDialogue();
             if (isChestOpen) closeChestModal();
@@ -7753,6 +7891,14 @@
             player.group.position.set(customX, spawnY, customZ);
             player.group.rotation.y = customRotY;
             camYaw = customCamYaw;
+
+            // Placer immédiatement la caméra en position dégagée devant l'auberge (évite que le mur/toit ne bloque la vue !)
+            const initDist = Math.min(camDistance, 4.6);
+            const cX = customX + Math.sin(camYaw) * Math.cos(camPitch) * initDist;
+            const cZ = customZ + Math.cos(camYaw) * Math.cos(camPitch) * initDist;
+            const cY = Math.max(getTerrainHeight(cX, cZ) + 1.35, spawnY + 1.55 + Math.sin(camPitch) * initDist);
+            camera.position.set(cX, cY, cZ);
+            camera.lookAt(customX, spawnY + 1.55, customZ);
 
             document.getElementById('boar-hud').style.display = 'none';
         }
@@ -9301,16 +9447,14 @@
                 document.getElementById('quiz-step-feedback').textContent = `✓ Exact ! « ${currentQuizQuestionObj.word} » (${countessQuizStreak}/${COUNTESS_TARGET_STREAK})`;
 
                 if (countessQuizStreak >= COUNTESS_TARGET_STREAK) {
-                    // VICTOIRE : 15 bonnes réponses d'affilée sans faute ! La porte de la chambre se ferme et le message de victoire s'affiche !
+                    // VICTOIRE : 15 bonnes réponses d'affilée sans faute ! La porte se ferme et Froutraque + la Comtesse se dirigent vers le lit !
                     setTimeout(() => {
                         closeCountessQuizModal();
                         hasSeducedCountess = true;
                         chamberInsideDoorTargetAngle = 0; // La porte de la chambre se referme !
+                        isCountessBedCutscene = true;
+                        countessBedCutsceneTimer = 0;
                         playRandomHahaSound();
-                        setTimeout(() => {
-                            const vicOverlay = document.getElementById('victory-screen-overlay');
-                            if (vicOverlay) vicOverlay.style.display = 'flex';
-                        }, 650);
                     }, 550);
                 } else {
                     setTimeout(() => {
@@ -9342,6 +9486,22 @@
             document.getElementById('victory-screen-overlay').style.display = 'none';
         });
 
+        // Cinématique de victoire avec la Comtesse : Froutraque & la Comtesse marchent ensemble vers le Grand Lit à Baldaquin !
+        let isCountessBedCutscene = false;
+        let countessBedCutsceneTimer = 0;
+        const COUNTESS_BED_CUTSCENE_DURATION = 3.2;
+
+        // Encart d'introduction affiché au tout début du jeu
+        let isIntroStoryOpen = true;
+        function dismissIntroStoryOverlay() {
+            if (!isIntroStoryOpen) return;
+            isIntroStoryOpen = false;
+            const introEl = document.getElementById('intro-story-overlay');
+            if (introEl) introEl.style.display = 'none';
+            ensureBgMusicStarted();
+        }
+        document.getElementById('btn-start-game-intro').addEventListener('click', dismissIntroStoryOverlay);
+
         // ==========================================
         // 12-TER. COURSE SUR MOUTON AVEC LE BERGER (ZIG-ZAG EN BORD DE MAP DU CÔTÉ CHÂTEAU VERS CASCADE ET RETOUR AU BERGER !)
         // ==========================================
@@ -9366,10 +9526,19 @@
         let shepherdSheepVy = 0;
         let shepherdRaceWpIdx = 1;
         let shepherdCurveU = 0;
-        let shepherdTargetDuration = 36.5; // Aléatoirement entre 33s et 40s à chaque course !
+        let shepherdTargetDuration = 32.0; // Berger encore plus fort : entre 29.5s et 34.5s aléatoirement !
         let shepherdSheepCycle = 0;
         let shepherdRaceWinsCount = 0;
         let hasShepherdRaceGrimoire = false;
+        let sheepRaceElapsedTime = 0;
+        let bestSheepRaceTime = (function() {
+            try {
+                const v = parseFloat(localStorage.getItem('froutraque_best_sheep_time'));
+                return (isFinite(v) && v > 0) ? v : null;
+            } catch (e) {
+                return null;
+            }
+        })();
         const SHEEP_TRACK_TOTAL_LENGTH = sheepRaceCurve.getLength();
 
         function updateNextRaceGateBeacon() {
@@ -9438,8 +9607,9 @@
             shepherdSheepVy = 0;
             shepherdRaceWpIdx = 1;
             shepherdCurveU = 0;
-            shepherdTargetDuration = 33.0 + Math.random() * 7.0; // Entre 33s et 40s aléatoirement !
+            shepherdTargetDuration = 29.5 + Math.random() * 5.0; // Berger encore plus fort (29.5s à 34.5s) !
             shepherdSheepCycle = 0;
+            sheepRaceElapsedTime = 0;
 
             sheepRaceObstacles.forEach(o => { o.cooldown = 0; });
 
@@ -9461,6 +9631,11 @@
 
             camYaw = playerSheepYaw + Math.PI;
             updateNextRaceGateBeacon();
+
+            const timeUi = document.getElementById('sheep-race-time-ui');
+            if (timeUi) timeUi.textContent = '0.00 s';
+            const bestUi = document.getElementById('sheep-race-best-ui');
+            if (bestUi) bestUi.textContent = bestSheepRaceTime ? `🏆 Record : ${bestSheepRaceTime.toFixed(2)} s` : '🏆 Record : --.-- s';
 
             const offBadge = document.getElementById('sheep-race-offroad-badge');
             if (offBadge) offBadge.style.display = 'none';
@@ -9487,10 +9662,22 @@
             const offBadge = document.getElementById('sheep-race-offroad-badge');
             if (offBadge) offBadge.style.display = 'none';
 
+            const runTimeStr = `${sheepRaceElapsedTime.toFixed(2)} s`;
             const titleEl = document.getElementById('sheep-race-result-title');
             const subEl = document.getElementById('sheep-race-result-sub');
             if (playerWon) {
                 playRandomHahaSound();
+                let recordNote = ` ⏱️ Temps : ${runTimeStr}`;
+                if (bestSheepRaceTime === null || sheepRaceElapsedTime < bestSheepRaceTime) {
+                    bestSheepRaceTime = sheepRaceElapsedTime;
+                    try { localStorage.setItem('froutraque_best_sheep_time', bestSheepRaceTime.toFixed(2)); } catch (e) {}
+                    const bestUi = document.getElementById('sheep-race-best-ui');
+                    if (bestUi) bestUi.textContent = `🏆 Record : ${bestSheepRaceTime.toFixed(2)} s`;
+                    recordNote += ' (🎉 NOUVEAU RECORD !)';
+                } else {
+                    recordNote += ` (Record : ${bestSheepRaceTime.toFixed(2)} s)`;
+                }
+
                 shepherdRaceWinsCount += 1;
                 let secretBonusText = '';
                 if (shepherdRaceWinsCount >= 7 && !hasShepherdRaceGrimoire) {
@@ -9504,16 +9691,17 @@
                     const woodGain = currentSheepWoodBet * 2;
                     besaceWood += woodGain;
                     updateBesaceUI();
-                    subEl.textContent = `Quel exploit sur la piste ! Vous battez le Berger et récupérez votre mise en ×2 (+${woodGain} Bois 🪵) !${secretBonusText}`;
+                    subEl.textContent = `Vous battez le Berger et récupérez votre mise en ×2 (+${woodGain} Bois 🪵) !${recordNote}${secretBonusText}`;
                 } else {
-                    subEl.textContent = `Magnifique victoire amicale sur le Berger ! Pariez 2 ou 5 bois la prochaine fois pour doubler votre mise !${secretBonusText}`;
+                    subEl.textContent = `Victoire sur le Berger !${recordNote}${secretBonusText}`;
                 }
             } else {
                 titleEl.style.color = '#ff758f';
                 titleEl.textContent = '🐑 LE BERGER A GAGNÉ !';
+                const bestStr = bestSheepRaceTime ? ` (Votre record : ${bestSheepRaceTime.toFixed(2)} s)` : '';
                 subEl.textContent = currentSheepWoodBet > 0
-                    ? `Le Berger a franchi la ligne avant vous ! Vous perdez votre mise de ${currentSheepWoodBet} Bois 🪵. Restez bien sur la terre battue et accélérez en ligne droite !`
-                    : 'Le Berger a franchi la ligne avant vous ! Restez bien sur la piste en terre battue et profitez des lignes droites pour prendre de la vitesse !';
+                    ? `Le Berger a terminé en ${runTimeStr} ! Vous perdez votre mise de ${currentSheepWoodBet} Bois 🪵.${bestStr}`
+                    : `Le Berger a franchi la ligne en ${runTimeStr} ! Restez bien sur la piste et foncez en ligne droite !${bestStr}`;
             }
             document.getElementById('sheep-race-result-banner').style.display = 'block';
         }
@@ -9774,7 +9962,7 @@
             }
         }
 
-        // OUVERTURE DES 2 COFFRES À GRIMOIRE DU MOULIN (Caché derrière + Décroché en hauteur à l'arc)
+        // OUVERTURE DES 2 COFFRES À GRIMOIRE DU MOULIN (Animation visuelle d'objets, sans texte "Vous avez trouvé...")
         function openMillBackChestAndCollectGrimoire() {
             if (hasMillBackGrimoire) return;
             hasMillBackGrimoire = true;
@@ -9782,15 +9970,9 @@
             millBackChestGrimInside.visible = false;
             addCollectedGrimoire('mill_back_grimoire', "Grimoire Caché du Moulin");
             playRandomHahaSound();
-
-            isDialogueOpen = true;
-            dialogueSpeaker.textContent = "Coffre Caché derrière le Moulin";
-            dialogueText.textContent = "« Bien vu ! Vous avez déniché un coffre dissimulé derrière le Grand Moulin et récupéré un Grimoire 📖 ! »";
-            dialogueActionsEl.style.display = 'none';
-            hideAllGolbuteSubPanels();
-            dialogueCloseEl.style.display = 'block';
-            dialogueBox.style.display = 'block';
-            promptEl.style.display = 'none';
+            showChestLootAnimation([
+                { icon: '📖', label: 'Grimoire' }
+            ]);
         }
 
         function openMillHighChestAndCollectGrimoire() {
@@ -9800,15 +9982,9 @@
             millHighChestGrimInside.visible = false;
             addCollectedGrimoire('mill_high_grimoire', "Grimoire des Vents du Moulin");
             playRandomHahaSound();
-
-            isDialogueOpen = true;
-            dialogueSpeaker.textContent = "Coffre des Hauteurs du Moulin";
-            dialogueText.textContent = "« Quel tir précis ! Vous ouvrez le coffre décroché des hauteurs du Moulin et récupérez un Grimoire 📖 ! »";
-            dialogueActionsEl.style.display = 'none';
-            hideAllGolbuteSubPanels();
-            dialogueCloseEl.style.display = 'block';
-            dialogueBox.style.display = 'block';
-            promptEl.style.display = 'none';
+            showChestLootAnimation([
+                { icon: '📖', label: 'Grimoire' }
+            ]);
         }
 
         // Dialogues aléatoires de Gwendoline la Ménestrelle
@@ -10380,7 +10556,7 @@
 
             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
             if (hudTitleSpan) {
-                hudTitleSpan.textContent = "👑 Le Comte du Château (1000 PV)";
+                hudTitleSpan.textContent = "👑 Le Comte du Château (1500 PV)";
             }
             document.getElementById('boar-hp-text').textContent = `${comteBoss.hp} / ${comteBoss.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
@@ -10539,6 +10715,14 @@
             const k = e.key.toLowerCase();
             keys[k] = true;
 
+            if (isIntroStoryOpen) {
+                if (e.code === 'Space' || k === 'enter' || k === 'escape') {
+                    e.preventDefault();
+                    dismissIntroStoryOverlay();
+                }
+                return;
+            }
+
             const deathOverlay = document.getElementById('death-screen-overlay');
             if (deathOverlay && deathOverlay.style.display === 'flex') {
                 if (k === 'escape' || e.code === 'Space' || k === 'enter' || k === 'e') {
@@ -10667,7 +10851,7 @@
 
         window.addEventListener('mousedown', (e) => {
             ensureBgMusicStarted();
-            if (isSheepRaceActive || e.target.closest('#sheep-race-hud') || e.target.closest('#besace-box') || e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#countess-quiz-modal') || e.target.closest('#victory-screen-overlay') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#death-screen-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
+            if (isIntroStoryOpen || isSheepRaceActive || e.target.closest('#intro-story-overlay') || e.target.closest('#sheep-race-hud') || e.target.closest('#besace-box') || e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#countess-quiz-modal') || e.target.closest('#victory-screen-overlay') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#death-screen-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
                 return;
             }
             if ((isDuckHuntOpen || isFieldBowAiming) && e.button === 0) {
@@ -11008,11 +11192,188 @@
             gaveGrimoire: false
         };
 
+        // ==========================================
+        // 14-BIS. SUPPORT COMPLET MANETTE PLAYSTATION (PS4 / DUALSHOCK 4 VIA GAMEPAD API)
+        // ==========================================
+        const prevGpButtons = {};
+        let prevGpR2Held = false;
+
+        window.addEventListener('gamepadconnected', () => {
+            showQuestToast('🎮 Manette PlayStation détectée et prête !', 3200);
+        });
+
+        function pollPlayStationGamepad(dt) {
+            const out = { moveForward: 0, moveRight: 0, sprintPush: false, raceUp: false, raceDown: false, raceLeft: false, raceRight: false };
+            if (!navigator.getGamepads) return out;
+            const pads = navigator.getGamepads();
+            let gp = null;
+            for (let i = 0; i < pads.length; i++) {
+                if (pads[i] && pads[i].connected) {
+                    gp = pads[i];
+                    break;
+                }
+            }
+            if (!gp) return out;
+
+            const dead = 0.2;
+            const rawLx = gp.axes[0] || 0;
+            const rawLy = gp.axes[1] || 0;
+            const rawRx = gp.axes[2] || 0;
+            const rawRy = gp.axes[3] || 0;
+            const lx = Math.abs(rawLx) > dead ? rawLx : 0;
+            const ly = Math.abs(rawLy) > dead ? rawLy : 0;
+            const rx = Math.abs(rawRx) > dead ? rawRx : 0;
+            const ry = Math.abs(rawRy) > dead ? rawRy : 0;
+
+            const isBtnDown = (idx) => Boolean(gp.buttons[idx] && (gp.buttons[idx].pressed || gp.buttons[idx].value > 0.35));
+            const justPressed = (idx) => {
+                const now = isBtnDown(idx);
+                const prev = Boolean(prevGpButtons[idx]);
+                prevGpButtons[idx] = now;
+                return now && !prev;
+            };
+
+            const dUp = isBtnDown(12);
+            const dDown = isBtnDown(13);
+            const dLeft = isBtnDown(14);
+            const dRight = isBtnDown(15);
+
+            // Stick gauche & Croix directionnelle -> déplacement / mouton
+            out.moveForward = -ly + (dUp ? 1 : 0) - (dDown ? 1 : 0);
+            out.moveRight = lx + (dRight ? 1 : 0) - (dLeft ? 1 : 0);
+            out.sprintPush = (out.moveForward > 0.72);
+            out.raceUp = (ly < -0.25 || dUp || isBtnDown(7));
+            out.raceDown = (ly > 0.35 || dDown || isBtnDown(6));
+            out.raceLeft = (lx < -0.22 || dLeft);
+            out.raceRight = (lx > 0.22 || dRight);
+
+            // Stick droit -> Caméra libre OU Visée à l'arc (Stand de tir & Tir libre)
+            if (isDuckHuntOpen || isFieldBowAiming) {
+                if (rx !== 0 || ry !== 0) {
+                    mouseNDC.x = Math.max(-0.98, Math.min(0.98, mouseNDC.x + rx * dt * 1.45));
+                    mouseNDC.y = Math.max(-0.95, Math.min(0.95, mouseNDC.y - ry * dt * 1.35));
+                    if (isFieldBowAiming) {
+                        fieldAimYaw -= rx * dt * 1.5;
+                    }
+                }
+            } else if (!isBeerGameOpen && !isDrinkingAnim && !isSheepRaceActive && !isIntroStoryOpen && !isCountessBedCutscene) {
+                if (rx !== 0) camYaw -= rx * dt * 2.4;
+                if (ry !== 0) camPitch = Math.max(0.15, Math.min(1.15, camPitch + ry * dt * 1.6));
+            }
+
+            // Gâchette R2 (bouton 7) -> Bander et tirer à l'arc en POV
+            const r2Held = isBtnDown(7);
+            if (isDuckHuntOpen || isFieldBowAiming) {
+                if (r2Held && !prevGpR2Held && isQuiverEquipped && besaceArrows > 0) {
+                    isDrawingBow = true;
+                    bowDrawPower = 0;
+                    playSound(sfx.drawBow);
+                } else if (!r2Held && prevGpR2Held && isDrawingBow) {
+                    releaseBowArrow();
+                }
+            }
+            prevGpR2Held = r2Held;
+
+            // Boutons ponctuels PS4 : Croix (0), Rond (1), Carré (2), Triangle (3), L1 (4)
+            const xPressed = justPressed(0);
+            const circlePressed = justPressed(1);
+            const squarePressed = justPressed(2);
+            const triPressed = justPressed(3);
+            const l1Pressed = justPressed(4);
+            const dLeftJust = justPressed(14);
+            const dRightJust = justPressed(15);
+
+            if (xPressed || circlePressed || squarePressed || triPressed || l1Pressed) {
+                ensureBgMusicStarted();
+            }
+
+            if (isIntroStoryOpen) {
+                if (xPressed || circlePressed || squarePressed) {
+                    dismissIntroStoryOverlay();
+                }
+                return out;
+            }
+
+            const deathOverlay = document.getElementById('death-screen-overlay');
+            if (deathOverlay && deathOverlay.style.display === 'flex') {
+                if (xPressed || circlePressed) deathOverlay.style.display = 'none';
+                return out;
+            }
+            const vicOverlay = document.getElementById('victory-screen-overlay');
+            if (vicOverlay && vicOverlay.style.display === 'flex') {
+                if (xPressed || circlePressed) vicOverlay.style.display = 'none';
+                return out;
+            }
+
+            if (isOpenGrimoireBookModalOpen) {
+                if (circlePressed) closePersonalGrimoireBookModal();
+                else if (dLeftJust && currentGrimoireSpread > 0) {
+                    currentGrimoireSpread -= 1;
+                    renderPersonalGrimoireSpread();
+                } else if (dRightJust) {
+                    const totalSpreads = Math.max(1, Math.ceil(buildDynamicGrimoirePages().length / 2));
+                    if (currentGrimoireSpread < totalSpreads - 1) {
+                        currentGrimoireSpread += 1;
+                        renderPersonalGrimoireSpread();
+                    }
+                }
+                return out;
+            }
+
+            if (isCountessQuizOpen) {
+                if (circlePressed) closeCountessQuizModal();
+                return out;
+            }
+
+            if (isSheepRaceActive) {
+                if (circlePressed) stopSheepRaceAndDismount();
+                else if (xPressed) triggerSheepJump();
+                return out;
+            }
+
+            if (isBeerGameOpen) {
+                if (circlePressed) closeBeerGame();
+                else if (xPressed && beerGameState === 'player_aim') launchPlayerMug3D();
+                return out;
+            }
+
+            if (circlePressed) {
+                if (isFieldBowAiming) { closeFieldBowAiming(); return out; }
+                if (isDuckHuntOpen) { closeDuckHuntGame(); return out; }
+                if (isAtelierOpen) {
+                    if (isInsideAtelierCategory) returnToAtelierMainMenu();
+                    else closeAtelierModal();
+                    return out;
+                }
+                if (isChestOpen) {
+                    if (isInsideChestCategory) returnToChestMainMenu();
+                    else closeChestModal();
+                    return out;
+                }
+                if (isDialogueOpen) { closeDialogue(); return out; }
+            }
+
+            if (squarePressed && !isDrinkingAnim && !isCountessBedCutscene) {
+                handleInteraction();
+            }
+            if (xPressed && !isDrinkingAnim && !isCountessBedCutscene) {
+                if (isFieldBowAiming) closeFieldBowAiming();
+                else triggerPlayerAttack();
+            }
+            if ((triPressed || l1Pressed) && !isDialogueOpen && !isChestOpen && !isAtelierOpen && !isDrinkingAnim && !isCountessBedCutscene) {
+                playRandomHahaSound();
+                tryTauntNearbyBoar();
+            }
+
+            return out;
+        }
+
         function animate() {
             requestAnimationFrame(animate);
 
             const dt = Math.min(clock.getDelta(), 0.1);
             const elapsed = clock.getElapsedTime();
+            const gpInput = pollPlayStationGamepad(dt);
 
             if (attackCooldownTimer > 0) {
                 attackCooldownTimer = Math.max(0, attackCooldownTimer - dt);
@@ -11223,8 +11584,8 @@
                     }
                 } else if (isFieldBowAiming) {
                     // Mode Tir à l'Arc avec Espace : Godefroy est immobile à sa position et peut orienter sa visée !
-                    if (keys['arrowleft']) fieldAimYaw += 1.65 * dt;
-                    if (keys['arrowright']) fieldAimYaw -= 1.65 * dt;
+                    if (keys['arrowleft'] || keys['q']) fieldAimYaw += 1.65 * dt;
+                    if (keys['arrowright'] || keys['d']) fieldAimYaw -= 1.65 * dt;
                     if (Math.abs(mouseNDC.x) > 0.55) {
                         fieldAimYaw -= (mouseNDC.x - Math.sign(mouseNDC.x) * 0.55) * 2.2 * dt;
                     }
@@ -11978,10 +12339,56 @@
 
                 chamberInsideDoorPivot.rotation.y += (chamberInsideDoorTargetAngle - chamberInsideDoorPivot.rotation.y) * Math.min(1, dt * 4.5);
 
-                countessNPC.headGroup.rotation.y = Math.sin(elapsed * 1.1) * 0.18;
-                countessNPC.headGroup.rotation.x = Math.cos(elapsed * 1.8) * 0.05;
-                countessNPC.leftArm.rotation.x = -0.18 + Math.sin(elapsed * 2.0) * 0.05;
-                countessNPC.rightArm.rotation.x = -0.26 + Math.cos(elapsed * 2.0) * 0.05;
+                if (isCountessBedCutscene) {
+                    // COURTE ANIMATION DE VICTOIRE : Froutraque et la Comtesse marchent côte à côte vers le Grand Lit à Baldaquin !
+                    countessBedCutsceneTimer += dt;
+                    const t = Math.min(1.0, countessBedCutsceneTimer / COUNTESS_BED_CUTSCENE_DURATION);
+
+                    const pTargetX = -2.05;
+                    const pTargetZ = -3.95;
+                    const cTargetX = -2.15;
+                    const cTargetZ = -5.05;
+
+                    const pdx = pTargetX - player.group.position.x;
+                    const pdz = pTargetZ - player.group.position.z;
+                    if (Math.hypot(pdx, pdz) > 0.08) {
+                        player.group.position.x += pdx * Math.min(1, dt * 1.45);
+                        player.group.position.z += pdz * Math.min(1, dt * 1.45);
+                        player.group.rotation.y = Math.atan2(pdx, pdz);
+                        const sw = Math.sin(elapsed * 8.5) * 0.45;
+                        player.leftLeg.rotation.x = sw;
+                        player.rightLeg.rotation.x = -sw;
+                        player.leftArm.rotation.x = -sw * 0.5;
+                        player.rightArm.rotation.x = sw * 0.5;
+                    } else {
+                        player.leftLeg.rotation.x *= 0.8;
+                        player.rightLeg.rotation.x *= 0.8;
+                    }
+
+                    const cdx = cTargetX - countessNPC.group.position.x;
+                    const cdz = cTargetZ - countessNPC.group.position.z;
+                    if (Math.hypot(cdx, cdz) > 0.08) {
+                        countessNPC.group.position.x += cdx * Math.min(1, dt * 1.35);
+                        countessNPC.group.position.z += cdz * Math.min(1, dt * 1.35);
+                        countessNPC.group.rotation.y = Math.atan2(cdx, cdz);
+                        countessNPC.group.position.y = Math.abs(Math.sin(elapsed * 7.5)) * 0.05;
+                        countessNPC.leftArm.rotation.x = -0.35 + Math.sin(elapsed * 7.5) * 0.2;
+                        countessNPC.rightArm.rotation.x = -0.35 - Math.sin(elapsed * 7.5) * 0.2;
+                    } else {
+                        countessNPC.group.position.y = 0;
+                    }
+
+                    if (t >= 1.0) {
+                        isCountessBedCutscene = false;
+                        const vicOverlay = document.getElementById('victory-screen-overlay');
+                        if (vicOverlay) vicOverlay.style.display = 'flex';
+                    }
+                } else {
+                    countessNPC.headGroup.rotation.y = Math.sin(elapsed * 1.1) * 0.18;
+                    countessNPC.headGroup.rotation.x = Math.cos(elapsed * 1.8) * 0.05;
+                    countessNPC.leftArm.rotation.x = -0.18 + Math.sin(elapsed * 2.0) * 0.05;
+                    countessNPC.rightArm.rotation.x = -0.26 + Math.cos(elapsed * 2.0) * 0.05;
+                }
             } else {
                 // EN EXTÉRIEUR (GRANDE VALLÉE) :
                 // 1. Animation fluide du Pont-Levis du Château, du Vieux Coffre de la Grange, du Coffre de Test devant l'Auberge, du Moulin à Vent (+ ses 2 coffres), de la Grande Cascade & des nuages
@@ -12321,21 +12728,26 @@
                             if (obs.cooldown > 0) obs.cooldown = Math.max(0, obs.cooldown - dt);
                         }
 
-                        // A. Contrôles (Flèches + ZQSD) & physique du mouton de Froutraque (accélération progressive en ligne droite + herbe très punitive !)
+                        // Chrono en direct pendant la course sur mouton !
+                        sheepRaceElapsedTime += dt;
+                        const timeUi = document.getElementById('sheep-race-time-ui');
+                        if (timeUi) timeUi.textContent = `${sheepRaceElapsedTime.toFixed(2)} s`;
+
+                        // A. Contrôles (Flèches + ZQSD + Manette PS4) & physique du mouton de Froutraque (accélération progressive en ligne droite + herbe très punitive !)
                         const distToTrack = getDistanceToRaceTrack(playerSheepX, playerSheepZ);
                         const isOffRoad = distToTrack > 3.35;
                         const offBadge = document.getElementById('sheep-race-offroad-badge');
                         if (offBadge) offBadge.style.display = isOffRoad ? 'block' : 'none';
 
-                        const raceUp = Boolean(keys['arrowup'] || keys['z']);
-                        const raceDown = Boolean(keys['arrowdown'] || keys['s']);
-                        const raceLeft = Boolean(keys['arrowleft'] || keys['q']);
-                        const raceRight = Boolean(keys['arrowright'] || keys['d']);
+                        const raceUp = Boolean(keys['arrowup'] || keys['z'] || gpInput.raceUp);
+                        const raceDown = Boolean(keys['arrowdown'] || keys['s'] || gpInput.raceDown);
+                        const raceLeft = Boolean(keys['arrowleft'] || keys['q'] || gpInput.raceLeft);
+                        const raceRight = Boolean(keys['arrowright'] || keys['d'] || gpInput.raceRight);
                         const isSteering = Boolean(raceLeft || raceRight);
 
                         if (raceUp && !isSteering && !isOffRoad) {
                             // Plus on va tout droit sur le chemin, plus on gagne de vitesse !
-                            playerStraightRunTime = Math.min(4.2, playerStraightRunTime + dt);
+                            playerStraightRunTime = Math.min(4.0, playerStraightRunTime + dt);
                         } else if (isSteering) {
                             playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.2);
                         } else {
@@ -12343,14 +12755,14 @@
                         }
 
                         // À haute vitesse le virage est un peu plus large : il faut doser ou ralentir avant les courbes !
-                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 16.0) / 14.5));
+                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 17.0) / 16.0));
                         const turnRate = 2.45 - highSpeedRatio * 0.78;
                         if (raceLeft) playerSheepYaw += turnRate * dt;
                         if (raceRight) playerSheepYaw -= turnRate * dt;
 
-                        const straightBonusSpeed = (playerStraightRunTime / 4.2) * 12.0;
+                        const straightBonusSpeed = (playerStraightRunTime / 4.0) * 14.0;
                         // Herbe beaucoup plus punitive (6.2 m/s max et freinage fort dès qu'on sort du chemin !)
-                        const targetTopSpeed = isOffRoad ? 6.2 : (19.0 + straightBonusSpeed);
+                        const targetTopSpeed = isOffRoad ? 6.2 : (19.5 + straightBonusSpeed);
 
                         if (raceUp) {
                             if (playerSheepSpeed < targetTopSpeed) {
@@ -12514,16 +12926,18 @@
 
             const vicOverlayEl = document.getElementById('victory-screen-overlay');
             const isVictoryModalOpen = vicOverlayEl && vicOverlayEl.style.display === 'flex';
-            const isPlayerUiBlocked = (isDialogueOpen || isChestOpen || isOpenGrimoireBookModalOpen || isCountessQuizOpen || isVictoryModalOpen || isAtelierOpen || isDuckHuntOpen || isFieldBowAiming || isBeerGameOpen || isDrinkingAnim || isSheepRaceActive);
+            const isPlayerUiBlocked = (isIntroStoryOpen || isCountessBedCutscene || isDialogueOpen || isChestOpen || isOpenGrimoireBookModalOpen || isCountessQuizOpen || isVictoryModalOpen || isAtelierOpen || isDuckHuntOpen || isFieldBowAiming || isBeerGameOpen || isDrinkingAnim || isSheepRaceActive);
 
             if (!isPlayerUiBlocked) {
                 if (keys['arrowup'] || keys['z']) moveForward += 1;
                 if (keys['arrowdown'] || keys['s']) moveForward -= 1;
                 if (keys['arrowleft'] || keys['q']) moveRight -= 1;
                 if (keys['arrowright'] || keys['d']) moveRight += 1;
+                moveForward += gpInput.moveForward;
+                moveRight += gpInput.moveRight;
             }
 
-            if ((keys['arrowup'] || keys['z']) && !isPlayerUiBlocked) {
+            if ((keys['arrowup'] || keys['z'] || gpInput.sprintPush) && !isPlayerUiBlocked) {
                 forwardHoldTime += dt;
             } else {
                 forwardHoldTime = 0;
@@ -12576,7 +12990,7 @@
                 if (!isAttacking) {
                     player.leftArm.rotation.x = -swing * 0.8;
                 }
-            } else if (!isDrinkingAnim && !isBeerGameOpen && !isSheepRaceActive && !isPettingDogAnim) {
+            } else if (!isDrinkingAnim && !isBeerGameOpen && !isSheepRaceActive && !isPettingDogAnim && !isCountessBedCutscene) {
                 player.leftLeg.rotation.x *= 0.85;
                 player.rightLeg.rotation.x *= 0.85;
                 player.rightArm.rotation.x = -Math.sin(elapsed * 2) * 0.04;
@@ -12683,8 +13097,8 @@
                         break;
                     }
                 }
-                // Interaction dynamique avec le Chienchien de l'auberge (sans afficher de compteur !)
-                if (!activeInteractable && Math.hypot(player.group.position.x - tavernDog.group.position.x, player.group.position.z - tavernDog.group.position.z) <= 2.35) {
+                // Interaction avec le Chienchien uniquement TANT QU'IL N'EST PAS APPRIVOISÉ (une fois apprivoisé, il suit sans gêner [E] !)
+                if (!activeInteractable && !isDogTamed && Math.hypot(player.group.position.x - tavernDog.group.position.x, player.group.position.z - tavernDog.group.position.z) <= 2.35) {
                     activeInteractable = {
                         type: 'tavern_dog',
                         name: 'Chienchien de l\'Auberge',
@@ -12851,6 +13265,16 @@
             // ------------------------------------------
             if (isDuckHuntOpen || isFieldBowAiming) {
                 // La caméra est déjà placée en POV dans la section B-BIS
+            } else if (isCountessBedCutscene) {
+                // Plan cinématique doux dans la chambre pendant que Froutraque et la Comtesse se dirigent vers le Grand Lit !
+                const bedCamPos = new THREE.Vector3(3.4, 2.8, 1.4);
+                const bedLookAt = new THREE.Vector3(
+                    (player.group.position.x + countessNPC.group.position.x) * 0.5 - 0.6,
+                    1.35,
+                    (player.group.position.z + countessNPC.group.position.z) * 0.5
+                );
+                camera.position.lerp(bedCamPos, Math.min(1, dt * 3.5));
+                camera.lookAt(bedLookAt);
             } else if (isSheepRaceActive) {
                 const shakeX = impactCameraShake > 0 ? (Math.random() - 0.5) * impactCameraShake * 0.7 : 0;
                 const shakeY = impactCameraShake > 0 ? (Math.random() - 0.5) * impactCameraShake * 0.7 : 0;
