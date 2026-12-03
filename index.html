@@ -1975,8 +1975,9 @@
             </div>
         </div>
 
-        <!-- HUD DE LA COURSE SUR MOUTON AVEC LE BERGER (Chrono + Record uniquement, sans barre de stats) -->
+        <!-- HUD DE LA COURSE SUR MOUTON AVEC LE BERGER (Bouton Quitter + Chrono/Record uniquement, sans barre de stats) -->
         <div id="sheep-race-hud">
+            <button class="close-btn" id="btn-quit-sheep-race" style="position:absolute; top:22px; left:26px; pointer-events:auto; padding:8px 16px; font-size:0.9rem; z-index:45;">✖ Quitter la course [Échap]</button>
             <div id="sheep-race-timer-box">
                 <div>⏱️ <strong id="sheep-race-time-ui" style="color:#ffd166;">0.00 s</strong></div>
                 <div id="sheep-race-best-ui" style="font-size:0.78rem; color:#80ed99; margin-top:2px;"></div>
@@ -8217,14 +8218,11 @@
             document.getElementById('location-subtitle').textContent = "";
             document.getElementById('boar-hud').style.display = 'none';
 
-            // Si la Comtesse n'est pas encore conquise, la porte s'ouvre en entrant et elle nous interpelle !
-            if (!hasSeducedCountess) {
-                chamberInsideDoorTargetAngle = 1.18;
-                chamberInsideDoorPivot.rotation.y = 1.18;
-            } else {
-                chamberInsideDoorTargetAngle = 0;
-                chamberInsideDoorPivot.rotation.y = 0;
-            }
+            // Toujours replacer la Comtesse au centre et ouvrir la porte en entrant (permet de rejouer même après avoir déjà gagné !)
+            countessNPC.group.position.set(COUNTESS_X, 0, COUNTESS_Z);
+            countessNPC.group.rotation.y = 0;
+            chamberInsideDoorTargetAngle = 1.18;
+            chamberInsideDoorPivot.rotation.y = 1.18;
 
             player.group.position.set(0, 0, 5.8);
             player.group.rotation.y = Math.PI;
@@ -9395,9 +9393,13 @@
             if (hasSeducedCountess) {
                 isDialogueOpen = true;
                 dialogueSpeaker.textContent = "La Comtesse";
-                dialogueText.textContent = "« Mon tendre époux, votre maîtrise du verbe m'a définitivement conquise ! »";
+                dialogueText.textContent = "« Mon tendre époux, votre maîtrise du verbe m'a déjà conquise ! Souhaitez-vous rejouer à notre petite épreuve ? »";
                 dialogueActionsEl.style.display = 'none';
                 hideAllGolbuteSubPanels();
+                countessDialogueActionsEl.style.display = 'flex';
+                btnCountessHeuEl.style.display = 'none';
+                btnCountessStartQuizEl.textContent = "❤️ Rejouer l'épreuve (15 sans faute)";
+                btnCountessStartQuizEl.style.display = 'inline-block';
                 dialogueCloseEl.style.display = 'block';
                 dialogueBox.style.display = 'block';
                 promptEl.style.display = 'none';
@@ -9411,6 +9413,7 @@
             hideAllGolbuteSubPanels();
             countessDialogueActionsEl.style.display = 'flex';
             btnCountessHeuEl.style.display = 'inline-block';
+            btnCountessStartQuizEl.textContent = "❤️ Commencer le test (15 sans faute)";
             btnCountessStartQuizEl.style.display = 'none';
             dialogueCloseEl.style.display = 'block';
             dialogueBox.style.display = 'block';
@@ -9866,6 +9869,7 @@
                 startSheepRaceWithShepherd(woodBet);
             });
         });
+        document.getElementById('btn-quit-sheep-race').addEventListener('click', stopSheepRaceAndDismount);
         document.getElementById('btn-finish-sheep-race').addEventListener('click', stopSheepRaceAndDismount);
         document.getElementById('btn-replay-sheep-race').addEventListener('click', () => {
             stopSheepRaceAndDismount();
@@ -11171,7 +11175,7 @@
                         dialogueCloseEl.style.display = 'block';
                         dialogueBox.style.display = 'block';
                         promptEl.style.display = 'none';
-                        dialogueText.textContent = `« Salutations, Messire Froutraque le Truculent (Niveau ${playerLevel}) ! Le pont-levis s'abaisse ! Traversez le pont et approchez de la grande porte pour entrer dans le Château du Comte ! »`;
+                        dialogueText.textContent = "« Rentrer dans le château et affronter le Comte ! »";
                     } else if (isDrawbridgeOpen) {
                         enterCastleZone();
                     } else {
@@ -12314,7 +12318,7 @@
                             } else if (caveTrollBoss.state === 'chase') {
                                 caveTrollBoss.group.rotation.y = angleToP;
                                 if (distToP > 2.8) {
-                                    const trSpeed = 4.8;
+                                    const trSpeed = 9.6; // Vitesse de déplacement du Troll +100% !
                                     const nx = tx + Math.sin(angleToP) * trSpeed * dt;
                                     const nz = tz + Math.cos(angleToP) * trSpeed * dt;
                                     // Le Troll peut maintenant poursuivre Froutraque jusque dans le couloir d'entrée de la grotte !
@@ -12322,25 +12326,25 @@
                                         caveTrollBoss.group.position.x = nx;
                                         caveTrollBoss.group.position.z = nz;
                                     }
-                                    caveTrollBoss.cycle += dt * 9;
-                                    const sw = Math.sin(caveTrollBoss.cycle) * 0.52;
+                                    caveTrollBoss.cycle += dt * 15;
+                                    const sw = Math.sin(caveTrollBoss.cycle) * 0.56;
                                     caveTrollBoss.mesh.leftLeg.rotation.x = sw;
                                     caveTrollBoss.mesh.rightLeg.rotation.x = -sw;
                                     caveTrollBoss.mesh.leftArm.rotation.x = -sw * 0.6;
                                     caveTrollBoss.mesh.rightArm.rotation.x = sw * 0.6;
                                 } else {
                                     caveTrollBoss.state = 'windup';
-                                    caveTrollBoss.stateTimer = 0.82; // Vitesse de frappe +20% !
+                                    caveTrollBoss.stateTimer = 0.57; // Temps de réaction réduit de 30% !
                                     caveTrollBoss.hasDealtDamage = false;
                                 }
                             } else if (caveTrollBoss.state === 'windup') {
                                 caveTrollBoss.stateTimer -= dt;
                                 caveTrollBoss.group.rotation.y = angleToP;
-                                const raiseT = 1.0 - Math.max(0, caveTrollBoss.stateTimer / 0.82);
+                                const raiseT = 1.0 - Math.max(0, caveTrollBoss.stateTimer / 0.57);
                                 caveTrollBoss.mesh.rightArm.rotation.x = -raiseT * 2.65;
                                 if (caveTrollBoss.stateTimer <= 0) {
                                     caveTrollBoss.state = 'attack';
-                                    caveTrollBoss.stateTimer = 0.32;
+                                    caveTrollBoss.stateTimer = 0.22;
                                 }
                             } else if (caveTrollBoss.state === 'attack') {
                                 caveTrollBoss.stateTimer -= dt;
@@ -12348,7 +12352,7 @@
                                 if (!caveTrollBoss.hasDealtDamage) {
                                     caveTrollBoss.hasDealtDamage = true;
                                     if (distToP < 3.35) {
-                                        playerHp = Math.max(0, playerHp - caveTrollBoss.damage); // 150 dégâts !
+                                        playerHp = Math.max(0, playerHp - caveTrollBoss.damage);
                                         updateHpUI();
                                         flashDamageScreen();
                                         impactCameraShake = 0.55;
@@ -12359,7 +12363,7 @@
                                 }
                                 if (caveTrollBoss.stateTimer <= 0) {
                                     caveTrollBoss.state = 'cooldown';
-                                    caveTrollBoss.stateTimer = 1.37;
+                                    caveTrollBoss.stateTimer = 0.96;
                                 }
                             } else if (caveTrollBoss.state === 'cooldown') {
                                 caveTrollBoss.stateTimer -= dt;
@@ -12435,7 +12439,7 @@
                         } else if (comteBoss.state === 'chase') {
                             comteBoss.group.rotation.y = angleToP;
                             if (distToP > 2.65) {
-                                const comteSpeed = 5.6;
+                                const comteSpeed = 7.0; // Vitesse de déplacement du Comte +25% !
                                 const nx = cx + Math.sin(angleToP) * comteSpeed * dt;
                                 const nz = cz + Math.cos(angleToP) * comteSpeed * dt;
                                 // Le Comte peut maintenant nous poursuivre partout, y compris dans tout le hall d'entrée !
@@ -12861,7 +12865,7 @@
                     }
                 }
 
-                // 6-BIS. LE LAPIN ARC-EN-CIEL (LAPIN MAGIQUE DERRIÈRE L'AUBERGE À GAUCHE = +X, -Z : COURT À 13.3 m/s, ATTRAPABLE UNIQUEMENT AVEC LES HABITS DE COMTE +50% !)
+                // 6-BIS. LE LAPIN ARC-EN-CIEL (LAPIN MAGIQUE : TRÈS RAPIDE, FUIT EN DIRECTION DES SANGLIERS POUR RENDRE LA CHASSE EN TENUE DE COMTE 1 PV ENCORE PLUS PALPITANTE !)
                 if (!rainbowRabbit.caught) {
                     const hue = (elapsed * 0.48) % 1.0;
                     rainbowRabbit.mat.color.setHSL(hue, 0.95, 0.55);
@@ -12871,9 +12875,10 @@
                     const rdx = rainbowRabbit.x - px;
                     const rdz = rainbowRabbit.z - pz;
                     const rDist = Math.hypot(rdx, rdz);
+                    const hasComteSpeed = (equippedVestId === 'habits_comte');
 
-                    if (!isSheepRaceActive && rDist < 2.25) {
-                        // Attrape du Lapin Arc-en-Ciel -> Quête terminée + 500 Or !
+                    if (!isSheepRaceActive && hasComteSpeed && rDist < 1.95) {
+                        // Attrape du Lapin Arc-en-Ciel (nécessite la vitesse +50% des Habits de Comte !) -> Quête terminée + 500 Or !
                         rainbowRabbit.caught = true;
                         rainbowRabbit.group.visible = false;
                         isMagicRabbitQuestCompleted = true;
@@ -12882,35 +12887,81 @@
                         playRandomHahaSound();
                         showQuestToast("🌈 Vous avez attrapé le Lapin Magique ! +500 Écus 🪙", 5000);
                     } else {
-                        let rrSpeed = 4.2;
-                        if (rDist < 25.0 && !isSheepRaceActive) {
-                            // Fuit à 13.3 m/s (plus vite que le sprint +25% = 12.44 m/s, rattrapable avec les Habits de Comte +50% = 14.92 m/s !)
-                            rrSpeed = 13.3;
-                            let fleeAngle = Math.atan2(rdx, rdz);
-                            // Si proche des bords de sa prairie, bifurquer le long du bord pour ne pas rester coincé dans un coin
-                            if (rainbowRabbit.x > 146 || rainbowRabbit.x < 52 || rainbowRabbit.z < -154 || rainbowRabbit.z > -94) {
-                                const toCenterAngle = Math.atan2(98 - rainbowRabbit.x, -126 - rainbowRabbit.z);
-                                fleeAngle = toCenterAngle + (Math.sin(elapsed * 2.2) > 0 ? 0.55 : -0.55);
+                        let rrSpeed = 4.6;
+                        if (rDist < 34.0 && !isSheepRaceActive) {
+                            // Sans les Habits de Comte, il file à 15.8 m/s (impossible à attraper !) ; en tenue de Comte (+50% = 14.92 m/s), il fuit à 14.15 m/s en nous attirant au milieu des sangliers !
+                            rrSpeed = hasComteSpeed ? 14.15 : 15.8;
+
+                            // Direction de fuite : s'éloigner de Froutraque ET foncer vers les sangliers vivants (zone Est autour du Moulin) !
+                            const fleeLen = rDist || 1;
+                            let dirX = rdx / fleeLen;
+                            let dirZ = rdz / fleeLen;
+
+                            // Chercher le sanglier vivant le plus propice pour y entraîner Froutraque
+                            let targetBoarX = MILL_X;
+                            let targetBoarZ = MILL_Z;
+                            let bestScore = -9999;
+                            for (const b of wildBoars) {
+                                if (!b.alive) continue;
+                                const bx = b.group.position.x;
+                                const bz = b.group.position.z;
+                                const dToRabbit = Math.hypot(bx - rainbowRabbit.x, bz - rainbowRabbit.z);
+                                const dToPlayer = Math.hypot(bx - px, bz - pz);
+                                // Préférer un sanglier vivant situé plus loin du joueur que le lapin, pas trop loin du lapin
+                                const score = dToPlayer - dToRabbit * 0.65;
+                                if (score > bestScore && dToRabbit > 8) {
+                                    bestScore = score;
+                                    targetBoarX = bx;
+                                    targetBoarZ = bz;
+                                }
                             }
-                            rainbowRabbit.angle = fleeAngle;
+
+                            const toBoarX = targetBoarX - rainbowRabbit.x;
+                            const toBoarZ = targetBoarZ - rainbowRabbit.z;
+                            const toBoarLen = Math.hypot(toBoarX, toBoarZ) || 1;
+
+                            // Mélanger fuite pure (58%) + attraction vers les sangliers (42%)
+                            dirX = dirX * 0.58 + (toBoarX / toBoarLen) * 0.42;
+                            dirZ = dirZ * 0.58 + (toBoarZ / toBoarLen) * 0.42;
+
+                            // Répulsion douce des limites de la map et de la rivière (sans jamais se bloquer dans un coin !)
+                            if (rainbowRabbit.x > 168) dirX -= 1.2;
+                            if (rainbowRabbit.x < 38) dirX += 1.2;
+                            if (rainbowRabbit.z < -160) dirZ += 1.2;
+                            if (rainbowRabbit.z > 135) dirZ -= 1.2;
+                            if (Math.hypot(rainbowRabbit.x, rainbowRabbit.z) > WORLD_LIMIT - 20) {
+                                dirX -= rainbowRabbit.x / WORLD_LIMIT * 1.4;
+                                dirZ -= rainbowRabbit.z / WORLD_LIMIT * 1.4;
+                            }
+
+                            rainbowRabbit.angle = Math.atan2(dirX, dirZ);
                         } else {
+                            // Quand le joueur est loin, le lapin gambade tranquillement derrière l'auberge (X ≈ 96, Z ≈ -128)
                             rainbowRabbit.wanderTimer -= dt;
                             if (rainbowRabbit.wanderTimer <= 0) {
                                 rainbowRabbit.wanderTimer = 1.4 + Math.random() * 2.0;
-                                if (Math.hypot(rainbowRabbit.x - 98, rainbowRabbit.z - (-126)) > 36) {
-                                    rainbowRabbit.angle = Math.atan2(98 - rainbowRabbit.x, -126 - rainbowRabbit.z);
+                                if (Math.hypot(rainbowRabbit.x - 96, rainbowRabbit.z - (-128)) > 45) {
+                                    rainbowRabbit.angle = Math.atan2(96 - rainbowRabbit.x, -128 - rainbowRabbit.z);
                                 } else {
                                     rainbowRabbit.angle += (Math.random() - 0.5) * 2.4;
                                 }
                             }
                         }
 
-                        const rnx = Math.max(46, Math.min(156, rainbowRabbit.x + Math.sin(rainbowRabbit.angle) * rrSpeed * dt));
-                        const rnz = Math.max(-162, Math.min(-88, rainbowRabbit.z + Math.cos(rainbowRabbit.angle) * rrSpeed * dt));
+                        let rnx = rainbowRabbit.x + Math.sin(rainbowRabbit.angle) * rrSpeed * dt;
+                        let rnz = rainbowRabbit.z + Math.cos(rainbowRabbit.angle) * rrSpeed * dt;
+                        // Rester sur le grand flanc Est (zone prairie arrière + zone des sangliers & moulin) et hors rivière
+                        rnx = Math.max(32, Math.min(182, rnx));
+                        rnz = Math.max(-168, Math.min(148, rnz));
+                        const rRad = Math.hypot(rnx, rnz);
+                        if (rRad > WORLD_LIMIT - 8) {
+                            rnx *= (WORLD_LIMIT - 8) / rRad;
+                            rnz *= (WORLD_LIMIT - 8) / rRad;
+                        }
                         rainbowRabbit.x = rnx;
                         rainbowRabbit.z = rnz;
-                        rainbowRabbit.hopCycle += dt * (rrSpeed > 8 ? 22 : 12);
-                        const hopY = Math.abs(Math.sin(rainbowRabbit.hopCycle)) * (rrSpeed > 8 ? 0.65 : 0.32);
+                        rainbowRabbit.hopCycle += dt * (rrSpeed > 8 ? 24 : 12);
+                        const hopY = Math.abs(Math.sin(rainbowRabbit.hopCycle)) * (rrSpeed > 8 ? 0.68 : 0.32);
                         rainbowRabbit.group.position.set(rnx, getTerrainHeight(rnx, rnz) + hopY, rnz);
                         rainbowRabbit.group.rotation.y = rainbowRabbit.angle;
                     }
@@ -13330,7 +13381,7 @@
                     activeInteractable = {
                         type: 'cave_reward_chest',
                         name: 'Coffre de Butin de la Grotte',
-                        prompt: `Ouvrir le Coffre de la Grotte (+${currentCaveWaveGoldReward} Écus 🪙, +5 Bois 🪵 & 1 Grimoire)`
+                        prompt: 'Ouvrir le coffre'
                     };
                 } else if (Math.hypot(px - 0, pz - 22.2) < 3.6) {
                     activeInteractable = {
@@ -13346,15 +13397,15 @@
                     activeInteractable = {
                         type: 'castle_reward_chest',
                         name: 'Coffre Royal du Comte',
-                        prompt: 'Ouvrir le Coffre du Comte (2 Grimoires & Habits de Comte 👑)'
+                        prompt: 'Ouvrir le coffre'
                     };
                 } else if (hasDefeatedComte && Math.hypot(px - 0, pz - (-25.3)) < 3.6) {
                     activeInteractable = {
                         type: 'enter_countess_chamber',
                         name: 'Porte de la Chambre de la Comtesse',
                         prompt: equippedVestId === 'habits_comte'
-                            ? 'Entrer dans la Chambre de la Comtesse (Habits de Comte 👑)'
-                            : 'Entrer dans la Chambre de la Comtesse (Habits de Comte requis !)'
+                            ? 'Entrer dans la chambre de la Comtesse'
+                            : 'Entrer dans la chambre de la Comtesse (Habits de Comte requis !)'
                     };
                 } else if (Math.hypot(px - 0, pz - 22.2) < 3.6) {
                     activeInteractable = {
@@ -13371,7 +13422,7 @@
                         type: 'talk_countess',
                         name: 'La Comtesse',
                         prompt: hasSeducedCountess
-                            ? 'Parler à la Comtesse conquise ❤️'
+                            ? 'Parler à la Comtesse (Rejouer ❤️)'
                             : 'Séduire la Comtesse (Épreuve des 15 définitions sans faute)'
                     };
                 } else if (Math.hypot(px - 0, pz - 7.6) < 2.8) {
@@ -13394,7 +13445,7 @@
                     activeInteractable = {
                         type: 'test_chest_outside',
                         name: "Coffre de Test (Devant l'Auberge)",
-                        prompt: 'Ouvrir le Coffre de Test (+10 000 Or 🪙 & +500 Bois 🪵)'
+                        prompt: 'Ouvrir le coffre'
                     };
                 } else if (Math.hypot(px - STAND_X, pz - STAND_Z) < 5.5) {
                     activeInteractable = {
@@ -13408,19 +13459,19 @@
                     activeInteractable = {
                         type: 'barn_chest_grimoire',
                         name: 'Vieux Coffre de la Grange',
-                        prompt: 'Ouvrir le Vieux Coffre de la Grange (Grimoire)'
+                        prompt: 'Ouvrir le coffre'
                     };
                 } else if (!hasMillBackGrimoire && Math.hypot(px - MILL_BACK_CHEST_X, pz - MILL_BACK_CHEST_Z) < 3.2) {
                     activeInteractable = {
                         type: 'mill_back_chest_grimoire',
                         name: 'Coffre Caché derrière le Moulin',
-                        prompt: 'Ouvrir le Coffre Caché derrière le Moulin (Grimoire)'
+                        prompt: 'Ouvrir le coffre'
                     };
                 } else if (millHighChestState === 'landed' && Math.hypot(px - MILL_HIGH_CHEST_X, pz - MILL_HIGH_CHEST_Z) < 3.2) {
                     activeInteractable = {
                         type: 'mill_high_chest_grimoire',
                         name: 'Coffre décroché du Moulin',
-                        prompt: 'Ouvrir le Coffre tombé du Moulin (Grimoire)'
+                        prompt: 'Ouvrir le coffre'
                     };
                 } else if (Math.hypot(px - (PUY_X - 1.2), pz - PUY_Z) < 4.8) {
                     activeInteractable = puyDuFouNpcInteractable;
@@ -13457,15 +13508,15 @@
                         type: 'enter_castle_door',
                         name: 'Porte du Château du Comte',
                         prompt: hasDefeatedComte
-                            ? 'Entrer dans le Château (Accéder à la Chambre de la Comtesse)'
-                            : 'Entrer dans le Château (Affronter le Comte)'
+                            ? 'Rentrer dans le château'
+                            : 'Rentrer dans le château et affronter le Comte'
                     };
                 } else if (Math.hypot(px - CASTLE_X, pz - 168) < 8.5) {
                     activeInteractable = {
                         type: 'castle_drawbridge',
                         name: 'Pont-Levis du Château',
                         prompt: isDrawbridgeOpen
-                            ? (hasDefeatedComte ? 'Entrer dans le Château' : 'Entrer dans le Château (Affronter le Comte)')
+                            ? (hasDefeatedComte ? 'Rentrer dans le château' : 'Rentrer dans le château et affronter le Comte')
                             : `Abaisser le Pont-Levis du Château (Niveau 2 requis — Votre niveau : ${playerLevel})`
                     };
                 }
