@@ -1837,18 +1837,10 @@
             </div>
         </div>
 
-        <!-- HUD DE LA COURSE SUR MOUTON AVEC LE BERGER -->
+        <!-- HUD DE LA COURSE SUR MOUTON AVEC LE BERGER (Sans barre de statistiques au-dessus) -->
         <div id="sheep-race-hud">
-            <div class="sheep-race-top-bar">
-                <span>🐑 Position : <strong id="sheep-race-rank-ui" style="color:#80ed99;">1er / 2</strong></span>
-                <span>🏁 Étapes : <strong id="sheep-race-cp-ui">0 / 14</strong></span>
-                <span>⚡ Vitesse : <strong id="sheep-race-speed-ui" style="color:#ffd166;">0 km/h</strong></span>
-                <span id="sheep-race-bet-ui" style="color:#d4a373; font-size:0.86rem;">🪵 Mise : 0 Bois</span>
-                <span style="font-size:0.8rem; color:#e6d5b8;">↑ Accélérer (ligne droite = turbo !) &nbsp;|&nbsp; ← → Tourner &nbsp;|&nbsp; <strong>ESPACE</strong> Sauter</span>
-                <button class="close-btn" id="btn-quit-sheep-race">Arrêter [Échap]</button>
-            </div>
             <div id="sheep-race-offroad-badge" style="display:none; position:absolute; top:76px; left:50%; transform:translateX(-50%); background:rgba(120, 40, 12, 0.92); border:2px solid #f4a261; color:#ffd166; font-family:'Cinzel',serif; font-weight:700; padding:6px 18px; border-radius:20px; font-size:0.9rem; box-shadow:0 4px 16px rgba(0,0,0,0.65);">
-                🌿 Hors-piste dans l'herbe — Vitesse ralentie !
+                🌿 Hors-piste dans l'herbe — Fortement ralenti !
             </div>
             <div id="sheep-race-countdown">3</div>
             <div id="sheep-race-result-banner">
@@ -2915,17 +2907,18 @@
                 const matSteel = new THREE.MeshStandardMaterial({ color: 0xc0c8d2, metalness: 0.8, roughness: 0.25 });
                 const helm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.46), matSteel);
                 helm.position.y = 0.04;
-                const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.48), matGold);
-                crossV.position.y = 0.04;
-                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.48), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-                visor.position.y = 0.06;
+                const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.05), matGold);
+                crossV.position.set(0, 0.04, 0.22);
+                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.05), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+                visor.position.set(0, 0.06, 0.22);
                 playerHelmetGroup.add(helm, crossV, visor);
             } else if (helmetId === 'heaume_or') {
                 const matGoldHelm = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.9, roughness: 0.18, emissive: 0x332200 });
                 const helm = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.45, 0.47), matGoldHelm);
                 helm.position.y = 0.04;
-                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.49), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-                visor.position.y = 0.06;
+                // Visière placée uniquement à l'avant (+Z) pour que l'arrière du heaume en or soit totalement opaque !
+                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.05), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+                visor.position.set(0, 0.06, 0.225);
                 playerHelmetGroup.add(helm, visor);
                 const matBigHorn = new THREE.MeshStandardMaterial({ color: 0xfff3b0, metalness: 0.5, roughness: 0.3 });
                 for (let side of [-1, 1]) {
@@ -4090,8 +4083,8 @@
             group: goblinMeshObj.group,
             homeX: 0,
             homeZ: -16,
-            hp: 200,
-            maxHp: 200,
+            hp: 300,
+            maxHp: 300,
             damage: 100,
             burnTicksRemaining: 0,
             burnTickTimer: 0,
@@ -4995,8 +4988,8 @@
             group: trollMeshObj.group,
             homeX: 0,
             homeZ: -16,
-            hp: 500,
-            maxHp: 500,
+            hp: 750,
+            maxHp: 750,
             damage: 150,
             burnTicksRemaining: 0,
             burnTickTimer: 0,
@@ -5338,8 +5331,8 @@
             group: comteMeshObj.group,
             homeX: 0,
             homeZ: -18,
-            hp: 1000,
-            maxHp: 1000,
+            hp: 1500,
+            maxHp: 1500,
             damage: 200,
             burnTicksRemaining: 0,
             burnTickTimer: 0,
@@ -6107,6 +6100,77 @@
         forestGroup.add(windmillGroup);
         forestColliders.push({ x: MILL_X, z: MILL_Z, r: 5.6 });
 
+        // 1. COFFRE À GRIMOIRE CACHÉ DERRIÈRE LE MOULIN (côté local -Z, à l'abri des regards !)
+        const millBackChestLocal = new THREE.Vector3(0, 0, -6.2).applyAxisAngle(new THREE.Vector3(0, 1, 0), windmillGroup.rotation.y);
+        const MILL_BACK_CHEST_X = MILL_X + millBackChestLocal.x;
+        const MILL_BACK_CHEST_Z = MILL_Z + millBackChestLocal.z;
+        const millBackChestGroup = new THREE.Group();
+        millBackChestGroup.position.set(MILL_BACK_CHEST_X, getTerrainHeight(MILL_BACK_CHEST_X, MILL_BACK_CHEST_Z), MILL_BACK_CHEST_Z);
+        millBackChestGroup.rotation.y = windmillGroup.rotation.y + Math.PI;
+
+        const mbChestBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.56, 0.72), matDarkWood);
+        mbChestBase.position.y = 0.28;
+        mbChestBase.castShadow = true;
+        const mbChestTrim = new THREE.Mesh(new THREE.BoxGeometry(1.19, 0.1, 0.76), matIron);
+        mbChestTrim.position.y = 0.52;
+        const mbChestLock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.08), matGold);
+        mbChestLock.position.set(0, 0.5, 0.38);
+        const millBackChestGrimInside = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.3), new THREE.MeshStandardMaterial({ color: 0x3c1642, roughness: 0.6 }));
+        millBackChestGrimInside.position.set(0, 0.52, 0);
+        millBackChestGroup.add(mbChestBase, mbChestTrim, mbChestLock, millBackChestGrimInside);
+
+        const millBackChestLidPivot = new THREE.Group();
+        millBackChestLidPivot.position.set(0, 0.56, -0.36);
+        const mbLid = new THREE.Mesh(new THREE.BoxGeometry(1.17, 0.22, 0.74), matDarkWood);
+        mbLid.position.set(0, 0.11, 0.36);
+        millBackChestLidPivot.add(mbLid);
+        millBackChestGroup.add(millBackChestLidPivot);
+        forestGroup.add(millBackChestGroup);
+
+        // 2. COFFRE À GRIMOIRE FIXÉ EN HAUTEUR SUR LE MOULIN (À DÉCROCHER EN TIRANT DESSUS À L'ARC ET AUX FLÈCHES !)
+        const millHighBracket = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.22, 1.3), matDarkWood);
+        millHighBracket.position.set(-4.35, 11.45, 2.0);
+        millHighBracket.rotation.y = -0.35;
+        windmillGroup.add(millHighBracket);
+
+        const millHighChestLocal = new THREE.Vector3(-4.85, 0, 2.25).applyAxisAngle(new THREE.Vector3(0, 1, 0), windmillGroup.rotation.y);
+        const MILL_HIGH_CHEST_X = MILL_X + millHighChestLocal.x;
+        const MILL_HIGH_CHEST_Z = MILL_Z + millHighChestLocal.z;
+        const MILL_HIGH_CHEST_START_Y = millGroundY + 9.75;
+
+        const millHighChestRope = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.65, 6), matGold);
+        millHighChestRope.position.set(MILL_HIGH_CHEST_X, MILL_HIGH_CHEST_START_Y + 1.05, MILL_HIGH_CHEST_Z);
+        forestGroup.add(millHighChestRope);
+
+        const millHighChestGroup = new THREE.Group();
+        millHighChestGroup.position.set(MILL_HIGH_CHEST_X, MILL_HIGH_CHEST_START_Y, MILL_HIGH_CHEST_Z);
+        millHighChestGroup.rotation.y = windmillGroup.rotation.y - Math.PI * 0.35;
+
+        const mhChestBase = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.62, 0.78), matDarkWood);
+        mhChestBase.position.y = 0.31;
+        mhChestBase.castShadow = true;
+        const mhChestBand = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.13, 0.82), matGold);
+        mhChestBand.position.y = 0.56;
+        const mhTargetRibbon = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.16, 0.84), matRedFabric);
+        mhTargetRibbon.position.y = 0.26;
+        const millHighChestGrimInside = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.32), new THREE.MeshStandardMaterial({ color: 0x1b4965, roughness: 0.6 }));
+        millHighChestGrimInside.position.set(0, 0.55, 0);
+        millHighChestGroup.add(mhChestBase, mhChestBand, mhTargetRibbon, millHighChestGrimInside);
+
+        const millHighChestLidPivot = new THREE.Group();
+        millHighChestLidPivot.position.set(0, 0.62, -0.39);
+        const mhLid = new THREE.Mesh(new THREE.BoxGeometry(1.27, 0.24, 0.8), matDarkWood);
+        mhLid.position.set(0, 0.12, 0.39);
+        millHighChestLidPivot.add(mhLid);
+        millHighChestGroup.add(millHighChestLidPivot);
+        forestGroup.add(millHighChestGroup);
+
+        let hasMillBackGrimoire = false;
+        let millBackChestLidTargetAngle = 0;
+        let millHighChestState = 'hanging'; // 'hanging' | 'falling' | 'landed' | 'opened'
+        let millHighChestVy = 0;
+        let millHighChestLidTargetAngle = 0;
+
         // ==========================================
         // G-TER. CIRCUIT DE LA COURSE SUR MOUTON AVEC LE BERGER (SUR TOUTE LA LONGUEUR DROITE EN BORD DE MAP, ALLER-RETOUR ZIG-ZAG + OBSTACLES !)
         // ==========================================
@@ -6253,12 +6317,18 @@
                 bar2.position.set(0, 0.55, 0);
                 obsGroup.add(bar1, bar2);
             } else if (kind === 1) {
-                // Rangée de bottes de paille à sauter
+                // Rangée de fagots de paille plus foncés (bien contrastés sur la piste !) avec liens sombres
+                const matDarkRaceHay = new THREE.MeshStandardMaterial({ color: 0x875f1f, roughness: 0.92 });
+                const matHayRope = new THREE.MeshStandardMaterial({ color: 0x3b230f, roughness: 0.95 });
                 for (let hx of [-1.25, 0, 1.25]) {
-                    const bale = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.92, 0.95), matHay);
+                    const bale = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.92, 0.95), matDarkRaceHay);
                     bale.position.set(hx, 0.46, 0);
                     bale.castShadow = true;
-                    obsGroup.add(bale);
+                    const rope1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.98), matHayRope);
+                    rope1.position.set(hx - 0.3, 0.46, 0);
+                    const rope2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.98), matHayRope);
+                    rope2.position.set(hx + 0.3, 0.46, 0);
+                    obsGroup.add(bale, rope1, rope2);
                 }
             } else {
                 // Gros tronc d'arbre couché en travers du sentier
@@ -7052,6 +7122,9 @@
             if (collectedGrimoires.some(g => g.id === id)) return;
             collectedGrimoires.push({ id, name, learned: false });
             updateGrimoireInventoryStatus();
+            if (typeof checkNineGrimoiresQuest === 'function') {
+                checkNineGrimoiresQuest();
+            }
         }
 
         function pickupTavernWoodStash() {
@@ -9293,7 +9366,10 @@
         let shepherdSheepVy = 0;
         let shepherdRaceWpIdx = 1;
         let shepherdCurveU = 0;
+        let shepherdTargetDuration = 36.5; // Aléatoirement entre 33s et 40s à chaque course !
         let shepherdSheepCycle = 0;
+        let shepherdRaceWinsCount = 0;
+        let hasShepherdRaceGrimoire = false;
         const SHEEP_TRACK_TOTAL_LENGTH = sheepRaceCurve.getLength();
 
         function updateNextRaceGateBeacon() {
@@ -9362,6 +9438,7 @@
             shepherdSheepVy = 0;
             shepherdRaceWpIdx = 1;
             shepherdCurveU = 0;
+            shepherdTargetDuration = 33.0 + Math.random() * 7.0; // Entre 33s et 40s aléatoirement !
             shepherdSheepCycle = 0;
 
             sheepRaceObstacles.forEach(o => { o.cooldown = 0; });
@@ -9385,13 +9462,6 @@
             camYaw = playerSheepYaw + Math.PI;
             updateNextRaceGateBeacon();
 
-            document.getElementById('sheep-race-cp-ui').textContent = `0 / ${SHEEP_RACE_WAYPOINTS.length - 1}`;
-            document.getElementById('sheep-race-rank-ui').textContent = '1er / 2';
-            document.getElementById('sheep-race-rank-ui').style.color = '#80ed99';
-            const speedUi = document.getElementById('sheep-race-speed-ui');
-            if (speedUi) speedUi.textContent = '0 km/h';
-            const betUi = document.getElementById('sheep-race-bet-ui');
-            if (betUi) betUi.textContent = currentSheepWoodBet > 0 ? `🪵 Mise : ${currentSheepWoodBet} Bois (Gain ×2)` : '🐑 Course libre';
             const offBadge = document.getElementById('sheep-race-offroad-badge');
             if (offBadge) offBadge.style.display = 'none';
             document.getElementById('sheep-race-result-banner').style.display = 'none';
@@ -9421,15 +9491,22 @@
             const subEl = document.getElementById('sheep-race-result-sub');
             if (playerWon) {
                 playRandomHahaSound();
+                shepherdRaceWinsCount += 1;
+                let secretBonusText = '';
+                if (shepherdRaceWinsCount >= 7 && !hasShepherdRaceGrimoire) {
+                    hasShepherdRaceGrimoire = true;
+                    addCollectedGrimoire('berger_race_grimoire', "Grimoire du Berger Champion");
+                    secretBonusText = ' Le Berger, bluffé par ta maîtrise, te remet aussi un vieux Grimoire 📖 !';
+                }
                 titleEl.style.color = '#80ed99';
                 titleEl.textContent = '🏆 VICTOIRE SUR LE BERGER !';
                 if (currentSheepWoodBet > 0) {
                     const woodGain = currentSheepWoodBet * 2;
                     besaceWood += woodGain;
                     updateBesaceUI();
-                    subEl.textContent = `Quel exploit sur la piste ! Vous battez le Berger et récupérez votre mise en ×2 (+${woodGain} Bois 🪵) !`;
+                    subEl.textContent = `Quel exploit sur la piste ! Vous battez le Berger et récupérez votre mise en ×2 (+${woodGain} Bois 🪵) !${secretBonusText}`;
                 } else {
-                    subEl.textContent = 'Magnifique victoire amicale sur le Berger ! Pariez 2 ou 5 bois la prochaine fois pour doubler votre mise !';
+                    subEl.textContent = `Magnifique victoire amicale sur le Berger ! Pariez 2 ou 5 bois la prochaine fois pour doubler votre mise !${secretBonusText}`;
                 }
             } else {
                 titleEl.style.color = '#ff758f';
@@ -9486,7 +9563,6 @@
                 startSheepRaceWithShepherd(woodBet);
             });
         });
-        document.getElementById('btn-quit-sheep-race').addEventListener('click', stopSheepRaceAndDismount);
         document.getElementById('btn-finish-sheep-race').addEventListener('click', stopSheepRaceAndDismount);
         document.getElementById('btn-replay-sheep-race').addEventListener('click', () => {
             stopSheepRaceAndDismount();
@@ -9540,25 +9616,106 @@
             }, durationMs);
         }
 
-        // QUÊTE DE GWENDOLINE : NARGUER UN SANGLIER (Crier 3 fois avec [C] à côté d'un sanglier)
+        // QUÊTES DE GWENDOLINE (5 quêtes avec suivi automatique et récompenses immédiates !)
         let boarTauntCount = 0;
         const BOAR_TAUNT_TARGET = 3;
         let isBoarTauntQuestCompleted = false;
 
+        let duckHitStreak = 0;
+        let isDuckStreakQuestCompleted = false;
+
+        let killedRedBoarsCount = 0;
+        let isRedBoarsQuestCompleted = false;
+
+        let killedRoyalBoarsCount = 0;
+        let isRoyalBoarsQuestCompleted = false;
+
+        let isNineGrimoiresQuestCompleted = false;
+
+        function checkDuckStreakQuest() {
+            if (isDuckStreakQuestCompleted) return;
+            if (duckHitStreak >= 10) {
+                isDuckStreakQuestCompleted = true;
+                ownedEquipment.add('arc_jeanne');
+                updateWeaponInventoryStatus();
+                playRandomHahaSound();
+                showQuestToast("🏆 Quête terminée : 10 canards d'affilée ! L'arc de Jeanne débloqué dans votre Coffre > Armes ! 🏹", 5200);
+            }
+        }
+
+        function checkBoarKillQuests() {
+            if (!isRedBoarsQuestCompleted && killedRedBoarsCount >= 10) {
+                isRedBoarsQuestCompleted = true;
+                playerEcus += 40;
+                updateGoldUI();
+                showQuestToast("🏆 Quête terminée : 10 sangliers énervés vaincus ! +40 Écus 🪙", 4600);
+            }
+            if (!isRoyalBoarsQuestCompleted && killedRoyalBoarsCount >= 3) {
+                isRoyalBoarsQuestCompleted = true;
+                playerEcus += 60;
+                updateGoldUI();
+                showQuestToast("🏆 Quête terminée : 3 sangliers royaux vaincus ! +60 Écus 🪙", 4600);
+            }
+        }
+
+        function checkNineGrimoiresQuest() {
+            if (!isNineGrimoiresQuestCompleted && collectedGrimoires.length >= 9) {
+                isNineGrimoiresQuestCompleted = true;
+                besaceWood += 20;
+                updateBesaceUI();
+                showQuestToast("🏆 Quête terminée : 9 grimoires collectés ! +20 Bois 🪵", 4800);
+            }
+        }
+
         function renderGwendolineQuestsPanel() {
             const container = document.getElementById('quests-list-container');
             if (!container) return;
-            const statusHtml = isBoarTauntQuestCompleted
-                ? `<span style="color:#80ed99; font-weight:700;">✓ Terminée (3/3) !</span>`
-                : `<span style="color:#ffd166; font-weight:700;">${boarTauntCount} / ${BOAR_TAUNT_TARGET}</span>`;
-            container.innerHTML = `
+            const quests = [
+                {
+                    title: "🗣️ Narguer un sanglier",
+                    desc: "Crier [C] 3 fois à côté d'un sanglier sauvage",
+                    reward: "+25 Écus",
+                    done: isBoarTauntQuestCompleted,
+                    progress: `${boarTauntCount} / ${BOAR_TAUNT_TARGET}`
+                },
+                {
+                    title: "🦆 Toucher 10 canards d'affilée",
+                    desc: "Enchaîner 10 canards sans rater une flèche au Stand de Tir",
+                    reward: "Débloque L'arc de Jeanne",
+                    done: isDuckStreakQuestCompleted,
+                    progress: `${Math.min(10, duckHitStreak)} / 10`
+                },
+                {
+                    title: "🐗 Tuer dix sangliers énervés",
+                    desc: "Éliminer 10 sangliers énervés dans la vallée",
+                    reward: "+40 Écus",
+                    done: isRedBoarsQuestCompleted,
+                    progress: `${Math.min(10, killedRedBoarsCount)} / 10`
+                },
+                {
+                    title: "👑 Tuer 3 sangliers royaux",
+                    desc: "Éliminer 3 sangliers royaux (vallée ou grotte)",
+                    reward: "+60 Écus",
+                    done: isRoyalBoarsQuestCompleted,
+                    progress: `${Math.min(3, killedRoyalBoarsCount)} / 3`
+                },
+                {
+                    title: "📖 Collecter neuf des dix grimoires",
+                    desc: "Rassembler 9 grimoires dans votre Coffre Personnel",
+                    reward: "+20 Bois",
+                    done: isNineGrimoiresQuestCompleted,
+                    progress: `${Math.min(9, collectedGrimoires.length)} / 9`
+                }
+            ];
+
+            container.innerHTML = quests.map(q => `
                 <div class="trade-row" style="align-items:center; gap:12px;">
                     <div style="text-align:left;">
-                        <div style="color:#ffd166; font-weight:700;">🗣️ Narguer un sanglier</div>
-                        <div style="font-size:0.83rem; color:#d6c3a5;">Criez avec la touche <strong>[C]</strong> 3 fois à côté d'un sanglier sauvage dans la vallée.</div>
+                        <div style="color:#ffd166; font-weight:700;">${q.title} <span style="font-size:0.78rem; color:#80ed99; font-weight:600;">(${q.reward})</span></div>
+                        <div style="font-size:0.81rem; color:#d6c3a5;">${q.desc}</div>
                     </div>
-                    <div style="white-space:nowrap;">${statusHtml}</div>
-                </div>`;
+                    <div style="white-space:nowrap;">${q.done ? '<span style="color:#80ed99; font-weight:700;">✓ Terminée !</span>' : `<span style="color:#ffd166; font-weight:700;">${q.progress}</span>`}</div>
+                </div>`).join('');
         }
 
         function tryTauntNearbyBoar() {
@@ -9586,25 +9743,72 @@
             }
         }
 
-        // CHIENCHIEN DE L'AUBERGE (8 caresses au total -> apprivoisé et nous suit partout dans l'auberge !)
+        // CHIENCHIEN DE L'AUBERGE (8 caresses secrètes sans compteur -> apprivoisé et nous suit partout dans l'auberge + animation de bras tendu !)
         let dogPetCount = 0;
         let isDogTamed = false;
         let dogHappyJumpTimer = 0;
         let dogWalkCycle = 0;
+        let isPettingDogAnim = false;
+        let petDogAnimTimer = 0;
+        const PET_DOG_DURATION = 0.85;
 
         function petTavernDog() {
+            // Orienter Froutraque vers le chienchien et lancer l'animation de bras tendu pour le caresser !
+            const dx = tavernDog.group.position.x - player.group.position.x;
+            const dz = tavernDog.group.position.z - player.group.position.z;
+            player.group.rotation.y = Math.atan2(dx, dz);
+            isPettingDogAnim = true;
+            petDogAnimTimer = 0;
             dogHappyJumpTimer = 0.9;
+
             if (!isDogTamed) {
                 dogPetCount += 1;
                 if (dogPetCount >= 8) {
                     isDogTamed = true;
-                    showQuestToast("🐶❤️ Chienchien apprivoisé (8/8) ! Il vous suit désormais partout dans l'auberge !", 4500);
+                    showQuestToast("🐶❤️ Chienchien apprivoisé ! Il vous suit désormais partout dans l'auberge !", 4500);
                 } else {
-                    showQuestToast(`🐶 Wouf ! Le chienchien adore vos caresses ! (${dogPetCount} / 8)`, 2200);
+                    showQuestToast("🐶 Wouf ! Le chienchien adore vos caresses !", 2000);
                 }
             } else {
-                showQuestToast("🐶❤️ Wouf ! Votre chienchien fidèle remue la queue de bonheur !", 2200);
+                showQuestToast("🐶❤️ Wouf ! Votre chienchien fidèle remue la queue de bonheur !", 2000);
             }
+        }
+
+        // OUVERTURE DES 2 COFFRES À GRIMOIRE DU MOULIN (Caché derrière + Décroché en hauteur à l'arc)
+        function openMillBackChestAndCollectGrimoire() {
+            if (hasMillBackGrimoire) return;
+            hasMillBackGrimoire = true;
+            millBackChestLidTargetAngle = -Math.PI * 0.65;
+            millBackChestGrimInside.visible = false;
+            addCollectedGrimoire('mill_back_grimoire', "Grimoire Caché du Moulin");
+            playRandomHahaSound();
+
+            isDialogueOpen = true;
+            dialogueSpeaker.textContent = "Coffre Caché derrière le Moulin";
+            dialogueText.textContent = "« Bien vu ! Vous avez déniché un coffre dissimulé derrière le Grand Moulin et récupéré un Grimoire 📖 ! »";
+            dialogueActionsEl.style.display = 'none';
+            hideAllGolbuteSubPanels();
+            dialogueCloseEl.style.display = 'block';
+            dialogueBox.style.display = 'block';
+            promptEl.style.display = 'none';
+        }
+
+        function openMillHighChestAndCollectGrimoire() {
+            if (millHighChestState !== 'landed') return;
+            millHighChestState = 'opened';
+            millHighChestLidTargetAngle = -Math.PI * 0.65;
+            millHighChestGrimInside.visible = false;
+            addCollectedGrimoire('mill_high_grimoire', "Grimoire des Vents du Moulin");
+            playRandomHahaSound();
+
+            isDialogueOpen = true;
+            dialogueSpeaker.textContent = "Coffre des Hauteurs du Moulin";
+            dialogueText.textContent = "« Quel tir précis ! Vous ouvrez le coffre décroché des hauteurs du Moulin et récupérez un Grimoire 📖 ! »";
+            dialogueActionsEl.style.display = 'none';
+            hideAllGolbuteSubPanels();
+            dialogueCloseEl.style.display = 'block';
+            dialogueBox.style.display = 'block';
+            promptEl.style.display = 'none';
         }
 
         // Dialogues aléatoires de Gwendoline la Ménestrelle
@@ -9617,10 +9821,10 @@
 
         document.getElementById('btn-gwendoline-quests').addEventListener('click', () => {
             renderGwendolineQuestsPanel();
+            questsPanelEl.style.maxHeight = '270px';
+            questsPanelEl.style.overflowY = 'auto';
             questsPanelEl.style.display = 'flex';
-            dialogueText.textContent = isBoarTauntQuestCompleted
-                ? "« Bravo Froutraque le Truculent ! Tu as accompli ma quête de bravoure face aux sangliers ! »"
-                : "« Voici ma quête du moment, Froutraque le Truculent ! Oseras-tu narguer un sanglier ? »";
+            dialogueText.textContent = "« Voici mes quêtes pour toi, Froutraque le Truculent ! »";
         });
 
         // SYSTÈME AUDIO DE GWENDOLINE : Les 5 musiques locales du dossier (Musique1.mp3 à Musique5.mp3) avec enchaînement automatique !
@@ -9947,8 +10151,8 @@
             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
             if (hudTitleSpan) {
                 hudTitleSpan.textContent = boar.variant === 'royal'
-                    ? "👑 Sanglier royal (150 or)"
-                    : (boar.variant === 'enerve' ? "🐗 Sanglier énervé (50 or)" : "🐗 Sanglier (10 or)");
+                    ? "👑 Sanglier royal (80 or)"
+                    : (boar.variant === 'enerve' ? "🐗 Sanglier énervé (30 or)" : "🐗 Sanglier (10 or)");
             }
             document.getElementById('boar-hp-text').textContent = `${boar.hp} / ${boar.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
@@ -9968,9 +10172,13 @@
                 boar.dyingTimer = 0;
 
                 if (boar.variant === 'royal') {
-                    besaceRoyalMeat += 1; // Sanglier royal : vaut 150 or !
+                    besaceRoyalMeat += 1; // Sanglier royal : vaut 80 or !
+                    killedRoyalBoarsCount += 1;
+                    checkBoarKillQuests();
                 } else if (boar.variant === 'enerve') {
-                    besaceRedMeat += 1;   // Sanglier énervé : vaut 50 or !
+                    besaceRedMeat += 1;   // Sanglier énervé : vaut 30 or !
+                    killedRedBoarsCount += 1;
+                    checkBoarKillQuests();
                 } else {
                     besaceMeat += 1;      // Sanglier : vaut 10 or !
                 }
@@ -10059,7 +10267,7 @@
 
             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
             if (hudTitleSpan) {
-                hudTitleSpan.textContent = "👑 Sanglier royal de la Grotte (150 or)";
+                hudTitleSpan.textContent = "👑 Sanglier royal de la Grotte (80 or)";
             }
             document.getElementById('boar-hp-text').textContent = `${caveRoyalBoar.hp} / ${caveRoyalBoar.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
@@ -10072,6 +10280,8 @@
                 caveRoyalBoar.burnTicksRemaining = 0;
                 caveRoyalBoar.state = 'dying';
                 caveRoyalBoar.dyingTimer = 0;
+                killedRoyalBoarsCount += 1;
+                checkBoarKillQuests();
                 playRandomHahaSound();
                 checkAndSpawnCaveRewardChest();
             }
@@ -10365,12 +10575,12 @@
             if (isOpenGrimoireBookModalOpen) {
                 if (k === 'escape') {
                     closePersonalGrimoireBookModal();
-                } else if (k === 'arrowleft') {
+                } else if (k === 'arrowleft' || k === 'q') {
                     if (currentGrimoireSpread > 0) {
                         currentGrimoireSpread -= 1;
                         renderPersonalGrimoireSpread();
                     }
-                } else if (k === 'arrowright') {
+                } else if (k === 'arrowright' || k === 'd') {
                     const totalSpreads = Math.max(1, Math.ceil(buildDynamicGrimoirePages().length / 2));
                     if (currentGrimoireSpread < totalSpreads - 1) {
                         currentGrimoireSpread += 1;
@@ -10584,6 +10794,10 @@
                     promptEl.style.display = 'none';
                 } else if (activeInteractable.type === "barn_chest_grimoire") {
                     openBarnChestAndCollectGrimoire();
+                } else if (activeInteractable.type === "mill_back_chest_grimoire") {
+                    openMillBackChestAndCollectGrimoire();
+                } else if (activeInteractable.type === "mill_high_chest_grimoire") {
+                    openMillHighChestAndCollectGrimoire();
                 } else if (activeInteractable.type === "test_chest_outside") {
                     openTestChestFrontOfTavern();
                 } else if (activeInteractable.type === "waterfall_cave") {
@@ -10684,6 +10898,16 @@
                     dialogueSpeaker.textContent = activeInteractable.name;
                     dialogueText.textContent = activeInteractable.dialogues[activeInteractable.index];
                     activeInteractable.index = (activeInteractable.index + 1) % activeInteractable.dialogues.length;
+                    // Secret du Fou du Puit : si on épuise tous ses dialogues, il nous offre un Grimoire !
+                    if (activeInteractable === puyDuFouNpcInteractable && !puyDuFouNpcInteractable.gaveGrimoire) {
+                        puyDuFouNpcInteractable.seenCount += 1;
+                        if (puyDuFouNpcInteractable.seenCount >= puyDuFouNpcInteractable.dialogues.length) {
+                            puyDuFouNpcInteractable.gaveGrimoire = true;
+                            addCollectedGrimoire('fou_puit_grimoire', "Grimoire du Fou du Puit");
+                            playRandomHahaSound();
+                            showQuestToast("📖 Le Fou du Puit vous glisse discrètement un Grimoire dans votre coffre !", 4500);
+                        }
+                    }
                     dialogueActionsEl.style.display = 'none';
                     hideAllGolbuteSubPanels();
                     dialogueCloseEl.style.display = 'block';
@@ -10762,7 +10986,7 @@
         let regenTimer = 0;
         let regenCarry = 0;
 
-        // Interactable persistant du Fou du Puit avec ses 7 tirades cultes !
+        // Interactable persistant du Fou du Puit avec ses 10 tirades cultes !
         const puyDuFouNpcInteractable = {
             type: 'npc',
             name: 'Le Fou du Puit',
@@ -10774,9 +10998,14 @@
                 "« Je pense sincèrement que c'est la terre qui tourne autour du soleil, pas l'inverse. »",
                 "« Deux fois c'est sans compter comme si tu prends pas. »",
                 "« Les Pfas, dans 20-30 ans y'en aura + ! »",
-                "« Sache que si la pluie vient alors fais en sans être le mauvais coup. »"
+                "« Sache que si la pluie vient alors fais en sans être le mauvais coup. »",
+                "« Les femmes sont égales aux hommes, sauf les sorcières. »",
+                "« Si le vent deux jours d'affilés, méfie-toi dans ton sommeil. »",
+                "« J'ai super soif. »"
             ],
-            index: 0
+            index: 0,
+            seenCount: 0,
+            gaveGrimoire: false
         };
 
         function animate() {
@@ -11079,10 +11308,26 @@
                         hitDuck = true;
                         duckSessionScore += 1;
                         besaceDucks += 1;
+                        duckHitStreak += 1;
+                        checkDuckStreakQuest();
                         const scoreEl = document.getElementById('duck-score-ui');
                         if (scoreEl) scoreEl.textContent = duckSessionScore;
                         updateBesaceUI();
                         break;
+                    }
+                }
+
+                // 2-BIS. Collision flèche -> Coffre à grimoire fixé en hauteur sur le Moulin !
+                let hitMillHighChest = false;
+                if (currentZone === 'forest' && millHighChestState === 'hanging' && !hitDuck && !hitDistantBullseye) {
+                    const highChestCenter = new THREE.Vector3(MILL_HIGH_CHEST_X, millHighChestGroup.position.y + 0.45, MILL_HIGH_CHEST_Z);
+                    if (arr.mesh.position.distanceTo(highChestCenter) < 2.0) {
+                        hitMillHighChest = true;
+                        millHighChestState = 'falling';
+                        millHighChestVy = 0;
+                        millHighChestRope.visible = false;
+                        impactCameraShake = 0.25;
+                        showQuestToast("🏹 Bien visé ! Le coffre fixé sur le moulin vient de se décrocher !", 4000);
                     }
                 }
 
@@ -11166,7 +11411,11 @@
                 }
 
                 const minGroundY = currentZone === 'forest' ? getTerrainHeight(arr.mesh.position.x, arr.mesh.position.z) : 0;
-                if (hitDistantBullseye || hitDuck || hitBoar || hitGoblin || hitTree || arr.life <= 0 || arr.mesh.position.y < minGroundY) {
+                if (hitDistantBullseye || hitDuck || hitMillHighChest || hitBoar || hitGoblin || hitTree || arr.life <= 0 || arr.mesh.position.y < minGroundY) {
+                    // Si une flèche tirée au Stand de Tir (Chasse au Canard) ne touche pas un canard, la série retombe à 0 !
+                    if (isDuckHuntOpen && !hitDuck && !hitDistantBullseye) {
+                        duckHitStreak = 0;
+                    }
                     scene.remove(arr.mesh);
                     flyingArrows.splice(i, 1);
                 }
@@ -11356,20 +11605,20 @@
                                 goblinBoss.mesh.rightArm.rotation.x = sw * 0.7;
                             } else {
                                 goblinBoss.state = 'windup';
-                                goblinBoss.stateTimer = 0.85;
+                                goblinBoss.stateTimer = 0.71; // Vitesse de frappe +20% !
                                 goblinBoss.hasDealtDamage = false;
                             }
                         } else if (goblinBoss.state === 'windup') {
                             goblinBoss.stateTimer -= dt;
                             goblinBoss.group.rotation.y = angleToPlayer;
-                            const raiseT = 1.0 - Math.max(0, goblinBoss.stateTimer / 0.85);
+                            const raiseT = 1.0 - Math.max(0, goblinBoss.stateTimer / 0.71);
                             goblinBoss.mesh.rightArm.rotation.x = -raiseT * 2.55;
                             goblinBoss.mesh.leftLeg.rotation.x *= 0.85;
                             goblinBoss.mesh.rightLeg.rotation.x *= 0.85;
 
                             if (goblinBoss.stateTimer <= 0) {
                                 goblinBoss.state = 'attack';
-                                goblinBoss.stateTimer = 0.32;
+                                goblinBoss.stateTimer = 0.27;
                             }
                         } else if (goblinBoss.state === 'attack') {
                             goblinBoss.stateTimer -= dt;
@@ -11390,7 +11639,7 @@
 
                             if (goblinBoss.stateTimer <= 0) {
                                 goblinBoss.state = 'cooldown';
-                                goblinBoss.stateTimer = 1.35;
+                                goblinBoss.stateTimer = 1.12;
                             }
                         } else if (goblinBoss.state === 'cooldown') {
                             goblinBoss.stateTimer -= dt;
@@ -11559,17 +11808,17 @@
                                     caveTrollBoss.mesh.rightArm.rotation.x = sw * 0.6;
                                 } else {
                                     caveTrollBoss.state = 'windup';
-                                    caveTrollBoss.stateTimer = 0.98;
+                                    caveTrollBoss.stateTimer = 0.82; // Vitesse de frappe +20% !
                                     caveTrollBoss.hasDealtDamage = false;
                                 }
                             } else if (caveTrollBoss.state === 'windup') {
                                 caveTrollBoss.stateTimer -= dt;
                                 caveTrollBoss.group.rotation.y = angleToP;
-                                const raiseT = 1.0 - Math.max(0, caveTrollBoss.stateTimer / 0.98);
+                                const raiseT = 1.0 - Math.max(0, caveTrollBoss.stateTimer / 0.82);
                                 caveTrollBoss.mesh.rightArm.rotation.x = -raiseT * 2.65;
                                 if (caveTrollBoss.stateTimer <= 0) {
                                     caveTrollBoss.state = 'attack';
-                                    caveTrollBoss.stateTimer = 0.38;
+                                    caveTrollBoss.stateTimer = 0.32;
                                 }
                             } else if (caveTrollBoss.state === 'attack') {
                                 caveTrollBoss.stateTimer -= dt;
@@ -11588,7 +11837,7 @@
                                 }
                                 if (caveTrollBoss.stateTimer <= 0) {
                                     caveTrollBoss.state = 'cooldown';
-                                    caveTrollBoss.stateTimer = 1.65;
+                                    caveTrollBoss.stateTimer = 1.37;
                                 }
                             } else if (caveTrollBoss.state === 'cooldown') {
                                 caveTrollBoss.stateTimer -= dt;
@@ -11679,17 +11928,17 @@
                                 comteBoss.mesh.rightArm.rotation.x = sw * 0.65;
                             } else {
                                 comteBoss.state = 'windup';
-                                comteBoss.stateTimer = 0.90;
+                                comteBoss.stateTimer = 0.75; // Vitesse de frappe +20% !
                                 comteBoss.hasDealtDamage = false;
                             }
                         } else if (comteBoss.state === 'windup') {
                             comteBoss.stateTimer -= dt;
                             comteBoss.group.rotation.y = angleToP;
-                            const raiseT = 1.0 - Math.max(0, comteBoss.stateTimer / 0.90);
+                            const raiseT = 1.0 - Math.max(0, comteBoss.stateTimer / 0.75);
                             comteBoss.mesh.rightArm.rotation.x = -raiseT * 2.6;
                             if (comteBoss.stateTimer <= 0) {
                                 comteBoss.state = 'attack';
-                                comteBoss.stateTimer = 0.35;
+                                comteBoss.stateTimer = 0.29;
                             }
                         } else if (comteBoss.state === 'attack') {
                             comteBoss.stateTimer -= dt;
@@ -11708,7 +11957,7 @@
                             }
                             if (comteBoss.stateTimer <= 0) {
                                 comteBoss.state = 'cooldown';
-                                comteBoss.stateTimer = 1.45;
+                                comteBoss.stateTimer = 1.21;
                             }
                         } else if (comteBoss.state === 'cooldown') {
                             comteBoss.stateTimer -= dt;
@@ -11735,11 +11984,26 @@
                 countessNPC.rightArm.rotation.x = -0.26 + Math.cos(elapsed * 2.0) * 0.05;
             } else {
                 // EN EXTÉRIEUR (GRANDE VALLÉE) :
-                // 1. Animation fluide du Pont-Levis du Château, du Vieux Coffre de la Grange, du Coffre de Test devant l'Auberge, du Moulin à Vent, de la Grande Cascade & des nuages
+                // 1. Animation fluide du Pont-Levis du Château, du Vieux Coffre de la Grange, du Coffre de Test devant l'Auberge, du Moulin à Vent (+ ses 2 coffres), de la Grande Cascade & des nuages
                 drawbridgePivot.rotation.x += (drawbridgeTargetAngle - drawbridgePivot.rotation.x) * Math.min(1, dt * 3.5);
                 barnChestLidPivot.rotation.x += (barnChestLidTargetAngle - barnChestLidPivot.rotation.x) * Math.min(1, dt * 8);
                 testChestLidPivot.rotation.x += (testChestLidTargetAngle - testChestLidPivot.rotation.x) * Math.min(1, dt * 8);
+                millBackChestLidPivot.rotation.x += (millBackChestLidTargetAngle - millBackChestLidPivot.rotation.x) * Math.min(1, dt * 8);
+                millHighChestLidPivot.rotation.x += (millHighChestLidTargetAngle - millHighChestLidPivot.rotation.x) * Math.min(1, dt * 8);
                 windmillBladesPivot.rotation.z -= dt * 0.85;
+
+                // Chute physique du coffre en hauteur sur le moulin une fois touché par une flèche !
+                if (millHighChestState === 'falling') {
+                    millHighChestVy -= 22.0 * dt;
+                    millHighChestGroup.position.y += millHighChestVy * dt;
+                    const landY = getTerrainHeight(MILL_HIGH_CHEST_X, MILL_HIGH_CHEST_Z);
+                    if (millHighChestGroup.position.y <= landY) {
+                        millHighChestGroup.position.y = landY;
+                        millHighChestVy = 0;
+                        millHighChestState = 'landed';
+                        impactCameraShake = 0.24;
+                    }
+                }
 
                 for (const cl of skyClouds) {
                     cl.group.position.x += cl.speed * dt;
@@ -12057,50 +12321,48 @@
                             if (obs.cooldown > 0) obs.cooldown = Math.max(0, obs.cooldown - dt);
                         }
 
-                        // A. Contrôles & physique du mouton de Froutraque (accélération progressive en ligne droite + ralentissement hors-piste dans l'herbe !)
+                        // A. Contrôles (Flèches + ZQSD) & physique du mouton de Froutraque (accélération progressive en ligne droite + herbe très punitive !)
                         const distToTrack = getDistanceToRaceTrack(playerSheepX, playerSheepZ);
                         const isOffRoad = distToTrack > 3.35;
                         const offBadge = document.getElementById('sheep-race-offroad-badge');
                         if (offBadge) offBadge.style.display = isOffRoad ? 'block' : 'none';
 
-                        const isSteering = Boolean(keys['arrowleft'] || keys['arrowright']);
-                        if (keys['arrowup'] && !isSteering && !isOffRoad) {
+                        const raceUp = Boolean(keys['arrowup'] || keys['z']);
+                        const raceDown = Boolean(keys['arrowdown'] || keys['s']);
+                        const raceLeft = Boolean(keys['arrowleft'] || keys['q']);
+                        const raceRight = Boolean(keys['arrowright'] || keys['d']);
+                        const isSteering = Boolean(raceLeft || raceRight);
+
+                        if (raceUp && !isSteering && !isOffRoad) {
                             // Plus on va tout droit sur le chemin, plus on gagne de vitesse !
-                            playerStraightRunTime = Math.min(4.5, playerStraightRunTime + dt);
+                            playerStraightRunTime = Math.min(4.2, playerStraightRunTime + dt);
                         } else if (isSteering) {
                             playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.2);
                         } else {
-                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 4.2);
+                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 5.0);
                         }
 
                         // À haute vitesse le virage est un peu plus large : il faut doser ou ralentir avant les courbes !
-                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 15.0) / 12.5));
+                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 16.0) / 14.5));
                         const turnRate = 2.45 - highSpeedRatio * 0.78;
-                        if (keys['arrowleft']) playerSheepYaw += turnRate * dt;
-                        if (keys['arrowright']) playerSheepYaw -= turnRate * dt;
+                        if (raceLeft) playerSheepYaw += turnRate * dt;
+                        if (raceRight) playerSheepYaw -= turnRate * dt;
 
-                        const straightBonusSpeed = (playerStraightRunTime / 4.5) * 10.5;
-                        const targetTopSpeed = isOffRoad ? 11.2 : (17.0 + straightBonusSpeed);
+                        const straightBonusSpeed = (playerStraightRunTime / 4.2) * 12.0;
+                        // Herbe beaucoup plus punitive (6.2 m/s max et freinage fort dès qu'on sort du chemin !)
+                        const targetTopSpeed = isOffRoad ? 6.2 : (19.0 + straightBonusSpeed);
 
-                        if (keys['arrowup']) {
+                        if (raceUp) {
                             if (playerSheepSpeed < targetTopSpeed) {
-                                const accelRate = isOffRoad ? 9.0 : (14.5 + (playerStraightRunTime > 0.6 ? 3.5 : 0));
+                                const accelRate = isOffRoad ? 6.5 : (16.5 + (playerStraightRunTime > 0.5 ? 4.2 : 0));
                                 playerSheepSpeed = Math.min(targetTopSpeed, playerSheepSpeed + accelRate * dt);
                             } else {
-                                // Ralentissement progressif quand on sort dans l'herbe ou qu'on tourne à fond
-                                playerSheepSpeed = Math.max(targetTopSpeed, playerSheepSpeed - (isOffRoad ? 19.0 : 8.5) * dt);
+                                playerSheepSpeed = Math.max(targetTopSpeed, playerSheepSpeed - (isOffRoad ? 28.0 : 9.0) * dt);
                             }
-                        } else if (keys['arrowdown']) {
-                            playerSheepSpeed = Math.max(0, playerSheepSpeed - 24.0 * dt);
+                        } else if (raceDown) {
+                            playerSheepSpeed = Math.max(0, playerSheepSpeed - 26.0 * dt);
                         } else {
-                            playerSheepSpeed = Math.max(0, playerSheepSpeed - (isOffRoad ? 14.0 : 8.0) * dt);
-                        }
-
-                        const speedUi = document.getElementById('sheep-race-speed-ui');
-                        if (speedUi) {
-                            const kmh = Math.round(playerSheepSpeed * 3.6);
-                            speedUi.textContent = `${kmh} km/h`;
-                            speedUi.style.color = isOffRoad ? '#ff758f' : (kmh >= 75 ? '#80ed99' : '#ffd166');
+                            playerSheepSpeed = Math.max(0, playerSheepSpeed - (isOffRoad ? 20.0 : 8.5) * dt);
                         }
 
                         // Saut par-dessus les obstacles (Espace)
@@ -12145,7 +12407,7 @@
                         playerSheepX = nextPX;
                         playerSheepZ = nextPZ;
 
-                        // Collision avec les 14 obstacles (haies, bottes de paille, troncs) si on ne saute pas assez haut !
+                        // Collision avec les 14 obstacles (haies, fagots de paille foncés, troncs) si on ne saute pas assez haut !
                         for (const obs of sheepRaceObstacles) {
                             if (obs.cooldown > 0) continue;
                             if (Math.hypot(playerSheepX - obs.x, playerSheepZ - obs.z) < 2.25) {
@@ -12162,25 +12424,22 @@
                         const pTargetWp = SHEEP_RACE_WAYPOINTS[playerRaceWpIdx];
                         if (pTargetWp && Math.hypot(playerSheepX - pTargetWp.x, playerSheepZ - pTargetWp.z) < 4.9) {
                             playerRaceWpIdx += 1;
-                            const passedCount = Math.min(playerRaceWpIdx - 1, SHEEP_RACE_WAYPOINTS.length - 1);
-                            document.getElementById('sheep-race-cp-ui').textContent = `${passedCount} / ${SHEEP_RACE_WAYPOINTS.length - 1}`;
                             updateNextRaceGateBeacon();
                             if (playerRaceWpIdx >= SHEEP_RACE_WAYPOINTS.length) {
                                 finishSheepRace(true);
                             }
                         }
 
-                        // B. IA du Mouton du Berger (PLUS FORT : suit précisément la piste à ~19.6 m/s et saute les obstacles !)
+                        // B. IA du Mouton du Berger (PLUS FORT : finit chaque course entre 33s et 40s aléatoirement !)
                         if (sheepRaceState === 'racing') {
-                            const shepSpeed = 19.6 + Math.sin(elapsed * 1.45) * 1.35;
-                            shepherdCurveU = Math.min(1.0, shepherdCurveU + (shepSpeed * dt) / SHEEP_TRACK_TOTAL_LENGTH);
+                            const speedWiggle = 1.0 + Math.sin(elapsed * 2.0) * 0.04;
+                            shepherdCurveU = Math.min(1.0, shepherdCurveU + (dt / shepherdTargetDuration) * speedWiggle);
                             const shepPt = sheepRaceCurve.getPointAt(shepherdCurveU);
                             const shepTan = sheepRaceCurve.getTangentAt(shepherdCurveU);
                             shepherdSheepX = shepPt.x;
                             shepherdSheepZ = shepPt.z;
                             shepherdSheepYaw = Math.atan2(shepTan.x, shepTan.z);
 
-                            // Mettre à jour l'étape du Berger pour le classement en direct
                             const sWp = SHEEP_RACE_WAYPOINTS[shepherdRaceWpIdx];
                             if (sWp && Math.hypot(shepherdSheepX - sWp.x, shepherdSheepZ - sWp.z) < 6.5) {
                                 shepherdRaceWpIdx = Math.min(SHEEP_RACE_WAYPOINTS.length, shepherdRaceWpIdx + 1);
@@ -12189,7 +12448,7 @@
                             // Le Berger fait sauter son mouton automatiquement devant chaque obstacle
                             if (shepherdSheepJumpY <= 0.05) {
                                 for (const obs of sheepRaceObstacles) {
-                                    if (Math.hypot(shepherdSheepX - obs.x, shepherdSheepZ - obs.z) < 4.6) {
+                                    if (Math.hypot(shepherdSheepX - obs.x, shepherdSheepZ - obs.z) < 4.8) {
                                         shepherdSheepVy = 9.6;
                                         break;
                                     }
@@ -12243,18 +12502,6 @@
                         shepherdNPC.group.rotation.y = shepherdSheepYaw;
                         shepherdNPC.leftLeg.rotation.x = -1.08;
                         shepherdNPC.rightLeg.rotation.x = -1.08;
-
-                        // D. Classement en direct (1er / 2 vs 2e / 2)
-                        const rankEl = document.getElementById('sheep-race-rank-ui');
-                        if (rankEl && sheepRaceState === 'racing') {
-                            let playerAhead = playerRaceWpIdx > shepherdRaceWpIdx;
-                            if (playerRaceWpIdx === shepherdRaceWpIdx && SHEEP_RACE_WAYPOINTS[playerRaceWpIdx]) {
-                                const wp = SHEEP_RACE_WAYPOINTS[playerRaceWpIdx];
-                                playerAhead = Math.hypot(playerSheepX - wp.x, playerSheepZ - wp.z) <= Math.hypot(shepherdSheepX - wp.x, shepherdSheepZ - wp.z);
-                            }
-                            rankEl.textContent = playerAhead ? '1er / 2' : '2e / 2';
-                            rankEl.style.color = playerAhead ? '#80ed99' : '#ff758f';
-                        }
                     }
                 }
             }
@@ -12270,13 +12517,13 @@
             const isPlayerUiBlocked = (isDialogueOpen || isChestOpen || isOpenGrimoireBookModalOpen || isCountessQuizOpen || isVictoryModalOpen || isAtelierOpen || isDuckHuntOpen || isFieldBowAiming || isBeerGameOpen || isDrinkingAnim || isSheepRaceActive);
 
             if (!isPlayerUiBlocked) {
-                if (keys['arrowup']) moveForward += 1;
-                if (keys['arrowdown']) moveForward -= 1;
-                if (keys['arrowleft']) moveRight -= 1;
-                if (keys['arrowright']) moveRight += 1;
+                if (keys['arrowup'] || keys['z']) moveForward += 1;
+                if (keys['arrowdown'] || keys['s']) moveForward -= 1;
+                if (keys['arrowleft'] || keys['q']) moveRight -= 1;
+                if (keys['arrowright'] || keys['d']) moveRight += 1;
             }
 
-            if (keys['arrowup'] && !isPlayerUiBlocked) {
+            if ((keys['arrowup'] || keys['z']) && !isPlayerUiBlocked) {
                 forwardHoldTime += dt;
             } else {
                 forwardHoldTime = 0;
@@ -12329,10 +12576,11 @@
                 if (!isAttacking) {
                     player.leftArm.rotation.x = -swing * 0.8;
                 }
-            } else if (!isDrinkingAnim && !isBeerGameOpen && !isSheepRaceActive) {
+            } else if (!isDrinkingAnim && !isBeerGameOpen && !isSheepRaceActive && !isPettingDogAnim) {
                 player.leftLeg.rotation.x *= 0.85;
                 player.rightLeg.rotation.x *= 0.85;
                 player.rightArm.rotation.x = -Math.sin(elapsed * 2) * 0.04;
+                player.rightArm.rotation.z = 0;
                 if (!isAttacking) {
                     player.leftArm.rotation.x = Math.sin(elapsed * 2) * 0.04;
                 }
@@ -12393,6 +12641,32 @@
                 }
             }
 
+            // Petite animation de bras tendu vers le bas pour caresser le chienchien de l'auberge !
+            if (isPettingDogAnim) {
+                petDogAnimTimer += dt;
+                const p = petDogAnimTimer / PET_DOG_DURATION;
+                if (p < 0.25) {
+                    const t = p / 0.25;
+                    player.torso.rotation.x = t * 0.34;
+                    player.rightArm.rotation.x = -t * 1.15;
+                } else if (p < 0.8) {
+                    const petStroke = Math.sin((p - 0.25) * 28) * 0.22;
+                    player.torso.rotation.x = 0.34;
+                    player.rightArm.rotation.x = -1.15 + petStroke * 0.4;
+                    player.rightArm.rotation.z = petStroke;
+                } else if (p < 1.0) {
+                    const t = (p - 0.8) / 0.2;
+                    player.torso.rotation.x = 0.34 * (1 - t);
+                    player.rightArm.rotation.x = -1.15 * (1 - t);
+                    player.rightArm.rotation.z = 0;
+                } else {
+                    isPettingDogAnim = false;
+                    player.torso.rotation.x = 0;
+                    player.rightArm.rotation.x = 0;
+                    player.rightArm.rotation.z = 0;
+                }
+            }
+
             // ------------------------------------------
             // E. DÉTECTION DES INTERACTIONS (TAVERNE, GROTTE OU VALLÉE EXTÉRIEURE)
             // ------------------------------------------
@@ -12409,14 +12683,12 @@
                         break;
                     }
                 }
-                // Interaction dynamique avec le Chienchien de l'auberge (même quand il nous suit !)
+                // Interaction dynamique avec le Chienchien de l'auberge (sans afficher de compteur !)
                 if (!activeInteractable && Math.hypot(player.group.position.x - tavernDog.group.position.x, player.group.position.z - tavernDog.group.position.z) <= 2.35) {
                     activeInteractable = {
                         type: 'tavern_dog',
                         name: 'Chienchien de l\'Auberge',
-                        prompt: isDogTamed
-                            ? 'Caresser votre chienchien fidèle 🐶❤️'
-                            : `Caresser le chienchien 🐶 (${dogPetCount}/8)`
+                        prompt: 'Caresser le chienchien 🐶'
                     };
                 }
             } else if (currentZone === 'cave' && !isFieldBowAiming) {
@@ -12505,6 +12777,18 @@
                         type: 'barn_chest_grimoire',
                         name: 'Vieux Coffre de la Grange',
                         prompt: 'Ouvrir le Vieux Coffre de la Grange (Grimoire)'
+                    };
+                } else if (!hasMillBackGrimoire && Math.hypot(px - MILL_BACK_CHEST_X, pz - MILL_BACK_CHEST_Z) < 3.2) {
+                    activeInteractable = {
+                        type: 'mill_back_chest_grimoire',
+                        name: 'Coffre Caché derrière le Moulin',
+                        prompt: 'Ouvrir le Coffre Caché derrière le Moulin (Grimoire 📖)'
+                    };
+                } else if (millHighChestState === 'landed' && Math.hypot(px - MILL_HIGH_CHEST_X, pz - MILL_HIGH_CHEST_Z) < 3.2) {
+                    activeInteractable = {
+                        type: 'mill_high_chest_grimoire',
+                        name: 'Coffre décroché du Moulin',
+                        prompt: 'Ouvrir le Coffre tombé du Moulin (Grimoire 📖)'
                     };
                 } else if (Math.hypot(px - (PUY_X - 1.2), pz - PUY_Z) < 4.8) {
                     activeInteractable = puyDuFouNpcInteractable;
