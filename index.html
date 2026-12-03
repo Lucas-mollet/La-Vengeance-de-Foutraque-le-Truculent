@@ -1400,7 +1400,6 @@
                 <button class="action-btn" id="btn-drink-beer">🍺 Boire une bière (+50 PV)</button>
                 <button class="action-btn" id="btn-play-beer">🎲 Curling de Golbute</button>
                 <button class="action-btn" id="btn-tab-sell">💰 Vendre</button>
-                <button class="action-btn" id="btn-tab-quests">📜 Quêtes</button>
             </div>
 
             <!-- Boutons Quêtes & Changement de Musique quand on parle à Gwendoline -->
@@ -1415,9 +1414,11 @@
                 <button class="action-btn" id="btn-countess-start-quiz" style="display:none;">❤️ Commencer le test (15 sans faute)</button>
             </div>
 
-            <!-- Bouton Course sur Mouton quand on parle au Berger -->
+            <!-- Boutons Pari en Bois & Course sur Mouton quand on parle au Berger -->
             <div id="shepherd-dialogue-actions" class="golbute-tabs" style="display:none;">
-                <button class="action-btn" id="btn-start-sheep-race">🐑 Lancer la Course sur Mouton !</button>
+                <button class="action-btn shepherd-bet-btn" data-wood-bet="2">🪵 Parier 2 Bois (Gain ×2)</button>
+                <button class="action-btn shepherd-bet-btn" data-wood-bet="5">🪵 Parier 5 Bois (Gain ×2)</button>
+                <button class="action-btn shepherd-bet-btn" data-wood-bet="0" style="border-color:#8a7256; color:#e6d5b8;">🐑 Course libre (0 Bois)</button>
             </div>
 
             <!-- Sous-menu : Parier au Curling de Golbute (remplace les boutons principaux + bouton Retour) -->
@@ -1440,20 +1441,18 @@
                     <button class="action-btn" id="btn-sell-boar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+10 or)</button>
                 </div>
                 <div class="trade-row">
-                    <span>🐗 Sanglier énervé (<strong>50 or</strong>) — En besace : <strong id="sell-count-redboar" style="color:#ff758f;">0</strong></span>
-                    <button class="action-btn" id="btn-sell-redboar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+50 or)</button>
+                    <span>🐗 Sanglier énervé (<strong>30 or</strong>) — En besace : <strong id="sell-count-redboar" style="color:#ff758f;">0</strong></span>
+                    <button class="action-btn" id="btn-sell-redboar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+30 or)</button>
                 </div>
                 <div class="trade-row">
-                    <span>👑 Sanglier royal (<strong>150 or</strong>) — En besace : <strong id="sell-count-royalboar" style="color:#ffd166;">0</strong></span>
-                    <button class="action-btn" id="btn-sell-royalboar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+150 or)</button>
+                    <span>👑 Sanglier royal (<strong>80 or</strong>) — En besace : <strong id="sell-count-royalboar" style="color:#ffd166;">0</strong></span>
+                    <button class="action-btn" id="btn-sell-royalboar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+80 or)</button>
                 </div>
             </div>
 
-            <!-- Sous-menu : QUÊTES (En attente des prochaines quêtes) -->
-            <div id="quests-panel" class="golbute-panel">
-                <div class="trade-row" style="justify-content: center; color: #f4d58d; font-style: italic;">
-                    <span>📜 Aucune quête active pour le moment — Les quêtes du village arriveront bientôt !</span>
-                </div>
+            <!-- Sous-menu : QUÊTES DE GWENDOLINE -->
+            <div id="quests-panel" class="golbute-panel" style="flex-direction: column; gap: 6px;">
+                <div id="quests-list-container" style="width:100%;"></div>
             </div>
 
             <div id="dialogue-close">Appuyez sur [E] ou cliquez hors des boutons pour fermer</div>
@@ -1842,20 +1841,28 @@
         <div id="sheep-race-hud">
             <div class="sheep-race-top-bar">
                 <span>🐑 Position : <strong id="sheep-race-rank-ui" style="color:#80ed99;">1er / 2</strong></span>
-                <span>🏁 Étapes : <strong id="sheep-race-cp-ui">0 / 16</strong></span>
-                <span style="font-size:0.82rem; color:#e6d5b8;">↑ Galoper &nbsp;|&nbsp; ← → Zigzaguer &nbsp;|&nbsp; <strong>ESPACE</strong> Sauter les obstacles</span>
+                <span>🏁 Étapes : <strong id="sheep-race-cp-ui">0 / 14</strong></span>
+                <span>⚡ Vitesse : <strong id="sheep-race-speed-ui" style="color:#ffd166;">0 km/h</strong></span>
+                <span id="sheep-race-bet-ui" style="color:#d4a373; font-size:0.86rem;">🪵 Mise : 0 Bois</span>
+                <span style="font-size:0.8rem; color:#e6d5b8;">↑ Accélérer (ligne droite = turbo !) &nbsp;|&nbsp; ← → Tourner &nbsp;|&nbsp; <strong>ESPACE</strong> Sauter</span>
                 <button class="close-btn" id="btn-quit-sheep-race">Arrêter [Échap]</button>
+            </div>
+            <div id="sheep-race-offroad-badge" style="display:none; position:absolute; top:76px; left:50%; transform:translateX(-50%); background:rgba(120, 40, 12, 0.92); border:2px solid #f4a261; color:#ffd166; font-family:'Cinzel',serif; font-weight:700; padding:6px 18px; border-radius:20px; font-size:0.9rem; box-shadow:0 4px 16px rgba(0,0,0,0.65);">
+                🌿 Hors-piste dans l'herbe — Vitesse ralentie !
             </div>
             <div id="sheep-race-countdown">3</div>
             <div id="sheep-race-result-banner">
                 <div id="sheep-race-result-title" style="font-family:'Cinzel',serif; font-size:1.65rem; font-weight:800; color:#ffd166; margin-bottom:10px;">🏆 Victoire !</div>
                 <p id="sheep-race-result-sub" style="font-size:1.08rem; color:#f4e6c9; margin-bottom:18px;"></p>
                 <div style="display:flex; justify-content:center; gap:12px;">
-                    <button class="action-btn" id="btn-replay-sheep-race">🐑 Refaire la course</button>
+                    <button class="action-btn" id="btn-replay-sheep-race">🐑 Reparier &amp; Rejouer</button>
                     <button class="close-btn" id="btn-finish-sheep-race">Descendre du mouton</button>
                 </div>
             </div>
         </div>
+
+        <!-- PETITE NOTIFICATION FLOTTANTE (QUÊTES / SANGLIER NARGUÉ / CHIENCHIEN) -->
+        <div id="quest-toast-banner" style="display:none; position:fixed; top:92px; left:50%; transform:translateX(-50%); z-index:26; background:rgba(20, 12, 6, 0.94); border:2px solid #c59b27; color:#ffd166; font-family:'Cinzel',serif; font-weight:700; padding:10px 24px; border-radius:22px; box-shadow:0 8px 25px rgba(0,0,0,0.8); font-size:0.98rem; pointer-events:none; text-align:center;"></div>
 
         <!-- ÉCRAN DE VICTOIRE FINALE QUAND LA PORTE DE LA CHAMBRE SE REFERME APRÈS 15 / 15 -->
         <div id="victory-screen-overlay">
@@ -1876,7 +1883,7 @@
             <div style="font-size:3.6rem; margin-bottom:6px;">💀</div>
             <div class="death-title">VOUS ÊTES MORT</div>
             <div class="death-subtitle">
-                Vous avez perdu tout le butin que vous portiez sur vous !<br>
+                <span id="death-reason-text">Vous avez perdu tout le butin que vous portiez sur vous !</span><br>
                 <span style="color:#ffd166; font-size:0.96rem;">(Tout ce qui est rangé dans votre Coffre Personnel à l'auberge a été conservé.)</span>
             </div>
             <button class="action-btn" id="btn-dismiss-death-screen" style="padding:10px 24px; font-size:1rem;">Reprendre connaissance à l'Auberge</button>
@@ -3441,6 +3448,75 @@
         patron.leftArm.rotation.x = -0.95;
         patron.leftArm.rotation.z = -0.35;
         tavernGroup.add(patron.group);
+
+        // CHIENCHIEN DE L'AUBERGE (Si on le caresse 8 fois, il est apprivoisé et nous suit partout dans l'auberge !)
+        function createTavernDogMesh() {
+            const dGroup = new THREE.Group();
+            const matDogFur = new THREE.MeshStandardMaterial({ color: 0xc68b4a, roughness: 0.85 });
+            const matDogLight = new THREE.MeshStandardMaterial({ color: 0xf1d5a8, roughness: 0.9 });
+            const matDogEar = new THREE.MeshStandardMaterial({ color: 0x6f4222, roughness: 0.9 });
+            const matDogDark = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.35 });
+            const matDogCollar = new THREE.MeshStandardMaterial({ color: 0xc1121f, roughness: 0.65 });
+
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.72), matDogFur);
+            body.position.set(0, 0.42, 0);
+            body.castShadow = true;
+            dGroup.add(body);
+
+            const belly = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.56), matDogLight);
+            belly.position.set(0, 0.28, 0.02);
+            dGroup.add(belly);
+
+            const collar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.14), matDogCollar);
+            collar.position.set(0, 0.48, 0.31);
+            const medal = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), matGold);
+            medal.position.set(0, 0.41, 0.39);
+            dGroup.add(collar, medal);
+
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 0.64, 0.4);
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.3, 0.34), matDogFur);
+            head.castShadow = true;
+            const snout = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.2), matDogLight);
+            snout.position.set(0, -0.05, 0.22);
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), matDogDark);
+            nose.position.set(0, -0.01, 0.32);
+            headGroup.add(head, snout, nose);
+
+            for (let side of [-1, 1]) {
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), matDogDark);
+                eye.position.set(side * 0.095, 0.05, 0.17);
+                const ear = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.22, 0.14), matDogEar);
+                ear.position.set(side * 0.18, -0.01, -0.02);
+                ear.rotation.z = side * 0.22;
+                headGroup.add(eye, ear);
+            }
+            dGroup.add(headGroup);
+
+            const tailPivot = new THREE.Group();
+            tailPivot.position.set(0, 0.54, -0.35);
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.08), matDogFur);
+            tail.position.set(0, 0.12, -0.08);
+            tail.rotation.x = -0.55;
+            tailPivot.add(tail);
+            dGroup.add(tailPivot);
+
+            const legs = [];
+            [[-0.14, 0.24], [0.14, 0.24], [-0.14, -0.24], [0.14, -0.24]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.1), matDogFur);
+                leg.position.set(lx, 0.14, lz);
+                leg.castShadow = true;
+                dGroup.add(leg);
+                legs.push(leg);
+            });
+
+            return { group: dGroup, headGroup, tailPivot, legs };
+        }
+
+        const tavernDog = createTavernDogMesh();
+        tavernDog.group.position.set(-3.2, 0, 1.5);
+        tavernDog.group.rotation.y = Math.PI * 0.35;
+        tavernGroup.add(tavernDog.group);
 
         // ==========================================
         // 8-BIS. GRAND MONDE EXTÉRIEUR : PRÉ VALLONNÉ, CASCADE 3D DERRIÈRE L'AUBERGE (À L'OPPOSÉ DE LA MAP), COURS D'EAU DOUX & CHÂTEAU
@@ -5613,12 +5689,25 @@
                 const neck = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.75, 0.42), matMain);
                 neck.position.set(0, 0.25, 0.1);
                 neck.rotation.x = Math.PI / 6;
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.65), matMain);
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.68), matMain);
                 head.position.set(0, 0.58, 0.35);
                 const mane = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 0.18), matDark);
                 mane.position.set(0, 0.3, -0.05);
                 mane.rotation.x = Math.PI / 6;
                 headPivot.add(neck, head, mane);
+
+                // Yeux brillants + oreilles du cheval !
+                const matEyeWhite = new THREE.MeshBasicMaterial({ color: 0xf8f9fa });
+                const matEyePupil = new THREE.MeshBasicMaterial({ color: 0x0b090a });
+                for (let side of [-1, 1]) {
+                    const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 8), matEyeWhite);
+                    eyeWhite.position.set(side * 0.165, 0.65, 0.43);
+                    const eyePupil = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), matEyePupil);
+                    eyePupil.position.set(side * 0.185, 0.65, 0.445);
+                    const horseEar = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.18, 5), matMain);
+                    horseEar.position.set(side * 0.11, 0.83, 0.18);
+                    headPivot.add(eyeWhite, eyePupil, horseEar);
+                }
             } else {
                 const head = new THREE.Mesh(
                     new THREE.BoxGeometry(bodyW * 0.62, bodyH * 0.62, bodyD * 0.42),
@@ -5627,11 +5716,32 @@
                 head.position.set(0, 0.12, 0.18);
                 headPivot.add(head);
 
-                if (hasHorns) {
-                    for (let hx of [-0.18, 0.18]) {
-                        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.28, 6), new THREE.MeshStandardMaterial({ color: 0xd9cbb8 }));
-                        horn.position.set(hx, 0.34, 0.15);
-                        horn.rotation.x = -0.3;
+                if (type === 'vache') {
+                    // Cornes recourbées bien visibles + yeux + museau rosé pour les vaches !
+                    const matCowHorn = new THREE.MeshStandardMaterial({ color: 0xf4ead5, roughness: 0.45 });
+                    const matCowEye = new THREE.MeshBasicMaterial({ color: 0x111111 });
+                    const matSnout = new THREE.MeshStandardMaterial({ color: 0xf2b5c4, roughness: 0.8 });
+                    const snout = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.46, bodyH * 0.26, 0.14), matSnout);
+                    snout.position.set(0, 0.02, 0.54);
+                    headPivot.add(snout);
+
+                    for (let side of [-1, 1]) {
+                        const hornBase = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.058, 0.24, 7), matCowHorn);
+                        hornBase.position.set(side * 0.32, 0.36, 0.16);
+                        hornBase.rotation.z = -side * 1.05;
+                        const hornTip = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.24, 7), matCowHorn);
+                        hornTip.position.set(side * 0.42, 0.49, 0.18);
+                        hornTip.rotation.z = -side * 0.25;
+                        hornTip.rotation.x = 0.2;
+                        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 7, 7), matCowEye);
+                        eye.position.set(side * 0.26, 0.18, 0.38);
+                        headPivot.add(hornBase, hornTip, eye);
+                    }
+                } else if (hasHorns) {
+                    for (let hx of [-0.15, 0.15]) {
+                        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.28, 6), new THREE.MeshStandardMaterial({ color: 0xd9cbb8 }));
+                        horn.position.set(hx, 0.38, 0.14);
+                        horn.rotation.x = -0.35;
                         headPivot.add(horn);
                     }
                 }
@@ -5696,19 +5806,40 @@
         const puyDuFouGroup = new THREE.Group();
         puyDuFouGroup.position.set(PUY_X, puyGroundY, PUY_Z);
 
-        // Margelle cylindrique en pierre du puits ("Le Puy du Fou")
-        const wellWall = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 1.1, 14), matStone);
-        wellWall.position.y = 0.55;
-        wellWall.castShadow = true;
-        wellWall.receiveShadow = true;
-        puyDuFouGroup.add(wellWall);
+        // Margelle creuse en pierre du Puit du Fou avec de la vraie eau bleue brillante bien visible à l'intérieur !
+        const wellOuterWall = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.48, 1.1, 16, 1, true), matStone);
+        wellOuterWall.position.y = 0.55;
+        wellOuterWall.castShadow = true;
+        wellOuterWall.receiveShadow = true;
+        puyDuFouGroup.add(wellOuterWall);
 
-        const wellWaterInside = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.1, 1.1, 0.92, 12),
-            new THREE.MeshBasicMaterial({ color: 0x10375c })
+        const wellInnerWall = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.12, 1.12, 1.1, 16, 1, true),
+            new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.95, side: THREE.BackSide })
         );
-        wellWaterInside.position.y = 0.55;
-        puyDuFouGroup.add(wellWaterInside);
+        wellInnerWall.position.y = 0.55;
+        puyDuFouGroup.add(wellInnerWall);
+
+        const wellRim = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.16, 10, 20), matStone);
+        wellRim.rotation.x = Math.PI / 2;
+        wellRim.position.y = 1.08;
+        wellRim.castShadow = true;
+        puyDuFouGroup.add(wellRim);
+
+        const wellWaterSurface = new THREE.Mesh(
+            new THREE.CircleGeometry(1.14, 20),
+            new THREE.MeshStandardMaterial({
+                color: 0x1fa2e8,
+                emissive: 0x0b4870,
+                roughness: 0.18,
+                metalness: 0.35,
+                transparent: true,
+                opacity: 0.92
+            })
+        );
+        wellWaterSurface.rotation.x = -Math.PI / 2;
+        wellWaterSurface.position.y = 0.86;
+        puyDuFouGroup.add(wellWaterSurface);
 
         // Piliers en bois, treuil, corde, seau et petit toit du puits
         for (let wx of [-1.15, 1.15]) {
@@ -5868,11 +5999,18 @@
         }
 
         const cloudPositions = [
+            // Nuages hauts au-dessus de la vallée
             [-120, 74, -40, 1.3], [-45, 82, 25, 1.5], [35, 76, -55, 1.2],
             [110, 85, 15, 1.45], [-95, 78, 95, 1.35], [15, 88, 115, 1.6],
             [95, 80, 105, 1.4], [-145, 84, 45, 1.25], [140, 75, -75, 1.3],
             [-30, 72, -125, 1.4], [65, 86, -130, 1.5], [-65, 90, 165, 1.55],
-            [45, 83, 175, 1.35], [-155, 79, -110, 1.4], [155, 82, 75, 1.3]
+            [45, 83, 175, 1.35], [-155, 79, -110, 1.4], [155, 82, 75, 1.3],
+            // Nuages bien visibles sur tous les côtés et l'horizon du ciel !
+            [-245, 44, -150, 1.7], [-265, 52, -45, 1.9], [-250, 40, 65, 1.65], [-235, 55, 175, 1.8],
+            [240, 46, -165, 1.75], [265, 54, -55, 1.9], [255, 42, 55, 1.7], [235, 58, 170, 1.85],
+            [-155, 42, -255, 1.85], [-40, 38, -270, 1.95], [75, 48, -260, 1.8], [175, 44, -240, 1.7],
+            [-160, 48, 255, 1.8], [-45, 40, 275, 1.95], [70, 50, 265, 1.85], [180, 44, 245, 1.7],
+            [-205, 64, -205, 1.6], [205, 62, -205, 1.65], [-210, 66, 205, 1.7], [210, 60, 205, 1.6]
         ];
         cloudPositions.forEach(([cx, cy, cz, sc]) => createSkyCloud(cx, cy, cz, sc));
 
@@ -5972,37 +6110,45 @@
         // ==========================================
         // G-TER. CIRCUIT DE LA COURSE SUR MOUTON AVEC LE BERGER (SUR TOUTE LA LONGUEUR DROITE EN BORD DE MAP, ALLER-RETOUR ZIG-ZAG + OBSTACLES !)
         // ==========================================
-        // Étapes du parcours : Départ près du Berger (-58, 126) -> Côté Château en bordure droite (-X) -> Zig-zag jusqu'au côté Cascade (-132, -148) -> Retour au Berger (-58, 126)
+        // Étapes du parcours ÉTENDU (du Berger côté Château jusqu'au bout de la map près de la Cascade puis retour, avec des courbes plus amples et rapides !)
         const SHEEP_RACE_WAYPOINTS = [
             { x: -58, z: 126 },   // 0 : Arche de Départ / Arrivée près du Berger
-            { x: -106, z: 144 },  // 1 : Montée côté Château
-            { x: -154, z: 136 },  // 2 : Entrée bordure droite (hauteur Château)
-            { x: -178, z: 98 },   // 3 : Zig-zag extérieur 1
-            { x: -150, z: 60 },   // 4 : Zig-zag intérieur 1
-            { x: -182, z: 20 },   // 5 : Zig-zag extérieur 2
-            { x: -152, z: -20 },  // 6 : Zig-zag intérieur 2
-            { x: -180, z: -60 },  // 7 : Zig-zag extérieur 3
-            { x: -148, z: -102 }, // 8 : Zig-zag intérieur 3
-            { x: -158, z: -138 }, // 9 : Approche bout de map côté Cascade
-            { x: -124, z: -148 }, // 10 : Demi-tour côté Cascade !
-            { x: -100, z: -110 }, // 11 : Retour zig-zag 1
-            { x: -122, z: -64 },  // 12 : Retour zig-zag 2
-            { x: -94, z: -18 },   // 13 : Retour zig-zag 3
-            { x: -118, z: 28 },   // 14 : Retour zig-zag 4 (à droite de la grange)
-            { x: -88, z: 78 },    // 15 : Dernier virage vers le pré du Berger
-            { x: -58, z: 126 }    // 16 : Ligne d'Arrivée près du Berger !
+            { x: -108, z: 158 },  // 1 : Longue ligne montante côté Château
+            { x: -156, z: 132 },  // 2 : Grand virage bord droit (côté Château)
+            { x: -176, z: 74 },   // 3 : Grande ligne droite rapide 1
+            { x: -164, z: 8 },    // 4 : Courbe ample extérieure
+            { x: -180, z: -56 },  // 5 : Grande ligne droite rapide 2
+            { x: -162, z: -118 }, // 6 : Courbe rapide vers le Sud
+            { x: -130, z: -158 }, // 7 : Descente bout de map côté Cascade
+            { x: -84, z: -176 },  // 8 : Demi-tour tout près de la Grande Cascade !
+            { x: -54, z: -144 },  // 9 : Relance côté Cascade
+            { x: -92, z: -96 },   // 10 : Grande ligne droite retour 1
+            { x: -78, z: -38 },   // 11 : Courbe fluide retour
+            { x: -108, z: 18 },   // 12 : Passage rapide au large de la Grange
+            { x: -84, z: 68 },    // 13 : Dernière ligne droite vers le pré du Berger
+            { x: -58, z: 126 }    // 14 : Ligne d'Arrivée près du Berger !
         ];
 
-        // Courbe lissée du chemin de course pour dessiner la piste en terre battue, placer les obstacles et éviter qu'un arbre aléatoire ne coupe la route
+        // Courbe lissée du chemin de course pour dessiner la piste en terre battue, mesurer le hors-piste et placer les obstacles
         const raceCurvePoints3D = SHEEP_RACE_WAYPOINTS.map(wp => new THREE.Vector3(wp.x, 0, wp.z));
-        const sheepRaceCurve = new THREE.CatmullRomCurve3(raceCurvePoints3D, false, 'catmullrom', 0.35);
-        const sampledRaceTrackPts = sheepRaceCurve.getSpacedPoints(220);
+        const sheepRaceCurve = new THREE.CatmullRomCurve3(raceCurvePoints3D, false, 'catmullrom', 0.42);
+        const sampledRaceTrackPts = sheepRaceCurve.getSpacedPoints(320);
+
+        function getDistanceToRaceTrack(tx, tz) {
+            let minD = 9999;
+            for (let i = 0; i < sampledRaceTrackPts.length; i++) {
+                const pt = sampledRaceTrackPts[i];
+                const d = Math.hypot(tx - pt.x, tz - pt.z);
+                if (d < minD) minD = d;
+            }
+            return minD;
+        }
 
         function isNearSheepRaceTrackOrWindmill(tx, tz) {
             if (Math.hypot(tx - MILL_X, tz - MILL_Z) < 12.5) return true;
             for (let i = 0; i < sampledRaceTrackPts.length; i += 2) {
                 const pt = sampledRaceTrackPts[i];
-                if (Math.hypot(tx - pt.x, tz - pt.z) < 5.6) return true;
+                if (Math.hypot(tx - pt.x, tz - pt.z) < 6.0) return true;
             }
             return false;
         }
@@ -6016,7 +6162,7 @@
             const mz = (p1.z + p2.z) * 0.5;
             const segLen = Math.hypot(p2.x - p1.x, p2.z - p1.z) + 0.55;
             const segAngle = Math.atan2(p2.x - p1.x, p2.z - p1.z);
-            const dirtSlab = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, segLen), matRaceDirt);
+            const dirtSlab = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.08, segLen), matRaceDirt);
             dirtSlab.position.set(mx, getTerrainHeight(mx, mz) + 0.03, mz);
             dirtSlab.rotation.y = segAngle;
             dirtSlab.receiveShadow = true;
@@ -6027,7 +6173,7 @@
         const startFinishArch = new THREE.Group();
         const sfY = getTerrainHeight(-58, 126);
         startFinishArch.position.set(-58, sfY, 126);
-        const sfAngle = Math.atan2(-106 - (-58), 144 - 126);
+        const sfAngle = Math.atan2(SHEEP_RACE_WAYPOINTS[1].x - SHEEP_RACE_WAYPOINTS[0].x, SHEEP_RACE_WAYPOINTS[1].z - SHEEP_RACE_WAYPOINTS[0].z);
         startFinishArch.rotation.y = sfAngle;
         for (let sx of [-3.6, 3.6]) {
             const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 5.2, 8), matDarkWood);
@@ -6042,7 +6188,7 @@
         startFinishArch.add(archBanner, archTrim);
         sheepRaceTrackGroup.add(startFinishArch);
 
-        // Balises des étapes (poteaux fanions) + flèche dorée lumineuse flottant au-dessus de la prochaine étape à franchir
+        // Balises des étapes (poteaux fanions précis à franchir) + flèche dorée lumineuse flottant au-dessus de la prochaine étape
         const sheepRaceGateMarkers = [];
         for (let w = 1; w < SHEEP_RACE_WAYPOINTS.length; w++) {
             const wp = SHEEP_RACE_WAYPOINTS[w];
@@ -6055,7 +6201,7 @@
             for (let side of [-3.1, 3.1]) {
                 const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.8, 6), matLightWood);
                 pole.position.set(side, 1.4, 0);
-                const flag = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 4), w === 10 ? matGold : matRedFabric);
+                const flag = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 4), w === 8 ? matGold : matRedFabric);
                 flag.rotation.z = -Math.PI / 2;
                 flag.position.set(side + (side > 0 ? 0.3 : -0.3), 2.55, 0);
                 gGroup.add(pole, flag);
@@ -6066,7 +6212,7 @@
 
         const nextRaceGateBeacon = new THREE.Group();
         const beaconRing = new THREE.Mesh(
-            new THREE.TorusGeometry(2.6, 0.14, 8, 24),
+            new THREE.TorusGeometry(2.8, 0.14, 8, 24),
             new THREE.MeshBasicMaterial({ color: 0xffd166 })
         );
         beaconRing.rotation.x = Math.PI / 2;
@@ -6081,9 +6227,9 @@
         nextRaceGateBeacon.visible = false;
         forestGroup.add(nextRaceGateBeacon);
 
-        // 12 OBSTACLES À SAUTER SUR LE PARCOURS (haies en bois, bottes de foin et troncs d'arbres couchés !)
+        // 14 OBSTACLES À SAUTER SUR LE GRAND PARCOURS ÉTENDU (haies en bois, bottes de foin et troncs d'arbres couchés !)
         const sheepRaceObstacles = [];
-        const obstacleFractions = [0.09, 0.17, 0.25, 0.33, 0.41, 0.49, 0.56, 0.65, 0.73, 0.81, 0.89, 0.95];
+        const obstacleFractions = [0.06, 0.13, 0.20, 0.27, 0.34, 0.41, 0.48, 0.55, 0.62, 0.69, 0.76, 0.83, 0.90, 0.96];
         obstacleFractions.forEach((u, idx) => {
             const pt = sheepRaceCurve.getPointAt(u);
             const tan = sheepRaceCurve.getTangentAt(u);
@@ -6255,8 +6401,8 @@
             createChoppableTree(tx, tz, 1.1 + (i % 3) * 0.25);
         }
 
-        // Sapins de slalom bordant les deux côtés du chemin sinueux de la Course sur Mouton (pour zigzaguer entre les arbres !)
-        for (let s = 8; s < sampledRaceTrackPts.length - 8; s += 7) {
+        // Sapins de slalom bordant les deux côtés du grand circuit de la Course sur Mouton !
+        for (let s = 10; s < sampledRaceTrackPts.length - 10; s += 10) {
             const pt = sampledRaceTrackPts[s];
             const nextPt = sampledRaceTrackPts[Math.min(sampledRaceTrackPts.length - 1, s + 1)];
             const dx = nextPt.x - pt.x;
@@ -6264,9 +6410,9 @@
             const len = Math.hypot(dx, dz) || 1;
             const perpX = -dz / len;
             const perpZ = dx / len;
-            const side = (s % 14 === 0) ? 1 : -1;
-            const treeX = pt.x + perpX * side * 5.9;
-            const treeZ = pt.z + perpZ * side * 5.9;
+            const side = (s % 20 === 0) ? 1 : -1;
+            const treeX = pt.x + perpX * side * 6.5;
+            const treeZ = pt.z + perpZ * side * 6.5;
             if (Math.hypot(treeX, treeZ) < WORLD_LIMIT - 4 && !isNearSheepRaceTrackOrWindmill(treeX, treeZ)) {
                 createChoppableTree(treeX, treeZ, 1.15 + (s % 3) * 0.15, true);
             }
@@ -7376,7 +7522,8 @@
         }
 
         // MORT DU JOUEUR : Perte de tout le butin porté sur soi (sauf ce qui est dans le coffre) + écran "VOUS ÊTES MORT" en revenant à l'auberge !
-        function handlePlayerDeath() {
+        function handlePlayerDeath(customReason = null) {
+            consecutiveBeersDrunk = 0;
             if (isSheepRaceActive) {
                 stopSheepRaceAndDismount();
             }
@@ -7405,6 +7552,10 @@
 
             enterTavernZone();
 
+            const reasonEl = document.getElementById('death-reason-text');
+            if (reasonEl) {
+                reasonEl.textContent = customReason || "Vous avez perdu tout le butin que vous portiez sur vous !";
+            }
             const deathOverlay = document.getElementById('death-screen-overlay');
             if (deathOverlay) {
                 deathOverlay.style.display = 'flex';
@@ -7501,6 +7652,7 @@
 
         // Transition entre la Taverne, la Vallée Paisible, la Grotte, le Château et la Chambre de la Comtesse
         function enterForestZone(customX = 0, customZ = -56.5, customRotY = 0, customCamYaw = Math.PI) {
+            consecutiveBeersDrunk = 0;
             closeDialogue();
             if (isChestOpen) closeChestModal();
             if (isAtelierOpen) closeAtelierModal();
@@ -7601,7 +7753,7 @@
                 if (caveTrollBoss.mesh.hpBarGroup) caveTrollBoss.mesh.hpBarGroup.visible = false;
 
                 const withRoyalBoar = (caveVisitCount >= 3);
-                currentCaveWaveGoldReward = withRoyalBoar ? (180 + 150) : 180;
+                currentCaveWaveGoldReward = withRoyalBoar ? (180 + 80) : 180;
 
                 goblinBoss.alive = true;
                 goblinBoss.hp = goblinBoss.maxHp;
@@ -8647,12 +8799,14 @@
         // ==========================================
         let isDrinkingAnim = false;
         let drinkAnimTimer = 0;
+        let consecutiveBeersDrunk = 0;
         const DRINK_DURATION = 3.2;
 
         function startDrinkingBeerAnimation() {
             closeDialogue();
             isDrinkingAnim = true;
             drinkAnimTimer = 0;
+            consecutiveBeersDrunk += 1;
 
             playLoudBeerDrinkSound();
 
@@ -8660,7 +8814,7 @@
             player.group.rotation.y = Math.PI;
             playerDrinkingMug.visible = true;
 
-            // Boire une bière redonne +50 PV (et non 100 % des PV : il faut potentiellement en boire plusieurs !)
+            // Boire une bière redonne +50 PV (et non 100 % des PV : il faut potentiellement en boire plusieurs ! Attention : à la 10e d'affilée, on meurt !)
             playerHp = Math.min(playerMaxHp, playerHp + 50);
             updateHpUI();
         }
@@ -8823,6 +8977,8 @@
             player.rightArm.rotation.x = -1.35;
         }
 
+        let golbuteWinStreak = 0;
+
         function finishBeerRound() {
             beerGameState = 'result';
             verticalAimPanel.style.display = 'none';
@@ -8832,6 +8988,7 @@
             const playerWon = !fellOff && playerSlideTarget > serverSlideTarget;
 
             if (playerWon) {
+                golbuteWinStreak += 1;
                 let gain = 1;
                 if (currentBet > 0) {
                     // La mise a déjà été déduite avant de jouer -> en cas de victoire on la récupère en x2 !
@@ -8841,11 +8998,25 @@
                     playerEcus += 1; // 1 écu offert en partie gratuite pour pouvoir commencer à parier
                 }
                 updateGoldUI();
-                beerResultBanner.style.color = '#52b788';
-                beerResultBanner.textContent = currentBet > 0
-                    ? `Vous avez battu Golbute ! Mise récupérée x2 (+${gain} écus)`
-                    : `Vous avez battu Golbute le tavernier (+1 écu)`;
+
+                // 5 victoires d'affilée contre Golbute -> débloque le légendaire Gourdin de Golbute !
+                if (golbuteWinStreak >= 5 && !ownedEquipment.has('gourdin_golbute')) {
+                    ownedEquipment.add('gourdin_golbute');
+                    setPlayerLevel(3);
+                    updateWeaponInventoryStatus();
+                    playRandomHahaSound();
+                    beerResultBanner.style.color = '#ffd166';
+                    beerResultBanner.textContent = `🏆 5 VICTOIRES D'AFFILÉE ! Vous avez débloqué le Gourdin de Golbute ! (Disponible dans votre Coffre > Armes)`;
+                } else {
+                    beerResultBanner.style.color = '#52b788';
+                    const streakInfo = !ownedEquipment.has('gourdin_golbute') ? ` — Série : ${golbuteWinStreak}/5` : '';
+                    beerResultBanner.textContent = currentBet > 0
+                        ? `Vous avez battu Golbute ! Mise récupérée x2 (+${gain} écus)${streakInfo}`
+                        : `Vous avez battu Golbute le tavernier (+1 écu)${streakInfo}`;
+                }
             } else {
+                // La série de victoires retombe à 0 en cas de défaite !
+                golbuteWinStreak = 0;
                 // La mise a déjà été déduite avant la manche : pas de seconde déduction !
                 beerResultBanner.style.color = '#e63946';
                 beerResultBanner.textContent = currentBet > 0
@@ -9104,6 +9275,8 @@
         let isSheepRaceActive = false;
         let sheepRaceState = 'idle'; // 'idle' | 'countdown' | 'racing' | 'finished'
         let sheepRaceCountdownTimer = 0;
+        let currentSheepWoodBet = 0;
+        let playerStraightRunTime = 0;
         let playerSheepX = -56.2;
         let playerSheepZ = 126;
         let playerSheepYaw = 0;
@@ -9119,7 +9292,9 @@
         let shepherdSheepJumpY = 0;
         let shepherdSheepVy = 0;
         let shepherdRaceWpIdx = 1;
+        let shepherdCurveU = 0;
         let shepherdSheepCycle = 0;
+        const SHEEP_TRACK_TOTAL_LENGTH = sheepRaceCurve.getLength();
 
         function updateNextRaceGateBeacon() {
             if (!isSheepRaceActive || playerRaceWpIdx >= SHEEP_RACE_WAYPOINTS.length) {
@@ -9131,7 +9306,32 @@
             nextRaceGateBeacon.visible = true;
         }
 
-        function startSheepRaceWithShepherd() {
+        function openShepherdBetDialogue() {
+            isDialogueOpen = true;
+            dialogueSpeaker.textContent = "Le Berger de la Vallée Paisible";
+            dialogueText.textContent = `« Salut Froutraque le Truculent ! Mes béliers de compétition sont prêts pour le grand tour jusqu'à la cascade ! Combien de bois veux-tu parier ? (Ta besace : ${besaceWood} bois 🪵 — Si tu me bats, tu doubles ta mise !) »`;
+            dialogueActionsEl.style.display = 'none';
+            hideAllGolbuteSubPanels();
+            if (shepherdDialogueActionsEl) shepherdDialogueActionsEl.style.display = 'flex';
+            dialogueCloseEl.style.display = 'block';
+            dialogueBox.style.display = 'block';
+            promptEl.style.display = 'none';
+        }
+
+        function startSheepRaceWithShepherd(woodBet = 0) {
+            const bet = Math.max(0, Number(woodBet) || 0);
+            if (bet > 0 && besaceWood < bet) {
+                dialogueText.textContent = `« Tu n'as que ${besaceWood} bois dans ta besace ! Il te faut au moins ${bet} bois pour ce pari (ou tente la course libre à 0 bois). »`;
+                return;
+            }
+
+            // Déduire la mise en bois AVANT de courir (comme les écus chez Golbute) !
+            currentSheepWoodBet = bet;
+            if (currentSheepWoodBet > 0) {
+                besaceWood -= currentSheepWoodBet;
+                updateBesaceUI();
+            }
+
             closeDialogue();
             if (isFieldBowAiming) closeFieldBowAiming();
             if (isDuckHuntOpen) closeDuckHuntGame();
@@ -9139,6 +9339,7 @@
             isSheepRaceActive = true;
             sheepRaceState = 'countdown';
             sheepRaceCountdownTimer = 3.0;
+            playerStraightRunTime = 0;
 
             const startAng = Math.atan2(
                 SHEEP_RACE_WAYPOINTS[1].x - SHEEP_RACE_WAYPOINTS[0].x,
@@ -9160,6 +9361,7 @@
             shepherdSheepJumpY = 0;
             shepherdSheepVy = 0;
             shepherdRaceWpIdx = 1;
+            shepherdCurveU = 0;
             shepherdSheepCycle = 0;
 
             sheepRaceObstacles.forEach(o => { o.cooldown = 0; });
@@ -9186,6 +9388,12 @@
             document.getElementById('sheep-race-cp-ui').textContent = `0 / ${SHEEP_RACE_WAYPOINTS.length - 1}`;
             document.getElementById('sheep-race-rank-ui').textContent = '1er / 2';
             document.getElementById('sheep-race-rank-ui').style.color = '#80ed99';
+            const speedUi = document.getElementById('sheep-race-speed-ui');
+            if (speedUi) speedUi.textContent = '0 km/h';
+            const betUi = document.getElementById('sheep-race-bet-ui');
+            if (betUi) betUi.textContent = currentSheepWoodBet > 0 ? `🪵 Mise : ${currentSheepWoodBet} Bois (Gain ×2)` : '🐑 Course libre';
+            const offBadge = document.getElementById('sheep-race-offroad-badge');
+            if (offBadge) offBadge.style.display = 'none';
             document.getElementById('sheep-race-result-banner').style.display = 'none';
             const cdEl = document.getElementById('sheep-race-countdown');
             cdEl.textContent = '3';
@@ -9206,20 +9414,29 @@
             sheepRaceState = 'finished';
             nextRaceGateBeacon.visible = false;
             document.getElementById('sheep-race-countdown').style.display = 'none';
+            const offBadge = document.getElementById('sheep-race-offroad-badge');
+            if (offBadge) offBadge.style.display = 'none';
 
             const titleEl = document.getElementById('sheep-race-result-title');
             const subEl = document.getElementById('sheep-race-result-sub');
             if (playerWon) {
-                playerEcus += 50;
-                updateGoldUI();
                 playRandomHahaSound();
                 titleEl.style.color = '#80ed99';
                 titleEl.textContent = '🏆 VICTOIRE SUR LE BERGER !';
-                subEl.textContent = 'Quel coup de rein sur le bélier ! Vous remportez la Course sur Mouton et gagnez +50 Écus 🪙 !';
+                if (currentSheepWoodBet > 0) {
+                    const woodGain = currentSheepWoodBet * 2;
+                    besaceWood += woodGain;
+                    updateBesaceUI();
+                    subEl.textContent = `Quel exploit sur la piste ! Vous battez le Berger et récupérez votre mise en ×2 (+${woodGain} Bois 🪵) !`;
+                } else {
+                    subEl.textContent = 'Magnifique victoire amicale sur le Berger ! Pariez 2 ou 5 bois la prochaine fois pour doubler votre mise !';
+                }
             } else {
                 titleEl.style.color = '#ff758f';
                 titleEl.textContent = '🐑 LE BERGER A GAGNÉ !';
-                subEl.textContent = 'Le Berger et son bélier ont franchi la ligne avant vous ! Retentez en sautant bien par-dessus les obstacles !';
+                subEl.textContent = currentSheepWoodBet > 0
+                    ? `Le Berger a franchi la ligne avant vous ! Vous perdez votre mise de ${currentSheepWoodBet} Bois 🪵. Restez bien sur la terre battue et accélérez en ligne droite !`
+                    : 'Le Berger a franchi la ligne avant vous ! Restez bien sur la piste en terre battue et profitez des lignes droites pour prendre de la vitesse !';
             }
             document.getElementById('sheep-race-result-banner').style.display = 'block';
         }
@@ -9232,6 +9449,8 @@
             document.getElementById('sheep-race-hud').style.display = 'none';
             document.getElementById('sheep-race-countdown').style.display = 'none';
             document.getElementById('sheep-race-result-banner').style.display = 'none';
+            const offBadge = document.getElementById('sheep-race-offroad-badge');
+            if (offBadge) offBadge.style.display = 'none';
             controlsBoxEl.style.display = 'block';
 
             // Replacer les 2 moutons de course près de l'arche de départ et remettre le Berger et Froutraque debout à côté
@@ -9261,10 +9480,18 @@
             camYaw = player.group.rotation.y + Math.PI;
         }
 
-        document.getElementById('btn-start-sheep-race').addEventListener('click', startSheepRaceWithShepherd);
+        document.querySelectorAll('.shepherd-bet-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const woodBet = parseInt(btn.getAttribute('data-wood-bet'), 10) || 0;
+                startSheepRaceWithShepherd(woodBet);
+            });
+        });
         document.getElementById('btn-quit-sheep-race').addEventListener('click', stopSheepRaceAndDismount);
         document.getElementById('btn-finish-sheep-race').addEventListener('click', stopSheepRaceAndDismount);
-        document.getElementById('btn-replay-sheep-race').addEventListener('click', startSheepRaceWithShepherd);
+        document.getElementById('btn-replay-sheep-race').addEventListener('click', () => {
+            stopSheepRaceAndDismount();
+            openShepherdBetDialogue();
+        });
 
         function openGolbuteBetMenu() {
             isDialogueOpen = true;
@@ -9300,15 +9527,100 @@
             dialogueText.textContent = `« Voyons ce que tu as dans ta besace : ${besaceDucks} canard(s), ${besaceMeat} sanglier(s), ${besaceRedMeat} sanglier(s) énervé(s) et ${besaceRoyalMeat} sanglier(s) royal/royaux. Vends-moi tes prises à l'unité ! »`;
         });
 
-        document.getElementById('btn-tab-quests').addEventListener('click', () => {
-            hideAllGolbuteSubPanels();
-            questsPanelEl.style.display = 'flex';
-            dialogueText.textContent = "« Voici le registre des quêtes du village de Clairval : »";
-        });
+        // NOTIFICATION FLOTTANTE (QUÊTES, SANGLIERS NARGUÉS, CHIENCHIEN)
+        let questToastTimeout = null;
+        function showQuestToast(msg, durationMs = 3400) {
+            const el = document.getElementById('quest-toast-banner');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = 'block';
+            if (questToastTimeout) clearTimeout(questToastTimeout);
+            questToastTimeout = setTimeout(() => {
+                el.style.display = 'none';
+            }, durationMs);
+        }
+
+        // QUÊTE DE GWENDOLINE : NARGUER UN SANGLIER (Crier 3 fois avec [C] à côté d'un sanglier)
+        let boarTauntCount = 0;
+        const BOAR_TAUNT_TARGET = 3;
+        let isBoarTauntQuestCompleted = false;
+
+        function renderGwendolineQuestsPanel() {
+            const container = document.getElementById('quests-list-container');
+            if (!container) return;
+            const statusHtml = isBoarTauntQuestCompleted
+                ? `<span style="color:#80ed99; font-weight:700;">✓ Terminée (3/3) !</span>`
+                : `<span style="color:#ffd166; font-weight:700;">${boarTauntCount} / ${BOAR_TAUNT_TARGET}</span>`;
+            container.innerHTML = `
+                <div class="trade-row" style="align-items:center; gap:12px;">
+                    <div style="text-align:left;">
+                        <div style="color:#ffd166; font-weight:700;">🗣️ Narguer un sanglier</div>
+                        <div style="font-size:0.83rem; color:#d6c3a5;">Criez avec la touche <strong>[C]</strong> 3 fois à côté d'un sanglier sauvage dans la vallée.</div>
+                    </div>
+                    <div style="white-space:nowrap;">${statusHtml}</div>
+                </div>`;
+        }
+
+        function tryTauntNearbyBoar() {
+            if (currentZone !== 'forest' || isBoarTauntQuestCompleted || isSheepRaceActive) return;
+            const px = player.group.position.x;
+            const pz = player.group.position.z;
+            let nearLivingBoar = false;
+            for (const b of wildBoars) {
+                if (!b.alive) continue;
+                if (Math.hypot(b.group.position.x - px, b.group.position.z - pz) < 16.0) {
+                    nearLivingBoar = true;
+                    break;
+                }
+            }
+            if (nearLivingBoar) {
+                boarTauntCount = Math.min(BOAR_TAUNT_TARGET, boarTauntCount + 1);
+                if (boarTauntCount >= BOAR_TAUNT_TARGET) {
+                    isBoarTauntQuestCompleted = true;
+                    playerEcus += 25;
+                    updateGoldUI();
+                    showQuestToast(`🏆 Quête terminée : Narguer un sanglier (3/3) ! +25 Écus 🪙`, 4500);
+                } else {
+                    showQuestToast(`🗣️ Sanglier nargué ! (${boarTauntCount} / ${BOAR_TAUNT_TARGET})`, 2500);
+                }
+            }
+        }
+
+        // CHIENCHIEN DE L'AUBERGE (8 caresses au total -> apprivoisé et nous suit partout dans l'auberge !)
+        let dogPetCount = 0;
+        let isDogTamed = false;
+        let dogHappyJumpTimer = 0;
+        let dogWalkCycle = 0;
+
+        function petTavernDog() {
+            dogHappyJumpTimer = 0.9;
+            if (!isDogTamed) {
+                dogPetCount += 1;
+                if (dogPetCount >= 8) {
+                    isDogTamed = true;
+                    showQuestToast("🐶❤️ Chienchien apprivoisé (8/8) ! Il vous suit désormais partout dans l'auberge !", 4500);
+                } else {
+                    showQuestToast(`🐶 Wouf ! Le chienchien adore vos caresses ! (${dogPetCount} / 8)`, 2200);
+                }
+            } else {
+                showQuestToast("🐶❤️ Wouf ! Votre chienchien fidèle remue la queue de bonheur !", 2200);
+            }
+        }
+
+        // Dialogues aléatoires de Gwendoline la Ménestrelle
+        const gwendolineRandomDialogues = [
+            "« Ne bois surtout pas plus de 9 bières d'un coup, à la 10e tu meurs ! »",
+            "« Si tu bats Golbute au curling 5 fois d'affilée, la légende raconte qu'il t'offre son gourdin ! »",
+            "« Méfie-toi de Golbute au curling, c'est un roublard ! »",
+            "« Envie d'une quête héroïque ou d'un nouvel air à la mandoline, Froutraque le Truculent ? »"
+        ];
 
         document.getElementById('btn-gwendoline-quests').addEventListener('click', () => {
+            renderGwendolineQuestsPanel();
             questsPanelEl.style.display = 'flex';
-            dialogueText.textContent = "« J'aurai bientôt des ballades et des quêtes à te confier, Froutraque le Truculent ! »";
+            dialogueText.textContent = isBoarTauntQuestCompleted
+                ? "« Bravo Froutraque le Truculent ! Tu as accompli ma quête de bravoure face aux sangliers ! »"
+                : "« Voici ma quête du moment, Froutraque le Truculent ! Oseras-tu narguer un sanglier ? »";
         });
 
         // SYSTÈME AUDIO DE GWENDOLINE : Les 5 musiques locales du dossier (Musique1.mp3 à Musique5.mp3) avec enchaînement automatique !
@@ -9413,10 +9725,10 @@
                 return;
             }
             besaceRedMeat -= 1;
-            playerEcus += 50;
+            playerEcus += 30;
             updateBesaceUI();
             updateGoldUI();
-            dialogueText.textContent = `« Belle bête ! +50 Or 🪙 pour 1 Sanglier énervé ! (Il t'en reste ${besaceRedMeat} dans ta besace.) »`;
+            dialogueText.textContent = `« Belle bête ! +30 Or 🪙 pour 1 Sanglier énervé ! (Il t'en reste ${besaceRedMeat} dans ta besace.) »`;
         });
 
         document.getElementById('btn-sell-royalboar-1').addEventListener('click', () => {
@@ -9425,10 +9737,10 @@
                 return;
             }
             besaceRoyalMeat -= 1;
-            playerEcus += 150;
+            playerEcus += 80;
             updateBesaceUI();
             updateGoldUI();
-            dialogueText.textContent = `« Par tous les saints, un Sanglier royal ! Voici +150 Or 🪙 ! (Il t'en reste ${besaceRoyalMeat} dans ta besace.) »`;
+            dialogueText.textContent = `« Par tous les saints, un Sanglier royal ! Voici +80 Or 🪙 ! (Il t'en reste ${besaceRoyalMeat} dans ta besace.) »`;
         });
 
         document.querySelectorAll('.bet-start-btn').forEach(btn => {
@@ -9991,7 +10303,7 @@
                 treeHudTimer = 4.0;
 
                 const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
-                if (hudTitleSpan) hudTitleSpan.textContent = (closestTree.woodYield > 1) ? "🌲 Grand Arbre (+2 Bois)" : "🌲 Arbre de la Vallée";
+                if (hudTitleSpan) hudTitleSpan.textContent = "🌲 Arbre de la Vallée";
                 document.getElementById('boar-hp-text').textContent = `${closestTree.hp} / ${closestTree.maxHp} PV`;
                 const hpBarEl = document.getElementById('boar-hp-bar');
                 hpBarEl.style.background = 'linear-gradient(90deg, #2d6a4f, #52b788)';
@@ -10125,6 +10437,7 @@
             }
             if (k === 'c' && !isDialogueOpen && !isChestOpen && !isAtelierOpen && !isDrinkingAnim) {
                 playRandomHahaSound();
+                tryTauntNearbyBoar();
                 return;
             }
             if (k === 'e' && !isDrinkingAnim) {
@@ -10256,10 +10569,13 @@
                     pickupBookcaseGrimoire();
                 } else if (activeInteractable.type === "tavern_wood_stash") {
                     pickupTavernWoodStash();
+                } else if (activeInteractable.type === "tavern_dog") {
+                    petTavernDog();
                 } else if (activeInteractable.type === "gwendoline") {
                     isDialogueOpen = true;
                     dialogueSpeaker.textContent = activeInteractable.name;
-                    dialogueText.textContent = activeInteractable.dialogues[0];
+                    const rndLine = gwendolineRandomDialogues[Math.floor(Math.random() * gwendolineRandomDialogues.length)];
+                    dialogueText.textContent = rndLine;
                     dialogueActionsEl.style.display = 'none';
                     hideAllGolbuteSubPanels();
                     gwendolineActionsEl.style.display = 'flex';
@@ -10271,7 +10587,18 @@
                 } else if (activeInteractable.type === "test_chest_outside") {
                     openTestChestFrontOfTavern();
                 } else if (activeInteractable.type === "waterfall_cave") {
-                    enterCaveZone();
+                    if (playerLevel < 5) {
+                        isDialogueOpen = true;
+                        dialogueSpeaker.textContent = "Grotte de la Grande Cascade";
+                        dialogueText.textContent = `« Un frisson glacial émane de ce passage obscur sous la cascade... Vous n'êtes que Niveau ${playerLevel} : il vous faut atteindre au moins le Niveau 5 avant d'oser pénétrer dans les profondeurs de la Grotte ! »`;
+                        dialogueActionsEl.style.display = 'none';
+                        hideAllGolbuteSubPanels();
+                        dialogueCloseEl.style.display = 'block';
+                        dialogueBox.style.display = 'block';
+                        promptEl.style.display = 'none';
+                    } else {
+                        enterCaveZone();
+                    }
                 } else if (activeInteractable.type === "exit_cave_waterfall") {
                     exitCaveToWaterfall();
                 } else if (activeInteractable.type === "cave_reward_chest") {
@@ -10318,15 +10645,7 @@
                         openDuckHuntGame();
                     }
                 } else if (activeInteractable.type === "shepherd") {
-                    isDialogueOpen = true;
-                    dialogueSpeaker.textContent = activeInteractable.name;
-                    dialogueText.textContent = activeInteractable.dialogues[0];
-                    dialogueActionsEl.style.display = 'none';
-                    hideAllGolbuteSubPanels();
-                    if (shepherdDialogueActionsEl) shepherdDialogueActionsEl.style.display = 'flex';
-                    dialogueCloseEl.style.display = 'block';
-                    dialogueBox.style.display = 'block';
-                    promptEl.style.display = 'none';
+                    openShepherdBetDialogue();
                 } else if (activeInteractable.type === "castle_drawbridge") {
                     if (!isDrawbridgeOpen && playerLevel >= 2) {
                         isDrawbridgeOpen = true;
@@ -10443,14 +10762,19 @@
         let regenTimer = 0;
         let regenCarry = 0;
 
-        // Interactable persistant du Vieux du Puy du Fou avec ses 2 répliques possibles !
+        // Interactable persistant du Fou du Puit avec ses 7 tirades cultes !
         const puyDuFouNpcInteractable = {
             type: 'npc',
-            name: 'Le Vieux du Puy du Fou',
-            prompt: 'Parler au Vieux du Puy du Fou',
+            name: 'Le Fou du Puit',
+            prompt: 'Parler au Fou du Puit',
             dialogues: [
-                "« Dans 500 ans il y aura un data center ici, et les jeunes n'auront plus de retraites. »",
-                "« Les sangliers me parlent parfois. »"
+                "« Dans 500 ans il y aura un data center ici. »",
+                "« Les sangliers me parlent parfois. »",
+                "« Boire une bière ça revitalise ! »",
+                "« Je pense sincèrement que c'est la terre qui tourne autour du soleil, pas l'inverse. »",
+                "« Deux fois c'est sans compter comme si tu prends pas. »",
+                "« Les Pfas, dans 20-30 ans y'en aura + ! »",
+                "« Sache que si la pluie vient alors fais en sans être le mauvais coup. »"
             ],
             index: 0
         };
@@ -10564,6 +10888,11 @@
                     player.headGroup.rotation.x = 0;
                     stopLoudBeerDrinkSound();
                     playRandomBurpSound();
+
+                    // Attention au conseil de Gwendoline : à la 10e bière d'affilée, on meurt !
+                    if (consecutiveBeersDrunk >= 10) {
+                        handlePlayerDeath("Vous avez bu 10 bières d'affilée ! Gwendoline vous avait pourtant prévenu... 🍺💀");
+                    }
                 }
             }
 
@@ -10816,7 +11145,7 @@
                             tree.shakeTimer = 0.35;
                             treeHudTimer = 4.0;
                             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
-                            if (hudTitleSpan) hudTitleSpan.textContent = (tree.woodYield > 1) ? "🌲 Grand Arbre (+2 Bois)" : "🌲 Arbre de la Vallée";
+                            if (hudTitleSpan) hudTitleSpan.textContent = "🌲 Arbre de la Vallée";
                             document.getElementById('boar-hp-text').textContent = `${tree.hp} / ${tree.maxHp} PV`;
                             const hpBarEl = document.getElementById('boar-hp-bar');
                             hpBarEl.style.background = 'linear-gradient(90deg, #2d6a4f, #52b788)';
@@ -10900,6 +11229,53 @@
                 patron.headGroup.rotation.z = Math.sin(elapsed * 2.8) * 0.08;
                 patron.rightArm.rotation.x = -0.88 + Math.sin(elapsed * 9.5) * 0.22;
                 patron.rightArm.rotation.z = 0.25 + Math.cos(elapsed * 9.5) * 0.08;
+
+                // Animation du Chienchien de l'Auberge (remue la queue, sautille quand on le caresse, et nous suit partout une fois apprivoisé à 8 caresses !)
+                const wagSpeed = (dogHappyJumpTimer > 0) ? 26 : (isDogTamed ? 14 : 7.5);
+                tavernDog.tailPivot.rotation.z = Math.sin(elapsed * wagSpeed) * 0.55;
+                if (dogHappyJumpTimer > 0) {
+                    dogHappyJumpTimer = Math.max(0, dogHappyJumpTimer - dt);
+                    tavernDog.group.position.y = Math.abs(Math.sin(dogHappyJumpTimer * 18)) * 0.32;
+                } else {
+                    tavernDog.group.position.y = 0;
+                }
+
+                const dogDx = player.group.position.x - tavernDog.group.position.x;
+                const dogDz = player.group.position.z - tavernDog.group.position.z;
+                const dogDist = Math.hypot(dogDx, dogDz);
+                const dogTargetYaw = Math.atan2(dogDx, dogDz);
+
+                if (isDogTamed && !isBeerGameOpen && dogDist > 2.05) {
+                    const dogSpeed = Math.min(4.8, 2.4 + (dogDist - 2.0) * 1.2);
+                    const stepX = (dogDx / dogDist) * dogSpeed * dt;
+                    const stepZ = (dogDz / dogDist) * dogSpeed * dt;
+                    const dnx = Math.max(-ROOM_W / 2 + 1.0, Math.min(ROOM_W / 2 - 1.0, tavernDog.group.position.x + stepX));
+                    const dnz = Math.max(-ROOM_D / 2 + 1.0, Math.min(ROOM_D / 2 - 1.0, tavernDog.group.position.z + stepZ));
+                    tavernDog.group.position.x = dnx;
+                    tavernDog.group.position.z = dnz;
+
+                    let dDiff = dogTargetYaw - tavernDog.group.rotation.y;
+                    while (dDiff < -Math.PI) dDiff += Math.PI * 2;
+                    while (dDiff > Math.PI) dDiff -= Math.PI * 2;
+                    tavernDog.group.rotation.y += dDiff * Math.min(1, dt * 8);
+
+                    dogWalkCycle += dt * 15;
+                    const dSw = Math.sin(dogWalkCycle) * 0.55;
+                    tavernDog.legs[0].rotation.x = dSw;
+                    tavernDog.legs[1].rotation.x = -dSw;
+                    tavernDog.legs[2].rotation.x = -dSw;
+                    tavernDog.legs[3].rotation.x = dSw;
+                    tavernDog.headGroup.rotation.y = Math.sin(dogWalkCycle * 0.5) * 0.12;
+                } else {
+                    tavernDog.legs.forEach(l => { l.rotation.x *= 0.82; });
+                    if (dogDist < 4.5) {
+                        let dDiff = dogTargetYaw - tavernDog.group.rotation.y;
+                        while (dDiff < -Math.PI) dDiff += Math.PI * 2;
+                        while (dDiff > Math.PI) dDiff -= Math.PI * 2;
+                        tavernDog.group.rotation.y += dDiff * Math.min(1, dt * 4);
+                    }
+                    tavernDog.headGroup.rotation.z = Math.sin(elapsed * 2.2) * 0.08;
+                }
             } else if (currentZone === 'cave') {
                 // DANS LA GROTTE SOUS LA GRANDE CASCADE (~3x LA TAILLE DE L'AUBERGE : GOBELIN PLUS RAPIDE, SANGLIER ROYAL, TROLL & COFFRE DE BUTIN) :
                 caveLights.forEach((cl, idx) => {
@@ -11367,10 +11743,13 @@
 
                 for (const cl of skyClouds) {
                     cl.group.position.x += cl.speed * dt;
-                    if (cl.group.position.x > 195) {
-                        cl.group.position.x = -195;
+                    if (cl.group.position.x > 340) {
+                        cl.group.position.x = -340;
                     }
                 }
+
+                // Légère ondulation de l'eau bleue dans le Puit du Fou !
+                wellWaterSurface.position.y = 0.86 + Math.sin(elapsed * 2.6) * 0.015;
 
                 // Animation de l'eau qui tombe le long de la Grande Cascade derrière la grange
                 for (const st of waterfallStreams) {
@@ -11435,6 +11814,11 @@
                 }
 
                 const isNearPuyDuFou = Math.hypot(px - PUY_X, pz - PUY_Z) < 22.0;
+                const locTitleEl = document.getElementById('location-title');
+                const desiredOutdoorTitle = isNearPuyDuFou ? "Puit du Fou" : "La Vallée Paisible";
+                if (locTitleEl && locTitleEl.textContent !== desiredOutdoorTitle) {
+                    locTitleEl.textContent = desiredOutdoorTitle;
+                }
 
                 for (const boar of wildBoars) {
                     // Orienter la barre de vie flottante au-dessus du sanglier face à la caméra !
@@ -11673,16 +12057,50 @@
                             if (obs.cooldown > 0) obs.cooldown = Math.max(0, obs.cooldown - dt);
                         }
 
-                        // A. Contrôles & physique du mouton de Froutraque
-                        if (keys['arrowleft']) playerSheepYaw += 2.35 * dt;
-                        if (keys['arrowright']) playerSheepYaw -= 2.35 * dt;
+                        // A. Contrôles & physique du mouton de Froutraque (accélération progressive en ligne droite + ralentissement hors-piste dans l'herbe !)
+                        const distToTrack = getDistanceToRaceTrack(playerSheepX, playerSheepZ);
+                        const isOffRoad = distToTrack > 3.35;
+                        const offBadge = document.getElementById('sheep-race-offroad-badge');
+                        if (offBadge) offBadge.style.display = isOffRoad ? 'block' : 'none';
+
+                        const isSteering = Boolean(keys['arrowleft'] || keys['arrowright']);
+                        if (keys['arrowup'] && !isSteering && !isOffRoad) {
+                            // Plus on va tout droit sur le chemin, plus on gagne de vitesse !
+                            playerStraightRunTime = Math.min(4.5, playerStraightRunTime + dt);
+                        } else if (isSteering) {
+                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.2);
+                        } else {
+                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 4.2);
+                        }
+
+                        // À haute vitesse le virage est un peu plus large : il faut doser ou ralentir avant les courbes !
+                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 15.0) / 12.5));
+                        const turnRate = 2.45 - highSpeedRatio * 0.78;
+                        if (keys['arrowleft']) playerSheepYaw += turnRate * dt;
+                        if (keys['arrowright']) playerSheepYaw -= turnRate * dt;
+
+                        const straightBonusSpeed = (playerStraightRunTime / 4.5) * 10.5;
+                        const targetTopSpeed = isOffRoad ? 11.2 : (17.0 + straightBonusSpeed);
 
                         if (keys['arrowup']) {
-                            playerSheepSpeed = Math.min(19.0, playerSheepSpeed + 18.0 * dt);
+                            if (playerSheepSpeed < targetTopSpeed) {
+                                const accelRate = isOffRoad ? 9.0 : (14.5 + (playerStraightRunTime > 0.6 ? 3.5 : 0));
+                                playerSheepSpeed = Math.min(targetTopSpeed, playerSheepSpeed + accelRate * dt);
+                            } else {
+                                // Ralentissement progressif quand on sort dans l'herbe ou qu'on tourne à fond
+                                playerSheepSpeed = Math.max(targetTopSpeed, playerSheepSpeed - (isOffRoad ? 19.0 : 8.5) * dt);
+                            }
                         } else if (keys['arrowdown']) {
-                            playerSheepSpeed = Math.max(0, playerSheepSpeed - 22.0 * dt);
+                            playerSheepSpeed = Math.max(0, playerSheepSpeed - 24.0 * dt);
                         } else {
-                            playerSheepSpeed = Math.max(0, playerSheepSpeed - 7.5 * dt);
+                            playerSheepSpeed = Math.max(0, playerSheepSpeed - (isOffRoad ? 14.0 : 8.0) * dt);
+                        }
+
+                        const speedUi = document.getElementById('sheep-race-speed-ui');
+                        if (speedUi) {
+                            const kmh = Math.round(playerSheepSpeed * 3.6);
+                            speedUi.textContent = `${kmh} km/h`;
+                            speedUi.style.color = isOffRoad ? '#ff758f' : (kmh >= 75 ? '#80ed99' : '#ffd166');
                         }
 
                         // Saut par-dessus les obstacles (Espace)
@@ -11705,6 +12123,7 @@
                             nextPX *= clampRatio;
                             nextPZ *= clampRatio;
                             playerSheepSpeed = Math.min(playerSheepSpeed, 8.0);
+                            playerStraightRunTime = 0;
                         }
 
                         // Collision / rebond doux sur les troncs d'arbres du slalom
@@ -11718,6 +12137,7 @@
                                 nextPX = tree.x + pushX * (minR + 0.15);
                                 nextPZ = tree.z + pushZ * (minR + 0.15);
                                 playerSheepSpeed = Math.min(playerSheepSpeed, 5.2);
+                                playerStraightRunTime = 0;
                                 impactCameraShake = Math.max(impactCameraShake, 0.18);
                             }
                         }
@@ -11725,21 +12145,22 @@
                         playerSheepX = nextPX;
                         playerSheepZ = nextPZ;
 
-                        // Collision avec les 12 obstacles (haies, bottes de paille, troncs) si on ne saute pas assez haut !
+                        // Collision avec les 14 obstacles (haies, bottes de paille, troncs) si on ne saute pas assez haut !
                         for (const obs of sheepRaceObstacles) {
                             if (obs.cooldown > 0) continue;
-                            if (Math.hypot(playerSheepX - obs.x, playerSheepZ - obs.z) < 2.15) {
+                            if (Math.hypot(playerSheepX - obs.x, playerSheepZ - obs.z) < 2.25) {
                                 if (playerSheepJumpY < 0.72) {
-                                    playerSheepSpeed = Math.min(playerSheepSpeed, 4.0);
+                                    playerSheepSpeed = Math.min(playerSheepSpeed, 4.2);
+                                    playerStraightRunTime = 0;
                                     impactCameraShake = 0.35;
                                     obs.cooldown = 1.2;
                                 }
                             }
                         }
 
-                        // Validation de l'étape courante (balise dorée)
+                        // Validation PRÉCISE de l'étape courante (il faut vraiment passer entre/très près des fanions !)
                         const pTargetWp = SHEEP_RACE_WAYPOINTS[playerRaceWpIdx];
-                        if (pTargetWp && Math.hypot(playerSheepX - pTargetWp.x, playerSheepZ - pTargetWp.z) < 11.5) {
+                        if (pTargetWp && Math.hypot(playerSheepX - pTargetWp.x, playerSheepZ - pTargetWp.z) < 4.9) {
                             playerRaceWpIdx += 1;
                             const passedCount = Math.min(playerRaceWpIdx - 1, SHEEP_RACE_WAYPOINTS.length - 1);
                             document.getElementById('sheep-race-cp-ui').textContent = `${passedCount} / ${SHEEP_RACE_WAYPOINTS.length - 1}`;
@@ -11749,44 +12170,42 @@
                             }
                         }
 
-                        // B. IA du Mouton du Berger (suit le parcours en slalomant et saute les obstacles !)
+                        // B. IA du Mouton du Berger (PLUS FORT : suit précisément la piste à ~19.6 m/s et saute les obstacles !)
                         if (sheepRaceState === 'racing') {
-                            const sTargetWp = SHEEP_RACE_WAYPOINTS[shepherdRaceWpIdx];
-                            if (sTargetWp) {
-                                const desiredShepYaw = Math.atan2(sTargetWp.x - shepherdSheepX, sTargetWp.z - shepherdSheepZ);
-                                let sDiff = desiredShepYaw - shepherdSheepYaw;
-                                while (sDiff < -Math.PI) sDiff += Math.PI * 2;
-                                while (sDiff > Math.PI) sDiff -= Math.PI * 2;
-                                shepherdSheepYaw += sDiff * Math.min(1, dt * 4.8);
+                            const shepSpeed = 19.6 + Math.sin(elapsed * 1.45) * 1.35;
+                            shepherdCurveU = Math.min(1.0, shepherdCurveU + (shepSpeed * dt) / SHEEP_TRACK_TOTAL_LENGTH);
+                            const shepPt = sheepRaceCurve.getPointAt(shepherdCurveU);
+                            const shepTan = sheepRaceCurve.getTangentAt(shepherdCurveU);
+                            shepherdSheepX = shepPt.x;
+                            shepherdSheepZ = shepPt.z;
+                            shepherdSheepYaw = Math.atan2(shepTan.x, shepTan.z);
 
-                                const shepSpeed = 15.2 + Math.sin(elapsed * 1.35) * 1.1;
-                                shepherdSheepX += Math.sin(shepherdSheepYaw) * shepSpeed * dt;
-                                shepherdSheepZ += Math.cos(shepherdSheepYaw) * shepSpeed * dt;
+                            // Mettre à jour l'étape du Berger pour le classement en direct
+                            const sWp = SHEEP_RACE_WAYPOINTS[shepherdRaceWpIdx];
+                            if (sWp && Math.hypot(shepherdSheepX - sWp.x, shepherdSheepZ - sWp.z) < 6.5) {
+                                shepherdRaceWpIdx = Math.min(SHEEP_RACE_WAYPOINTS.length, shepherdRaceWpIdx + 1);
+                            }
 
-                                // Le Berger fait sauter son mouton automatiquement devant chaque obstacle
-                                if (shepherdSheepJumpY <= 0.05) {
-                                    for (const obs of sheepRaceObstacles) {
-                                        if (Math.hypot(shepherdSheepX - obs.x, shepherdSheepZ - obs.z) < 4.4) {
-                                            shepherdSheepVy = 9.4;
-                                            break;
-                                        }
+                            // Le Berger fait sauter son mouton automatiquement devant chaque obstacle
+                            if (shepherdSheepJumpY <= 0.05) {
+                                for (const obs of sheepRaceObstacles) {
+                                    if (Math.hypot(shepherdSheepX - obs.x, shepherdSheepZ - obs.z) < 4.6) {
+                                        shepherdSheepVy = 9.6;
+                                        break;
                                     }
                                 }
-                                if (shepherdSheepJumpY > 0 || shepherdSheepVy > 0) {
-                                    shepherdSheepVy -= 24.0 * dt;
-                                    shepherdSheepJumpY += shepherdSheepVy * dt;
-                                    if (shepherdSheepJumpY <= 0) {
-                                        shepherdSheepJumpY = 0;
-                                        shepherdSheepVy = 0;
-                                    }
+                            }
+                            if (shepherdSheepJumpY > 0 || shepherdSheepVy > 0) {
+                                shepherdSheepVy -= 24.0 * dt;
+                                shepherdSheepJumpY += shepherdSheepVy * dt;
+                                if (shepherdSheepJumpY <= 0) {
+                                    shepherdSheepJumpY = 0;
+                                    shepherdSheepVy = 0;
                                 }
+                            }
 
-                                if (Math.hypot(shepherdSheepX - sTargetWp.x, shepherdSheepZ - sTargetWp.z) < 7.8) {
-                                    shepherdRaceWpIdx += 1;
-                                    if (shepherdRaceWpIdx >= SHEEP_RACE_WAYPOINTS.length) {
-                                        finishSheepRace(false);
-                                    }
-                                }
+                            if (shepherdCurveU >= 0.998) {
+                                finishSheepRace(false);
                             }
                         }
 
@@ -11990,6 +12409,16 @@
                         break;
                     }
                 }
+                // Interaction dynamique avec le Chienchien de l'auberge (même quand il nous suit !)
+                if (!activeInteractable && Math.hypot(player.group.position.x - tavernDog.group.position.x, player.group.position.z - tavernDog.group.position.z) <= 2.35) {
+                    activeInteractable = {
+                        type: 'tavern_dog',
+                        name: 'Chienchien de l\'Auberge',
+                        prompt: isDogTamed
+                            ? 'Caresser votre chienchien fidèle 🐶❤️'
+                            : `Caresser le chienchien 🐶 (${dogPetCount}/8)`
+                    };
+                }
             } else if (currentZone === 'cave' && !isFieldBowAiming) {
                 const px = player.group.position.x;
                 const pz = player.group.position.z;
@@ -12103,7 +12532,9 @@
                     activeInteractable = {
                         type: 'waterfall_cave',
                         name: 'Grotte de la Grande Cascade',
-                        prompt: 'Entrer dans la Grotte sous la Cascade'
+                        prompt: playerLevel >= 5
+                            ? 'Entrer dans la Grotte sous la Cascade'
+                            : `Entrer dans la Grotte sous la Cascade (Niveau 5 requis — Votre niveau : ${playerLevel})`
                     };
                 } else if (isDrawbridgeOpen && Math.hypot(px - CASTLE_X, pz - 175) < 9.5) {
                     activeInteractable = {
