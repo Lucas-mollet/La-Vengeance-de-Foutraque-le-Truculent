@@ -1383,6 +1383,35 @@
             text-align: right;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
         }
+
+        /* CURSEUR SOURIS VIRTUEL CONTRÔLÉ AU JOYSTICK MANETTE PS4 DANS LES MENUS */
+        #gamepad-cursor {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 3px solid #ffd166;
+            background: rgba(255, 209, 102, 0.28);
+            box-shadow: 0 0 14px rgba(255, 209, 102, 0.9), inset 0 0 6px #fff;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        #gamepad-cursor::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fff;
+            transform: translate(-50%, -50%);
+        }
     </style>
 </head>
 <body>
@@ -1799,7 +1828,7 @@
                 <div id="grimoire-chest-subpanel" style="display:none; margin-top: 12px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(36, 22, 11, 0.9); border:1px solid #c59b27; border-radius:7px; padding:10px 14px; margin-bottom:10px;">
                         <div>
-                            <div style="font-family:'Cinzel',serif; color:#ffd166; font-size:0.95rem;">📕 Mon Grimoire Personnel</div>
+                            <div style="font-family:'Cinzel',serif; color:#ffd166; font-size:0.95rem;"><svg style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;" viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="2" fill="#6b3e1e" stroke="#d4a238" stroke-width="1.8"/><rect x="6" y="2" width="2.5" height="20" fill="#4a2810"/><path d="M11 8H17M11 12H17" stroke="#ffd166" stroke-width="1.5"/></svg>Mon Grimoire Personnel</div>
                             <div style="font-size:0.84rem; color:#d6c3a5;" id="personal-grimoire-subtext">Recueil personnel de vocabulaire (Vide pour le moment)</div>
                         </div>
                         <button class="action-btn" id="btn-open-personal-grimoire" style="padding:6px 13px; font-size:0.83rem;">Consulter</button>
@@ -1809,7 +1838,7 @@
                         Votre Grimoire personnel ne contient encore aucun mot répertorié pour le moment.
                     </div>
 
-                    <div style="font-family:'Cinzel',serif; color:#f4d58d; font-size:0.9rem; margin-top:8px;">📚 Grimoires collectés dans le monde :</div>
+                    <div style="font-family:'Cinzel',serif; color:#f4d58d; font-size:0.9rem; margin-top:8px;"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:5px;" viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="2" fill="#6b3e1e" stroke="#d4a238" stroke-width="1.8"/><rect x="6" y="2" width="2.5" height="20" fill="#4a2810"/></svg>Grimoires collectés dans le monde :</div>
                     <div id="collected-grimoires-container"></div>
                 </div>
             </div>
@@ -1832,7 +1861,7 @@
 
                 <div style="width:100%; background:rgba(16, 9, 4, 0.9); border:1px solid #d4a238; border-radius:8px; padding:12px 14px;">
                     <div style="display:flex; justify-content:space-between; font-family:'Cinzel',serif; font-size:0.86rem; color:#ffd166; margin-bottom:7px;">
-                        <span id="vocab-learning-label">📖 Apprentissage de vocabulaire...</span>
+                        <span id="vocab-learning-label">Apprentissage de vocabulaire...</span>
                         <span id="vocab-learning-pct">0%</span>
                     </div>
                     <div class="bar-bg" style="height:13px;">
@@ -1846,7 +1875,7 @@
         <div id="open-grimoire-book-modal">
             <div class="open-book-wrapper">
                 <div class="open-book-top-bar">
-                    <span style="font-size:1.15rem; font-weight:700;">📖 Mon Grimoire Personnel — Recueil de Vocabulaire</span>
+                    <span style="font-size:1.15rem; font-weight:700;"><svg style="width:18px;height:18px;vertical-align:-3px;margin-right:6px;" viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="2" fill="#6b3e1e" stroke="#ffd166" stroke-width="1.8"/><rect x="6" y="2" width="2.5" height="20" fill="#4a2810"/><path d="M11 8H17M11 12H17" stroke="#ffd166" stroke-width="1.5"/></svg>Mon Grimoire Personnel — Recueil de Vocabulaire</span>
                     <button class="close-btn" id="btn-close-open-grimoire">Refermer le Grimoire [Échap]</button>
                 </div>
 
@@ -1971,8 +2000,28 @@
             <div id="chest-loot-cards"></div>
         </div>
 
+        <!-- CURSEUR VIRTUEL CONTRÔLÉ AU JOYSTICK MANETTE PS4 DANS LES MENUS -->
+        <div id="gamepad-cursor"></div>
+
         <!-- ========================================================== -->
-        <!-- ENCART D'INTRODUCTION DU JEU — MODIFIEZ VOTRE TEXTE ICI !  -->
+        <!-- Bien le bonjour ! 
+
+            Vous vous prénomez hector le gueux et êtes un fier paysant (fier mais pauvre). Vous êtes célibataire et n'avez pour vous que quelques terres et quelques bêtes.
+            Dans votre compté, vous êtes assujettis à un jeune couple de nobles (quelque peu dérangés paraît t'il) du château (un héritier et une femme de lettres myope).
+
+            D'ordinaire vous ne croisez ces deux tordus qu à la fin de chaque mois pour la redevance de vos taxes, mais il se trouve qu'hier, une visite de leur terres vous a mis sur leur chemin. 
+            Vous ne vous courbez pas devant eux car vous êtes chez vous, ce qui choque et révolte madame. Elle vous humilie alors sous un torrent d'insultes et demande à son mari de vous corriger. 
+            Armé, il vous roue de coup et vous laisse pour mort.
+            Vous survivez avec de la chance. Il se trouve que vous êtes rancunier, et plus remonté que jamais. 
+            Vous planifiez alors votre vengeance : tuer monsieur, et culbuter madame.
+            
+            Tuer le compte : forgez vous des armes pour le défier en duel 
+            Bourrer la comptesse : malheureusement vous avez trois mots de vocabulaire, et pour cette tâche, il va falloir ruser : 
+            récupérez les Grimoires que vous trouverez pour noter de nouveaux mots dans le votre. Il vous faudra les connaître pour espérer la séduire.
+
+            En attendant d'assouvir votre vengeance, vous logez chez votre ami Golbute, qui tient une taverne.
+
+            (ce jeu est jouable avec une manette de play) -->
         <!-- ========================================================== -->
         <div id="intro-story-overlay">
             <div class="intro-story-card">
@@ -3219,7 +3268,8 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                 playerEquippedClub.add(sGroup);
             } else if (weaponId === 'hache_sanglante' || weaponId === 'hache_ich' || weaponId === 'hache_lumiere') {
                 const aGroup = new THREE.Group();
-                let bladeColor = 0xb10f1e, edgeColor = 0xff4d6d, emissiveColor = 0x640d14, gemColor = 0xff0a54;
+                // Hache sanglante : rouge sang profond (pas rose !) et plus compacte !
+                let bladeColor = 0x8b0000, edgeColor = 0xc80000, emissiveColor = 0x3a0000, gemColor = 0xa80000;
                 let shaftMat = matDarkWood;
                 let collarMat = matGold;
 
@@ -3343,6 +3393,10 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                 spikeTop.position.y = 1.49;
                 spikeTop.castShadow = true;
                 aGroup.add(spikeCollar, spikeTop);
+
+                if (weaponId === 'hache_sanglante') {
+                    aGroup.scale.set(0.75, 0.75, 0.75);
+                }
 
                 playerEquippedClub.add(aGroup);
             }
@@ -5121,8 +5175,8 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             group: trollMeshObj.group,
             homeX: 0,
             homeZ: -16,
-            hp: 750,
-            maxHp: 750,
+            hp: 975,
+            maxHp: 975,
             damage: 300,
             burnTicksRemaining: 0,
             burnTickTimer: 0,
@@ -5996,11 +6050,68 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
         forestGroup.add(puyDuFouGroup);
         forestColliders.push({ x: PUY_X, z: PUY_Z, r: 1.7 });
 
-        // Le Vieux à côté du Puy du Fou (x = 73.8, z = -17.5)
+        // Le Fou du Puit avec sa belle barbe blanche (x = 73.8, z = -17.5)
         const vieuxDuPuy = createCharacterMesh(0x4a4e69, 0x2b2d42, false, true);
+        const matWhiteBeard = new THREE.MeshStandardMaterial({ color: 0xf4f4f6, roughness: 0.85 });
+        const fouBeardMain = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, 0.14), matWhiteBeard);
+        fouBeardMain.position.set(0, -0.22, 0.18);
+        const fouBeardTip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.24, 6), matWhiteBeard);
+        fouBeardTip.rotation.x = Math.PI;
+        fouBeardTip.position.set(0, -0.44, 0.18);
+        const fouMustache = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.08), matWhiteBeard);
+        fouMustache.position.set(0, -0.08, 0.22);
+        const fouHairWhite = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.45), matWhiteBeard);
+        fouHairWhite.position.set(0, 0.19, -0.02);
+        vieuxDuPuy.headGroup.add(fouBeardMain, fouBeardTip, fouMustache, fouHairWhite);
         vieuxDuPuy.group.position.set(PUY_X - 2.3, getTerrainHeight(PUY_X - 2.3, PUY_Z + 0.5), PUY_Z + 0.5);
         vieuxDuPuy.group.rotation.y = -Math.PI / 4;
         forestGroup.add(vieuxDuPuy.group);
+
+        // ==========================================
+        // F-BIS-2. LE LAPIN ARC-EN-CIEL (LAPIN MAGIQUE DERRIÈRE L'AUBERGE TOUT À GAUCHE = À DROITE EN REGARDANT LA GROTTE : X ≈ +48..+155, Z ≈ -162..-92)
+        // ==========================================
+        const rainbowRabbitGroup = new THREE.Group();
+        const matRainbowRabbit = new THREE.MeshStandardMaterial({
+            color: 0xff0080,
+            emissive: 0x440022,
+            emissiveIntensity: 0.65,
+            roughness: 0.35
+        });
+        const rrBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.62), matRainbowRabbit);
+        rrBody.position.y = 0.34;
+        rrBody.castShadow = true;
+        const rrTail = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        rrTail.position.set(0, 0.36, -0.34);
+        const rrHead = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.28, 0.32), matRainbowRabbit);
+        rrHead.position.set(0, 0.54, 0.32);
+        const rrEarL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.08), matRainbowRabbit);
+        rrEarL.position.set(-0.09, 0.84, 0.26);
+        rrEarL.rotation.z = 0.15;
+        const rrEarR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.08), matRainbowRabbit);
+        rrEarR.position.set(0.09, 0.84, 0.26);
+        rrEarR.rotation.z = -0.15;
+        const rrEyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        const rrEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), rrEyeMat);
+        rrEyeL.position.set(-0.1, 0.58, 0.48);
+        const rrEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), rrEyeMat);
+        rrEyeR.position.set(0.1, 0.58, 0.48);
+        const rrAuraLight = new THREE.PointLight(0xff66ff, 1.8, 12);
+        rrAuraLight.position.set(0, 0.8, 0);
+        rainbowRabbitGroup.add(rrBody, rrTail, rrHead, rrEarL, rrEarR, rrEyeL, rrEyeR, rrAuraLight);
+
+        const rainbowRabbit = {
+            group: rainbowRabbitGroup,
+            mat: matRainbowRabbit,
+            light: rrAuraLight,
+            x: 96,
+            z: -128,
+            angle: 0,
+            hopCycle: 0,
+            wanderTimer: 1.5,
+            caught: false
+        };
+        rainbowRabbitGroup.position.set(rainbowRabbit.x, getTerrainHeight(rainbowRabbit.x, rainbowRabbit.z), rainbowRabbit.z);
+        forestGroup.add(rainbowRabbitGroup);
 
         // ==========================================
         // F-TER. LE BERGER QUI GARDE SES MOUTONS (TOUT DEVANT À DROITE, CÔTÉ GRANGE & PRÈS DU CHÂTEAU : X = -38, Z = 122)
@@ -6248,7 +6359,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
         mbChestTrim.position.y = 0.52;
         const mbChestLock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.08), matGold);
         mbChestLock.position.set(0, 0.5, 0.38);
-        const millBackChestGrimInside = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.3), new THREE.MeshStandardMaterial({ color: 0x3c1642, roughness: 0.6 }));
+        const millBackChestGrimInside = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.3), new THREE.MeshStandardMaterial({ color: 0x6b3e1e, roughness: 0.65 }));
         millBackChestGrimInside.position.set(0, 0.52, 0);
         millBackChestGroup.add(mbChestBase, mbChestTrim, mbChestLock, millBackChestGrimInside);
 
@@ -6286,7 +6397,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
         mhChestBand.position.y = 0.56;
         const mhTargetRibbon = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.16, 0.84), matRedFabric);
         mhTargetRibbon.position.y = 0.26;
-        const millHighChestGrimInside = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.32), new THREE.MeshStandardMaterial({ color: 0x1b4965, roughness: 0.6 }));
+        const millHighChestGrimInside = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.32), new THREE.MeshStandardMaterial({ color: 0x6b3e1e, roughness: 0.65 }));
         millHighChestGrimInside.position.set(0, 0.55, 0);
         millHighChestGroup.add(mhChestBase, mhChestBand, mhTargetRibbon, millHighChestGrimInside);
 
@@ -6947,7 +7058,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             habits_comte: {
                 id: 'habits_comte', category: 'vestes', subType: 'vest',
                 name: "Habits de Comte", desc: "Tenue royale pourpre & or avec cape du Comte",
-                effectText: "PV = 1", maxHp: 1,
+                effectText: "PV = 1 | Vitesse +50%", maxHp: 1, speedBonus: 0.5,
                 costGold: 0, costWood: 0, castleChestOnly: true,
                 reqLevel: 0, levelLabel: "Trophée du Coffre du Comte au Château"
             }
@@ -7088,7 +7199,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             if (vNameEl && vStatEl && EQUIPMENT_CATALOG[equippedVestId]) {
                 const it = EQUIPMENT_CATALOG[equippedVestId];
                 vNameEl.textContent = it.name;
-                vStatEl.textContent = `${it.maxHp} ❤️`;
+                vStatEl.textContent = it.id === 'habits_comte' ? `${it.maxHp} ❤️ +50% 👟` : `${it.maxHp} ❤️`;
             }
 
             // 5. Pantalon équipé (ex: "Pantalon kicourvite  +25% 👟")
@@ -7183,7 +7294,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                 const row = document.createElement('div');
                 row.className = 'grimoire-book-item';
                 const left = document.createElement('div');
-                left.innerHTML = `<div style="font-family:'Cinzel',serif; color:#f4d58d; font-size:0.9rem;">📖 ${g.name}</div>
+                left.innerHTML = `<div style="font-family:'Cinzel',serif; color:#f4d58d; font-size:0.9rem;">${BROWN_GRIMOIRE_SVG_SM}${g.name}</div>
                                   <div style="font-size:0.8rem; color:${g.learned ? '#52b788' : '#c9b18c'};">${g.learned ? '✓ Vocabulaire appris dans votre Grimoire personnel' : 'Cliquez sur Étudier pour ouvrir ce grimoire devant vous'}</div>`;
                 const btn = document.createElement('button');
                 btn.className = 'action-btn';
@@ -7215,7 +7326,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             const bar = document.getElementById('vocab-learning-bar');
 
             bookTitle.textContent = grimoireObj.name;
-            label.textContent = "📖 Apprentissage de vocabulaire...";
+            label.textContent = "Apprentissage de vocabulaire...";
             pct.textContent = '0%';
             bar.style.width = '0%';
             overlay.style.display = 'flex';
@@ -7283,6 +7394,10 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             addCollectedGrimoire('bookcase', "Grimoire de la Bibliothèque");
         }
 
+        // Illustration SVG de Grimoire MARRON (jamais bleu !) réutilisée dans le coffre, les quêtes et les ouvertures de coffres
+        const BROWN_GRIMOIRE_SVG_SM = `<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:4px;" viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="2" fill="#6b3e1e" stroke="#d4a238" stroke-width="1.8"/><rect x="6" y="2" width="2.5" height="20" fill="#4a2810"/><path d="M11 8H17M11 12H17" stroke="#ffd166" stroke-width="1.5"/></svg>`;
+        const BROWN_GRIMOIRE_SVG_LG = `<svg style="width:48px;height:48px;vertical-align:middle;" viewBox="0 0 64 64" fill="none"><rect x="10" y="6" width="44" height="52" rx="4" fill="#6b3e1e" stroke="#ffd166" stroke-width="2.6"/><rect x="15" y="6" width="6" height="52" fill="#3f210b"/><path d="M26 20H46M26 28H46M26 36H40" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/><circle cx="36" cy="46" r="5" fill="#d4a238"/></svg>`;
+
         // ANIMATION VISUELLE D'OUVERTURE DE COFFRE : Affiche uniquement les objets obtenus (sans boîte de dialogue "Vous avez trouvé...")
         let chestLootHideTimeout = null;
         function showChestLootAnimation(items) {
@@ -7312,7 +7427,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             addCollectedGrimoire('barn', "Grimoire du Vieux Coffre de la Grange");
             playRandomHahaSound();
             showChestLootAnimation([
-                { icon: '📖', label: 'Grimoire' }
+                { icon: BROWN_GRIMOIRE_SVG_LG, label: 'Grimoire' }
             ]);
         }
 
@@ -7335,6 +7450,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             playerShoulderPads.visible = false;
             playerRoyalCape.visible = false;
             playerComteNobleFront.visible = false;
+            playerSpeedMult = 1.0 + ((EQUIPMENT_CATALOG[equippedPantsId] && EQUIPMENT_CATALOG[equippedPantsId].speedBonus) || 0);
             player.matTunic.color.setHex(0x6b705c);
             player.matTunic.metalness = 0.0;
             player.matTunic.roughness = 0.85;
@@ -7476,8 +7592,11 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                 playerComteNobleFront.visible = false;
                 player.matTunic.metalness = 0.0;
                 player.matTunic.roughness = 0.85;
-                if (wasComte && item.id !== 'habits_comte' && equippedPantsId === 'pantalon_normal') {
-                    player.matPants.color.setHex(0x4a3b2c);
+                if (wasComte && item.id !== 'habits_comte') {
+                    playerSpeedMult = 1.0 + ((EQUIPMENT_CATALOG[equippedPantsId] && EQUIPMENT_CATALOG[equippedPantsId].speedBonus) || 0);
+                    if (equippedPantsId === 'pantalon_normal') {
+                        player.matPants.color.setHex(0x4a3b2c);
+                    }
                 }
 
                 if (item.id === 'veste_gueux') {
@@ -7521,7 +7640,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                     rebuildPlayerHelmet3D('pas_de_casque');
 
                     equippedPantsId = 'pantalon_normal';
-                    playerSpeedMult = 1.0;
+                    playerSpeedMult = 1.50; // Les Habits de Comte donnent +50% de vitesse (indispensable pour attraper le Lapin Arc-en-Ciel !)
                     playerAttackSpeedMult = 1.0;
                     leftLegStripe.visible = false;
                     rightLegStripe.visible = false;
@@ -7839,7 +7958,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                 { icon: '🪵', label: '+5 Bois' }
             ];
             if (gotCaveGrimoireNow) {
-                lootItems.push({ icon: '📖', label: 'Grimoire' });
+                lootItems.push({ icon: BROWN_GRIMOIRE_SVG_LG, label: 'Grimoire' });
             }
             showChestLootAnimation(lootItems);
         }
@@ -7856,7 +7975,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             playRandomHahaSound();
 
             showChestLootAnimation([
-                { icon: '📖', label: '2 Grimoires' },
+                { icon: BROWN_GRIMOIRE_SVG_LG, label: '2 Grimoires' },
                 { icon: '👑', label: 'Habits de Comte' }
             ]);
         }
@@ -8112,10 +8231,6 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             player.group.position.set(0, 0, 5.8);
             player.group.rotation.y = Math.PI;
             camYaw = 0;
-
-            if (!hasSeducedCountess) {
-                openCountessIntroDialogue();
-            }
         }
 
         function exitChamberToCastle() {
@@ -9526,6 +9641,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
         let shepherdSheepVy = 0;
         let shepherdRaceWpIdx = 1;
         let shepherdCurveU = 0;
+        let shepherdFinishedRace = false;
         let shepherdTargetDuration = 32.0; // Berger encore plus fort : entre 29.5s et 34.5s aléatoirement !
         let shepherdSheepCycle = 0;
         let shepherdRaceWinsCount = 0;
@@ -9607,6 +9723,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             shepherdSheepVy = 0;
             shepherdRaceWpIdx = 1;
             shepherdCurveU = 0;
+            shepherdFinishedRace = false;
             shepherdTargetDuration = 29.5 + Math.random() * 5.0; // Berger encore plus fort (29.5s à 34.5s) !
             shepherdSheepCycle = 0;
             sheepRaceElapsedTime = 0;
@@ -9683,7 +9800,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                 if (shepherdRaceWinsCount >= 7 && !hasShepherdRaceGrimoire) {
                     hasShepherdRaceGrimoire = true;
                     addCollectedGrimoire('berger_race_grimoire', "Grimoire du Berger Champion");
-                    secretBonusText = ' Le Berger, bluffé par ta maîtrise, te remet aussi un vieux Grimoire 📖 !';
+                    secretBonusText = ' « Tenez jeune homme, cela faisait longtemps que je ne m\'étais pas autant amusé ! »';
                 }
                 titleEl.style.color = '#80ed99';
                 titleEl.textContent = '🏆 VICTOIRE SUR LE BERGER !';
@@ -9819,6 +9936,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
         let isRoyalBoarsQuestCompleted = false;
 
         let isNineGrimoiresQuestCompleted = false;
+        let isMagicRabbitQuestCompleted = false;
 
         function checkDuckStreakQuest() {
             if (isDuckStreakQuestCompleted) return;
@@ -9861,46 +9979,46 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             const quests = [
                 {
                     title: "🗣️ Narguer un sanglier",
-                    desc: "Crier [C] 3 fois à côté d'un sanglier sauvage",
                     reward: "+25 Écus",
                     done: isBoarTauntQuestCompleted,
                     progress: `${boarTauntCount} / ${BOAR_TAUNT_TARGET}`
                 },
                 {
                     title: "🦆 Toucher 10 canards d'affilée",
-                    desc: "Enchaîner 10 canards sans rater une flèche au Stand de Tir",
-                    reward: "Débloque L'arc de Jeanne",
+                    reward: "L'arc de Jeanne",
                     done: isDuckStreakQuestCompleted,
                     progress: `${Math.min(10, duckHitStreak)} / 10`
                 },
                 {
                     title: "🐗 Tuer dix sangliers énervés",
-                    desc: "Éliminer 10 sangliers énervés dans la vallée",
                     reward: "+40 Écus",
                     done: isRedBoarsQuestCompleted,
                     progress: `${Math.min(10, killedRedBoarsCount)} / 10`
                 },
                 {
                     title: "👑 Tuer 3 sangliers royaux",
-                    desc: "Éliminer 3 sangliers royaux (vallée ou grotte)",
                     reward: "+60 Écus",
                     done: isRoyalBoarsQuestCompleted,
                     progress: `${Math.min(3, killedRoyalBoarsCount)} / 3`
                 },
                 {
-                    title: "📖 Collecter neuf des dix grimoires",
-                    desc: "Rassembler 9 grimoires dans votre Coffre Personnel",
+                    title: `${BROWN_GRIMOIRE_SVG_SM}Collecter neuf des dix grimoires`,
                     reward: "+20 Bois",
                     done: isNineGrimoiresQuestCompleted,
                     progress: `${Math.min(9, collectedGrimoires.length)} / 9`
+                },
+                {
+                    title: "🌈 Attraper le lapin magique",
+                    reward: "+500 Écus",
+                    done: isMagicRabbitQuestCompleted,
+                    progress: isMagicRabbitQuestCompleted ? "1 / 1" : "0 / 1"
                 }
             ];
 
             container.innerHTML = quests.map(q => `
                 <div class="trade-row" style="align-items:center; gap:12px;">
-                    <div style="text-align:left;">
-                        <div style="color:#ffd166; font-weight:700;">${q.title} <span style="font-size:0.78rem; color:#80ed99; font-weight:600;">(${q.reward})</span></div>
-                        <div style="font-size:0.81rem; color:#d6c3a5;">${q.desc}</div>
+                    <div style="text-align:left; color:#ffd166; font-weight:700;">
+                        ${q.title} <span style="font-size:0.8rem; color:#80ed99; font-weight:600;">(${q.reward})</span>
                     </div>
                     <div style="white-space:nowrap;">${q.done ? '<span style="color:#80ed99; font-weight:700;">✓ Terminée !</span>' : `<span style="color:#ffd166; font-weight:700;">${q.progress}</span>`}</div>
                 </div>`).join('');
@@ -9971,7 +10089,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             addCollectedGrimoire('mill_back_grimoire', "Grimoire Caché du Moulin");
             playRandomHahaSound();
             showChestLootAnimation([
-                { icon: '📖', label: 'Grimoire' }
+                { icon: BROWN_GRIMOIRE_SVG_LG, label: 'Grimoire' }
             ]);
         }
 
@@ -9983,11 +10101,11 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             addCollectedGrimoire('mill_high_grimoire', "Grimoire des Vents du Moulin");
             playRandomHahaSound();
             showChestLootAnimation([
-                { icon: '📖', label: 'Grimoire' }
+                { icon: BROWN_GRIMOIRE_SVG_LG, label: 'Grimoire' }
             ]);
         }
 
-        // Dialogues aléatoires de Gwendoline la Ménestrelle
+        // Dialogues aléatoires de Gwendoline qui joue de la mandoline
         const gwendolineRandomDialogues = [
             "« Ne bois surtout pas plus de 9 bières d'un coup, à la 10e tu meurs ! »",
             "« Si tu bats Golbute au curling 5 fois d'affilée, la légende raconte qu'il t'offre son gourdin ! »",
@@ -10183,8 +10301,8 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             },
             {
                 type: "gwendoline",
-                name: "Gwendoline la Ménestrelle",
-                prompt: "Parler à Gwendoline",
+                name: "Gwendoline qui joue de la mandoline",
+                prompt: "Parler à Gwendoline qui joue de la mandoline",
                 x: -7.15,
                 z: 5.95,
                 radius: 2.5,
@@ -11080,16 +11198,16 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                 } else {
                     isDialogueOpen = true;
                     dialogueSpeaker.textContent = activeInteractable.name;
-                    dialogueText.textContent = activeInteractable.dialogues[activeInteractable.index];
-                    activeInteractable.index = (activeInteractable.index + 1) % activeInteractable.dialogues.length;
-                    // Secret du Fou du Puit : si on épuise tous ses dialogues, il nous offre un Grimoire !
-                    if (activeInteractable === puyDuFouNpcInteractable && !puyDuFouNpcInteractable.gaveGrimoire) {
-                        puyDuFouNpcInteractable.seenCount += 1;
-                        if (puyDuFouNpcInteractable.seenCount >= puyDuFouNpcInteractable.dialogues.length) {
-                            puyDuFouNpcInteractable.gaveGrimoire = true;
-                            addCollectedGrimoire('fou_puit_grimoire', "Grimoire du Fou du Puit");
-                            playRandomHahaSound();
-                            showQuestToast("📖 Le Fou du Puit vous glisse discrètement un Grimoire dans votre coffre !", 4500);
+                    // Secret du Fou du Puit : une fois tous ses dialogues épuisés, il nous offre silencieusement un Grimoire avec une tirade touchante !
+                    if (activeInteractable === puyDuFouNpcInteractable && !puyDuFouNpcInteractable.gaveGrimoire && puyDuFouNpcInteractable.seenCount >= puyDuFouNpcInteractable.dialogues.length) {
+                        puyDuFouNpcInteractable.gaveGrimoire = true;
+                        addCollectedGrimoire('fou_puit_grimoire', "Grimoire du Fou du Puit");
+                        dialogueText.textContent = "« Tenez mon brave, merci de m'avoir tenu compagnie, ça faisait longtemps que je n'avais pas conversé avec quelqu'un, merci. »";
+                    } else {
+                        dialogueText.textContent = activeInteractable.dialogues[activeInteractable.index];
+                        activeInteractable.index = (activeInteractable.index + 1) % activeInteractable.dialogues.length;
+                        if (activeInteractable === puyDuFouNpcInteractable && !puyDuFouNpcInteractable.gaveGrimoire) {
+                            puyDuFouNpcInteractable.seenCount += 1;
                         }
                     }
                     dialogueActionsEl.style.display = 'none';
@@ -11197,14 +11315,37 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
         // ==========================================
         const prevGpButtons = {};
         let prevGpR2Held = false;
+        let gpCursorX = window.innerWidth * 0.5;
+        let gpCursorY = window.innerHeight * 0.5;
 
         window.addEventListener('gamepadconnected', () => {
             showQuestToast('🎮 Manette PlayStation détectée et prête !', 3200);
         });
 
+        function isAnyMenuOpenForGamepadCursor() {
+            const deathOv = document.getElementById('death-screen-overlay');
+            const vicOv = document.getElementById('victory-screen-overlay');
+            return Boolean(
+                isIntroStoryOpen ||
+                isDialogueOpen ||
+                isChestOpen ||
+                isAtelierOpen ||
+                isOpenGrimoireBookModalOpen ||
+                isCountessQuizOpen ||
+                (isSheepRaceActive && sheepRaceState === 'finished') ||
+                (isBeerGameOpen && beerGameState === 'result') ||
+                (deathOv && deathOv.style.display === 'flex') ||
+                (vicOv && vicOv.style.display === 'flex')
+            );
+        }
+
         function pollPlayStationGamepad(dt) {
             const out = { moveForward: 0, moveRight: 0, sprintPush: false, raceUp: false, raceDown: false, raceLeft: false, raceRight: false };
-            if (!navigator.getGamepads) return out;
+            const gpCursorEl = document.getElementById('gamepad-cursor');
+            if (!navigator.getGamepads) {
+                if (gpCursorEl) gpCursorEl.style.display = 'none';
+                return out;
+            }
             const pads = navigator.getGamepads();
             let gp = null;
             for (let i = 0; i < pads.length; i++) {
@@ -11213,7 +11354,10 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                     break;
                 }
             }
-            if (!gp) return out;
+            if (!gp) {
+                if (gpCursorEl) gpCursorEl.style.display = 'none';
+                return out;
+            }
 
             const dead = 0.2;
             const rawLx = gp.axes[0] || 0;
@@ -11238,6 +11382,86 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             const dLeft = isBtnDown(14);
             const dRight = isBtnDown(15);
 
+            // Boutons ponctuels PS4 : Croix (0), Rond (1), Carré (2), Triangle (3), L1 (4)
+            const xPressed = justPressed(0);
+            const circlePressed = justPressed(1);
+            const squarePressed = justPressed(2);
+            const triPressed = justPressed(3);
+            const l1Pressed = justPressed(4);
+            const dLeftJust = justPressed(14);
+            const dRightJust = justPressed(15);
+
+            if (xPressed || circlePressed || squarePressed || triPressed || l1Pressed) {
+                ensureBgMusicStarted();
+            }
+
+            // MODE CURSEUR SOURIS AU JOYSTICK DÈS QU'UN MENU / DIALOGUE / COFFRE / ATELIER / QUIZ EST OUVERT !
+            if (isAnyMenuOpenForGamepadCursor()) {
+                const moveX = (lx !== 0 ? lx : rx) + (dRight ? 0.65 : 0) - (dLeft ? 0.65 : 0);
+                const moveY = (ly !== 0 ? ly : ry) + (dDown ? 0.65 : 0) - (dUp ? 0.65 : 0);
+                const cursorSpeed = 680;
+                gpCursorX = Math.max(8, Math.min(window.innerWidth - 8, gpCursorX + moveX * cursorSpeed * dt));
+                gpCursorY = Math.max(8, Math.min(window.innerHeight - 8, gpCursorY + moveY * cursorSpeed * dt));
+
+                if (gpCursorEl) {
+                    gpCursorEl.style.display = 'block';
+                    gpCursorEl.style.left = `${gpCursorX}px`;
+                    gpCursorEl.style.top = `${gpCursorY}px`;
+                }
+
+                // Appuyer sur Croix (✕) clique sur l'élément visé par le curseur virtuel !
+                if (xPressed) {
+                    const targetEl = document.elementFromPoint(gpCursorX, gpCursorY);
+                    if (targetEl) {
+                        const clickable = targetEl.closest('button, .inv-slot, .action-btn, .close-btn, .quiz-option-btn, [data-slot], [data-cat], [data-bet-type], [data-wood-bet]') || targetEl;
+                        if (typeof clickable.click === 'function') {
+                            clickable.click();
+                        }
+                    }
+                    return out;
+                }
+
+                if (isOpenGrimoireBookModalOpen) {
+                    if (circlePressed) closePersonalGrimoireBookModal();
+                    else if (dLeftJust && currentGrimoireSpread > 0) {
+                        currentGrimoireSpread -= 1;
+                        renderPersonalGrimoireSpread();
+                    } else if (dRightJust) {
+                        const totalSpreads = Math.max(1, Math.ceil(buildDynamicGrimoirePages().length / 2));
+                        if (currentGrimoireSpread < totalSpreads - 1) {
+                            currentGrimoireSpread += 1;
+                            renderPersonalGrimoireSpread();
+                        }
+                    }
+                    return out;
+                }
+
+                if (circlePressed) {
+                    if (isIntroStoryOpen) { dismissIntroStoryOverlay(); return out; }
+                    const deathOv = document.getElementById('death-screen-overlay');
+                    if (deathOv && deathOv.style.display === 'flex') { deathOv.style.display = 'none'; return out; }
+                    const vicOv = document.getElementById('victory-screen-overlay');
+                    if (vicOv && vicOv.style.display === 'flex') { vicOv.style.display = 'none'; return out; }
+                    if (isCountessQuizOpen) { closeCountessQuizModal(); return out; }
+                    if (isSheepRaceActive && sheepRaceState === 'finished') { stopSheepRaceAndDismount(); return out; }
+                    if (isBeerGameOpen && beerGameState === 'result') { closeBeerGame(); return out; }
+                    if (isAtelierOpen) {
+                        if (isInsideAtelierCategory) returnToAtelierMainMenu();
+                        else closeAtelierModal();
+                        return out;
+                    }
+                    if (isChestOpen) {
+                        if (isInsideChestCategory) returnToChestMainMenu();
+                        else closeChestModal();
+                        return out;
+                    }
+                    if (isDialogueOpen) { closeDialogue(); return out; }
+                }
+                return out;
+            }
+
+            if (gpCursorEl) gpCursorEl.style.display = 'none';
+
             // Stick gauche & Croix directionnelle -> déplacement / mouton
             out.moveForward = -ly + (dUp ? 1 : 0) - (dDown ? 1 : 0);
             out.moveRight = lx + (dRight ? 1 : 0) - (dLeft ? 1 : 0);
@@ -11256,7 +11480,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                         fieldAimYaw -= rx * dt * 1.5;
                     }
                 }
-            } else if (!isBeerGameOpen && !isDrinkingAnim && !isSheepRaceActive && !isIntroStoryOpen && !isCountessBedCutscene) {
+            } else if (!isBeerGameOpen && !isDrinkingAnim && !isSheepRaceActive && !isCountessBedCutscene) {
                 if (rx !== 0) camYaw -= rx * dt * 2.4;
                 if (ry !== 0) camPitch = Math.max(0.15, Math.min(1.15, camPitch + ry * dt * 1.6));
             }
@@ -11274,57 +11498,6 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             }
             prevGpR2Held = r2Held;
 
-            // Boutons ponctuels PS4 : Croix (0), Rond (1), Carré (2), Triangle (3), L1 (4)
-            const xPressed = justPressed(0);
-            const circlePressed = justPressed(1);
-            const squarePressed = justPressed(2);
-            const triPressed = justPressed(3);
-            const l1Pressed = justPressed(4);
-            const dLeftJust = justPressed(14);
-            const dRightJust = justPressed(15);
-
-            if (xPressed || circlePressed || squarePressed || triPressed || l1Pressed) {
-                ensureBgMusicStarted();
-            }
-
-            if (isIntroStoryOpen) {
-                if (xPressed || circlePressed || squarePressed) {
-                    dismissIntroStoryOverlay();
-                }
-                return out;
-            }
-
-            const deathOverlay = document.getElementById('death-screen-overlay');
-            if (deathOverlay && deathOverlay.style.display === 'flex') {
-                if (xPressed || circlePressed) deathOverlay.style.display = 'none';
-                return out;
-            }
-            const vicOverlay = document.getElementById('victory-screen-overlay');
-            if (vicOverlay && vicOverlay.style.display === 'flex') {
-                if (xPressed || circlePressed) vicOverlay.style.display = 'none';
-                return out;
-            }
-
-            if (isOpenGrimoireBookModalOpen) {
-                if (circlePressed) closePersonalGrimoireBookModal();
-                else if (dLeftJust && currentGrimoireSpread > 0) {
-                    currentGrimoireSpread -= 1;
-                    renderPersonalGrimoireSpread();
-                } else if (dRightJust) {
-                    const totalSpreads = Math.max(1, Math.ceil(buildDynamicGrimoirePages().length / 2));
-                    if (currentGrimoireSpread < totalSpreads - 1) {
-                        currentGrimoireSpread += 1;
-                        renderPersonalGrimoireSpread();
-                    }
-                }
-                return out;
-            }
-
-            if (isCountessQuizOpen) {
-                if (circlePressed) closeCountessQuizModal();
-                return out;
-            }
-
             if (isSheepRaceActive) {
                 if (circlePressed) stopSheepRaceAndDismount();
                 else if (xPressed) triggerSheepJump();
@@ -11340,17 +11513,6 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
             if (circlePressed) {
                 if (isFieldBowAiming) { closeFieldBowAiming(); return out; }
                 if (isDuckHuntOpen) { closeDuckHuntGame(); return out; }
-                if (isAtelierOpen) {
-                    if (isInsideAtelierCategory) returnToAtelierMainMenu();
-                    else closeAtelierModal();
-                    return out;
-                }
-                if (isChestOpen) {
-                    if (isInsideChestCategory) returnToChestMainMenu();
-                    else closeChestModal();
-                    return out;
-                }
-                if (isDialogueOpen) { closeDialogue(); return out; }
             }
 
             if (squarePressed && !isDrinkingAnim && !isCountessBedCutscene) {
@@ -11360,7 +11522,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                 if (isFieldBowAiming) closeFieldBowAiming();
                 else triggerPlayerAttack();
             }
-            if ((triPressed || l1Pressed) && !isDialogueOpen && !isChestOpen && !isAtelierOpen && !isDrinkingAnim && !isCountessBedCutscene) {
+            if ((triPressed || l1Pressed) && !isDrinkingAnim && !isCountessBedCutscene) {
                 playRandomHahaSound();
                 tryTauntNearbyBoar();
             }
@@ -12157,7 +12319,8 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                                     const trSpeed = 4.8;
                                     const nx = tx + Math.sin(angleToP) * trSpeed * dt;
                                     const nz = tz + Math.cos(angleToP) * trSpeed * dt;
-                                    if (nz < 5.2 && Math.abs(nx) < 11.2 && nz > -25.5) {
+                                    // Le Troll peut maintenant poursuivre Froutraque jusque dans le couloir d'entrée de la grotte !
+                                    if ((nz < 5.5 && Math.abs(nx) < 11.4 && nz > -25.8) || (nz >= 5.5 && Math.abs(nx) < 3.1 && nz < 22.8)) {
                                         caveTrollBoss.group.position.x = nx;
                                         caveTrollBoss.group.position.z = nz;
                                     }
@@ -12277,7 +12440,8 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                                 const comteSpeed = 5.6;
                                 const nx = cx + Math.sin(angleToP) * comteSpeed * dt;
                                 const nz = cz + Math.cos(angleToP) * comteSpeed * dt;
-                                if (nz < 5.4 && Math.abs(nx) < 11.2 && nz > -24.5) {
+                                // Le Comte peut maintenant nous poursuivre partout, y compris dans tout le hall d'entrée !
+                                if ((nz < 5.5 && Math.abs(nx) < 11.4 && nz > -25.8) || (nz >= 5.5 && Math.abs(nx) < 3.1 && nz < 22.8)) {
                                     comteBoss.group.position.x = nx;
                                     comteBoss.group.position.z = nz;
                                 }
@@ -12699,6 +12863,61 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                     }
                 }
 
+                // 6-BIS. LE LAPIN ARC-EN-CIEL (LAPIN MAGIQUE DERRIÈRE L'AUBERGE À GAUCHE = +X, -Z : COURT À 13.3 m/s, ATTRAPABLE UNIQUEMENT AVEC LES HABITS DE COMTE +50% !)
+                if (!rainbowRabbit.caught) {
+                    const hue = (elapsed * 0.48) % 1.0;
+                    rainbowRabbit.mat.color.setHSL(hue, 0.95, 0.55);
+                    rainbowRabbit.mat.emissive.setHSL(hue, 0.9, 0.25);
+                    rainbowRabbit.light.color.setHSL(hue, 1.0, 0.6);
+
+                    const rdx = rainbowRabbit.x - px;
+                    const rdz = rainbowRabbit.z - pz;
+                    const rDist = Math.hypot(rdx, rdz);
+
+                    if (!isSheepRaceActive && rDist < 2.25) {
+                        // Attrape du Lapin Arc-en-Ciel -> Quête terminée + 500 Or !
+                        rainbowRabbit.caught = true;
+                        rainbowRabbit.group.visible = false;
+                        isMagicRabbitQuestCompleted = true;
+                        playerEcus += 500;
+                        updateGoldUI();
+                        playRandomHahaSound();
+                        showQuestToast("🌈 Vous avez attrapé le Lapin Magique ! +500 Écus 🪙", 5000);
+                    } else {
+                        let rrSpeed = 4.2;
+                        if (rDist < 25.0 && !isSheepRaceActive) {
+                            // Fuit à 13.3 m/s (plus vite que le sprint +25% = 12.44 m/s, rattrapable avec les Habits de Comte +50% = 14.92 m/s !)
+                            rrSpeed = 13.3;
+                            let fleeAngle = Math.atan2(rdx, rdz);
+                            // Si proche des bords de sa prairie, bifurquer le long du bord pour ne pas rester coincé dans un coin
+                            if (rainbowRabbit.x > 146 || rainbowRabbit.x < 52 || rainbowRabbit.z < -154 || rainbowRabbit.z > -94) {
+                                const toCenterAngle = Math.atan2(98 - rainbowRabbit.x, -126 - rainbowRabbit.z);
+                                fleeAngle = toCenterAngle + (Math.sin(elapsed * 2.2) > 0 ? 0.55 : -0.55);
+                            }
+                            rainbowRabbit.angle = fleeAngle;
+                        } else {
+                            rainbowRabbit.wanderTimer -= dt;
+                            if (rainbowRabbit.wanderTimer <= 0) {
+                                rainbowRabbit.wanderTimer = 1.4 + Math.random() * 2.0;
+                                if (Math.hypot(rainbowRabbit.x - 98, rainbowRabbit.z - (-126)) > 36) {
+                                    rainbowRabbit.angle = Math.atan2(98 - rainbowRabbit.x, -126 - rainbowRabbit.z);
+                                } else {
+                                    rainbowRabbit.angle += (Math.random() - 0.5) * 2.4;
+                                }
+                            }
+                        }
+
+                        const rnx = Math.max(46, Math.min(156, rainbowRabbit.x + Math.sin(rainbowRabbit.angle) * rrSpeed * dt));
+                        const rnz = Math.max(-162, Math.min(-88, rainbowRabbit.z + Math.cos(rainbowRabbit.angle) * rrSpeed * dt));
+                        rainbowRabbit.x = rnx;
+                        rainbowRabbit.z = rnz;
+                        rainbowRabbit.hopCycle += dt * (rrSpeed > 8 ? 22 : 12);
+                        const hopY = Math.abs(Math.sin(rainbowRabbit.hopCycle)) * (rrSpeed > 8 ? 0.65 : 0.32);
+                        rainbowRabbit.group.position.set(rnx, getTerrainHeight(rnx, rnz) + hopY, rnz);
+                        rainbowRabbit.group.rotation.y = rainbowRabbit.angle;
+                    }
+                }
+
                 // 7. MINI-JEU : LA COURSE SUR MOUTON AVEC LE BERGER (BORD DROIT DE LA MAP, SLALOM ENTRE ARBRES & SAUTS D'OBSTACLES)
                 if (isSheepRaceActive) {
                     if (nextRaceGateBeacon.visible) {
@@ -12832,18 +13051,18 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                             }
                         }
 
-                        // Validation PRÉCISE de l'étape courante (il faut vraiment passer entre/très près des fanions !)
+                        // Validation PRÉCISE de l'étape courante (on laisse le joueur finir la course même si le Berger est déjà arrivé !)
                         const pTargetWp = SHEEP_RACE_WAYPOINTS[playerRaceWpIdx];
                         if (pTargetWp && Math.hypot(playerSheepX - pTargetWp.x, playerSheepZ - pTargetWp.z) < 4.9) {
                             playerRaceWpIdx += 1;
                             updateNextRaceGateBeacon();
                             if (playerRaceWpIdx >= SHEEP_RACE_WAYPOINTS.length) {
-                                finishSheepRace(true);
+                                finishSheepRace(!shepherdFinishedRace);
                             }
                         }
 
-                        // B. IA du Mouton du Berger (PLUS FORT : finit chaque course entre 33s et 40s aléatoirement !)
-                        if (sheepRaceState === 'racing') {
+                        // B. IA du Mouton du Berger (PLUS FORT : finit chaque course entre 29.5s et 34.5s ; s'il arrive avant nous, il attend à l'arrivée pour nous laisser finir !)
+                        if (sheepRaceState === 'racing' && !shepherdFinishedRace) {
                             const speedWiggle = 1.0 + Math.sin(elapsed * 2.0) * 0.04;
                             shepherdCurveU = Math.min(1.0, shepherdCurveU + (dt / shepherdTargetDuration) * speedWiggle);
                             const shepPt = sheepRaceCurve.getPointAt(shepherdCurveU);
@@ -12876,7 +13095,8 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                             }
 
                             if (shepherdCurveU >= 0.998) {
-                                finishSheepRace(false);
+                                shepherdFinishedRace = true;
+                                showQuestToast("🐑 Le Berger a franchi la ligne ! Terminez votre tour pour voir votre chrono !", 3400);
                             }
                         }
 
@@ -13112,7 +13332,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                     activeInteractable = {
                         type: 'cave_reward_chest',
                         name: 'Coffre de Butin de la Grotte',
-                        prompt: `Ouvrir le Coffre de la Grotte (+${currentCaveWaveGoldReward} Écus 🪙, +5 Bois 🪵 & 1 Grimoire 📖)`
+                        prompt: `Ouvrir le Coffre de la Grotte (+${currentCaveWaveGoldReward} Écus 🪙, +5 Bois 🪵 & 1 Grimoire)`
                     };
                 } else if (Math.hypot(px - 0, pz - 22.2) < 3.6) {
                     activeInteractable = {
@@ -13128,7 +13348,7 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                     activeInteractable = {
                         type: 'castle_reward_chest',
                         name: 'Coffre Royal du Comte',
-                        prompt: 'Ouvrir le Coffre du Comte (2 Grimoires 📖 & Habits de Comte 👑)'
+                        prompt: 'Ouvrir le Coffre du Comte (2 Grimoires & Habits de Comte 👑)'
                     };
                 } else if (hasDefeatedComte && Math.hypot(px - 0, pz - (-25.3)) < 3.6) {
                     activeInteractable = {
@@ -13196,13 +13416,13 @@ Bienvenue dans la Vallée Paisible, brave Froutraque le Truculent !
                     activeInteractable = {
                         type: 'mill_back_chest_grimoire',
                         name: 'Coffre Caché derrière le Moulin',
-                        prompt: 'Ouvrir le Coffre Caché derrière le Moulin (Grimoire 📖)'
+                        prompt: 'Ouvrir le Coffre Caché derrière le Moulin (Grimoire)'
                     };
                 } else if (millHighChestState === 'landed' && Math.hypot(px - MILL_HIGH_CHEST_X, pz - MILL_HIGH_CHEST_Z) < 3.2) {
                     activeInteractable = {
                         type: 'mill_high_chest_grimoire',
                         name: 'Coffre décroché du Moulin',
-                        prompt: 'Ouvrir le Coffre tombé du Moulin (Grimoire 📖)'
+                        prompt: 'Ouvrir le Coffre tombé du Moulin (Grimoire)'
                     };
                 } else if (Math.hypot(px - (PUY_X - 1.2), pz - PUY_Z) < 4.8) {
                     activeInteractable = puyDuFouNpcInteractable;
