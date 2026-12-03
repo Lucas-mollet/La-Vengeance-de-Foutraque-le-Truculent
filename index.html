@@ -1031,6 +1031,130 @@
             font-style: italic;
         }
 
+        .book-page-body.has-vocab {
+            justify-content: flex-start;
+            align-items: stretch;
+            text-align: left;
+            font-style: normal;
+            max-height: 365px;
+            overflow-y: auto;
+            padding-right: 4px;
+            gap: 9px;
+        }
+
+        .vocab-entry-item {
+            border-bottom: 1px dotted rgba(92, 51, 23, 0.28);
+            padding-bottom: 7px;
+            line-height: 1.35;
+        }
+
+        .vocab-entry-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .vocab-entry-word {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 0.96rem;
+            color: #5a1818;
+        }
+
+        .vocab-entry-def {
+            font-size: 0.93rem;
+            color: #2c180a;
+            margin-top: 2px;
+        }
+
+        .vocab-entry-ex {
+            font-size: 0.85rem;
+            color: #6b4423;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        /* ÉPREUVE DE SÉDUCTION DE LA COMTESSE (QUIZ 15 BONNES RÉPONSES SANS FAUTE) */
+        #countess-quiz-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(14, 5, 10, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 66;
+            pointer-events: auto;
+        }
+
+        .countess-quiz-card {
+            width: min(680px, 94vw);
+            background: linear-gradient(160deg, rgba(56, 14, 30, 0.98) 0%, rgba(26, 8, 16, 0.99) 100%);
+            border: 3px solid #ffd166;
+            border-radius: 14px;
+            padding: 24px 28px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), inset 0 0 32px rgba(255, 209, 102, 0.14);
+            color: #f4e6c9;
+        }
+
+        .quiz-choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .quiz-choice-btn {
+            background: linear-gradient(180deg, rgba(84, 24, 45, 0.92), rgba(44, 12, 24, 0.95));
+            border: 2px solid #c59b27;
+            border-radius: 9px;
+            color: #ffd166;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 13px 14px;
+            cursor: pointer;
+            transition: transform 0.12s, background 0.15s, border-color 0.15s;
+            text-align: center;
+        }
+
+        .quiz-choice-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: linear-gradient(180deg, rgba(122, 34, 62, 0.98), rgba(68, 18, 36, 0.98));
+            border-color: #fff0b3;
+        }
+
+        .quiz-choice-btn.correct {
+            background: linear-gradient(180deg, #1b4332, #2d6a4f) !important;
+            border-color: #80ed99 !important;
+            color: #d8f3dc !important;
+        }
+
+        .quiz-choice-btn.wrong {
+            background: linear-gradient(180deg, #640d14, #9b2226) !important;
+            border-color: #ff758f !important;
+            color: #ffe5ec !important;
+        }
+
+        /* ÉCRAN DE VICTOIRE FINALE APRÈS AVOIR SÉDUIT LA COMTESSE */
+        #victory-screen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle, rgba(46, 12, 26, 0.88) 0%, rgba(10, 4, 8, 0.95) 100%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 72;
+            pointer-events: auto;
+            text-align: center;
+            padding: 24px;
+        }
+
         .book-page-num {
             font-family: 'Cinzel', serif;
             font-size: 0.85rem;
@@ -1225,6 +1349,12 @@
                 <button class="action-btn" id="btn-gwendoline-music">🎵 Changer la musique</button>
             </div>
 
+            <!-- Dialogue interactif d'entrée auprès de la Comtesse myope -->
+            <div id="countess-dialogue-actions" class="golbute-tabs" style="display:none;">
+                <button class="action-btn" id="btn-countess-heu">💬 « Heu oui oui »</button>
+                <button class="action-btn" id="btn-countess-start-quiz" style="display:none;">❤️ Commencer le test (15 sans faute)</button>
+            </div>
+
             <!-- Sous-menu : Parier au Curling de Golbute (remplace les boutons principaux + bouton Retour) -->
             <div id="dialogue-bet-actions" class="golbute-panel" style="display:none; gap: 10px; flex-wrap: wrap;">
                 <button class="action-btn bet-start-btn" data-bet-type="free">Jouer gratuitement</button>
@@ -1368,7 +1498,7 @@
         <!-- FENÊTRE DU COFFRE PERSONNEL (NAVIGATION PAR CATÉGORIE EXCLUSIVE AVEC BOUTON RETOUR) -->
         <div id="chest-modal">
             <div class="chest-header">
-                <h2>🧰 Coffre Personnel de Godefroy</h2>
+                <h2>🧰 Coffre Personnel de Froutraque le Truculent</h2>
                 <button class="close-btn" id="close-chest-btn">Fermer [E / Échap]</button>
             </div>
 
@@ -1570,11 +1700,79 @@
                 </div>
 
                 <div class="open-book-controls">
-                    <button class="action-btn" id="btn-grimoire-prev-page" style="padding:7px 16px;">⬅ Page précédente</button>
-                    <span id="grimoire-spread-indicator" style="font-family:'Cinzel',serif; color:#f4d58d; font-size:0.9rem;">Pages 1 – 2 sur 6</span>
-                    <button class="action-btn" id="btn-grimoire-next-page" style="padding:7px 16px;">Page suivante ➡</button>
+                    <div style="display:flex; gap:8px;">
+                        <button class="action-btn" id="btn-grimoire-prev-5" style="padding:7px 11px; font-size:0.82rem;" title="Reculer de 5 doubles-pages">⏮ -5</button>
+                        <button class="action-btn" id="btn-grimoire-prev-page" style="padding:7px 16px;">⬅ Page précédente</button>
+                    </div>
+                    <span id="grimoire-spread-indicator" style="font-family:'Cinzel',serif; color:#f4d58d; font-size:0.9rem;">Pages 1 – 2</span>
+                    <div style="display:flex; gap:8px;">
+                        <button class="action-btn" id="btn-grimoire-next-page" style="padding:7px 16px;">Page suivante ➡</button>
+                        <button class="action-btn" id="btn-grimoire-next-5" style="padding:7px 11px; font-size:0.82rem;" title="Avancer de 5 doubles-pages">+5 ⏭</button>
+                    </div>
                 </div>
             </div>
+        </div>
+
+        <!-- ÉPREUVE DE LA COMTESSE MYOPE : SÉDUIRE LA COMTESSE (15 RÉPONSES JUSTES D'AFFILÉE PARMI LES 240 MOTS) -->
+        <div id="countess-quiz-modal">
+            <div class="countess-quiz-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255, 209, 102, 0.35); padding-bottom:10px; margin-bottom:14px;">
+                    <span style="font-family:'Cinzel',serif; font-size:1.18rem; font-weight:800; color:#ffd166;">👑 Séduire la Comtesse — Test du Mari</span>
+                    <button class="close-btn" id="btn-close-countess-quiz">Abandonner [Échap]</button>
+                </div>
+
+                <!-- Barre de progression 0 / 15 sans faute -->
+                <div style="margin-bottom:14px;">
+                    <div style="display:flex; justify-content:space-between; font-family:'Cinzel',serif; font-size:0.88rem; color:#ffccd5; margin-bottom:6px;">
+                        <span id="quiz-progress-label">❤️ Série sans faute : 0 / 15</span>
+                        <span id="quiz-question-num" style="color:#ffd166;">Question 1 sur 15</span>
+                    </div>
+                    <div class="bar-bg" style="height:12px; border-color:#c59b27;">
+                        <div class="bar-fill" id="quiz-progress-bar" style="width:0%; background:linear-gradient(90deg, #ff4d6d, #ffd166); transition:width 0.25s ease;"></div>
+                    </div>
+                </div>
+
+                <!-- Zone principale de la définition posée par la Comtesse -->
+                <div id="quiz-active-panel">
+                    <div style="font-size:0.95rem; color:#f4d58d; margin-bottom:8px; font-style:italic;">
+                        La Comtesse plisse les yeux derrière son face-à-main : « Mon cher époux, quel mot correspond à cette définition ? »
+                    </div>
+                    <div style="background:linear-gradient(180deg, #f5e8cf, #ead7b7); border:2px solid #8a6421; border-radius:9px; padding:16px 18px; color:#2c180a; font-size:1.14rem; line-height:1.5; box-shadow:inset 0 0 18px rgba(82,45,16,0.2);">
+                        « <strong id="quiz-definition-text">...</strong> »
+                    </div>
+
+                    <div class="quiz-choices-grid" id="quiz-choices-grid"></div>
+                    <div id="quiz-step-feedback" style="min-height:24px; margin-top:12px; text-align:center; font-family:'Cinzel',serif; font-weight:700; font-size:0.95rem; color:#80ed99;"></div>
+                </div>
+
+                <!-- Panneau d'échec si le joueur fait la moindre faute -->
+                <div id="quiz-fail-panel" style="display:none; text-align:center; padding:10px 6px;">
+                    <div style="font-size:2.4rem; margin-bottom:6px;">🧐</div>
+                    <h3 style="font-family:'Cinzel',serif; color:#ff758f; font-size:1.22rem; margin-bottom:8px;">Imposteur démasqué !</h3>
+                    <p id="quiz-fail-detail" style="font-size:1.03rem; color:#f4e6c9; margin-bottom:10px;"></p>
+                    <p style="font-style:italic; color:#ffd166; margin-bottom:18px;">
+                        « Mon véritable mari n'aurait jamais commis une telle bourde ! Revenez quand vous aurez mieux révisé vos grimoires ! »
+                    </p>
+                    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                        <button class="action-btn" id="btn-retry-countess-quiz">🔄 Retenter l'épreuve (0 / 15)</button>
+                        <button class="close-btn" id="btn-quit-countess-quiz">🚪 Se retirer pour réviser</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN DE VICTOIRE FINALE QUAND LA PORTE DE LA CHAMBRE SE REFERME APRÈS 15 / 15 -->
+        <div id="victory-screen-overlay">
+            <div style="font-size:4rem; margin-bottom:8px;">👑❤️🚪</div>
+            <div style="font-family:'Cinzel',serif; font-size:2.4rem; font-weight:800; color:#ffd166; text-shadow:0 4px 20px rgba(0,0,0,0.9); margin-bottom:12px;">
+                VICTOIRE TRIOMPHALE !
+            </div>
+            <div style="max-width:650px; font-size:1.22rem; line-height:1.65; color:#f4e6c9; background:rgba(24, 8, 15, 0.85); border:2px solid #c59b27; border-radius:12px; padding:20px 26px; margin-bottom:22px; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
+                Sans la moindre faute (<strong>15 / 15</strong>), votre éloquence a totalement charmé la Comtesse !<br><br>
+                <span style="color:#ffccd5; font-style:italic;">« Oh, Monsieur le Comte, quel esprit brillant ! Venez donc par ici... »</span><br><br>
+                <span style="color:#ffd166;">La porte de la chambre se referme doucement derrière <strong>Froutraque le Truculent</strong>... Votre vengeance est désormais complète !</span>
+            </div>
+            <button class="action-btn" id="btn-dismiss-victory-screen" style="padding:11px 28px; font-size:1.02rem;">✨ Savourer votre victoire (Continuer)</button>
         </div>
 
         <!-- ÉCRAN ANIMÉ "VOUS ÊTES MORT" EN REVENANT À L'AUBERGE -->
@@ -1611,8 +1809,9 @@
         </div>
     </div>
 
-    <!-- Three.js library -->
+    <!-- Three.js library & Lexique complet des 240 mots -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="vocabulaire.js"></script>
 
     <script>
         // ==========================================
@@ -4768,7 +4967,9 @@
         castleExitDoor.position.set(0, 2.6, 23.85);
         castleInteriorGroup.add(castleBackWall, castleEntranceWall, castleExitDoor);
 
-        // Estrade et Grand Trône Royal en Or au fond de la salle (Z = -25.2)
+        // Estrade et Grand Trône Royal en Or au fond de la salle (Z = -25.2) — coulisse sur le côté quand le Comte est vaincu pour révéler la porte secrète !
+        const throneGroup = new THREE.Group();
+        let throneTargetX = 0;
         const throneDais = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.65, 4.6), matRoyalDarkWall);
         throneDais.position.set(0, 0.32, -25.2);
         const throneSeat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 1.6), matGold);
@@ -4777,7 +4978,39 @@
         throneBack.position.set(0, 2.4, -26.0);
         const throneCushion = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.25, 1.4), matRoyalCarpet);
         throneCushion.position.set(0, 1.75, -25.35);
-        castleInteriorGroup.add(throneDais, throneSeat, throneBack, throneCushion);
+        throneGroup.add(throneDais, throneSeat, throneBack, throneCushion);
+        castleInteriorGroup.add(throneGroup);
+
+        // PORTE SECRÈTE AU FOND DE LA SALLE DU TRÔNE (se révèle après avoir battu le Comte et mène à la Chambre de la Comtesse !)
+        const chamberDoorInCastleGroup = new THREE.Group();
+        chamberDoorInCastleGroup.position.set(0, 0, -27.38);
+        chamberDoorInCastleGroup.visible = false;
+
+        const matVelvetDoorWood = new THREE.MeshStandardMaterial({ color: 0x4a1c17, roughness: 0.55 });
+        const secretDoorFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 5.2, 0.48), matGold);
+        secretDoorFrameL.position.set(-1.95, 2.6, 0);
+        const secretDoorFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 5.2, 0.48), matGold);
+        secretDoorFrameR.position.set(1.95, 2.6, 0);
+        const secretDoorLintel = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.55, 0.54), matGold);
+        secretDoorLintel.position.set(0, 5.15, 0);
+        const secretDoorLeaf = new THREE.Mesh(new THREE.BoxGeometry(3.5, 4.9, 0.28), matVelvetDoorWood);
+        secretDoorLeaf.position.set(0, 2.45, 0.02);
+        const secretDoorSeam = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.9, 0.34), matGold);
+        secretDoorSeam.position.set(0, 2.45, 0.05);
+        const secretDoorHandleL = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 8, 16), matGold);
+        secretDoorHandleL.position.set(-0.38, 2.25, 0.2);
+        const secretDoorHandleR = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 8, 16), matGold);
+        secretDoorHandleR.position.set(0.38, 2.25, 0.2);
+        const secretDoorCrest = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0x660f24, roughness: 0.25 }));
+        secretDoorCrest.position.set(0, 5.65, 0.15);
+        const secretDoorGlowLight = new THREE.PointLight(0xffb3c1, 1.45, 16);
+        secretDoorGlowLight.position.set(0, 3.8, 1.8);
+        chamberDoorInCastleGroup.add(
+            secretDoorFrameL, secretDoorFrameR, secretDoorLintel,
+            secretDoorLeaf, secretDoorSeam, secretDoorHandleL, secretDoorHandleR,
+            secretDoorCrest, secretDoorGlowLight
+        );
+        castleInteriorGroup.add(chamberDoorInCastleGroup);
 
         // 2 lumières principales dans le château (1 dans la galerie + 1 dans la salle du trône)
         const castleLights = [];
@@ -4996,6 +5229,243 @@
         }
         castleRewardChestGroup.add(castleRewardChestLidPivot);
         castleInteriorGroup.add(castleRewardChestGroup);
+
+        // ==========================================
+        // E-QUATER. LA CHAMBRE DE LA COMTESSE (BOUDOIR ROYAL 3D, GRAND LIT À BALDAQUIN, PORTE QUI SE REFERME & LA COMTESSE MYOPE)
+        // ==========================================
+        let hasDefeatedComte = false;
+        let hasSeducedCountess = false;
+        const chamberGroup = new THREE.Group();
+        chamberGroup.visible = false;
+        scene.add(chamberGroup);
+
+        const CHAMBER_W = 16;
+        const CHAMBER_D = 18;
+        const CHAMBER_H = 6.6;
+
+        const matChamberParquet = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x7c4d2b, roughness: 0.55 });
+        const matChamberWall = new THREE.MeshStandardMaterial({ color: 0x6b5359, roughness: 0.78 });
+        const matChamberVelvet = new THREE.MeshStandardMaterial({ color: 0x8f1d3f, roughness: 0.65 });
+        const matChamberSilk = new THREE.MeshStandardMaterial({ color: 0xf7ebe1, roughness: 0.45 });
+        const matChamberPurple = new THREE.MeshStandardMaterial({ color: 0x5a189a, roughness: 0.5 });
+
+        // Sol en parquet royal & grand tapis de velours pourpre bordé d'or
+        const chamberFloor = new THREE.Mesh(new THREE.BoxGeometry(CHAMBER_W + 0.8, 0.4, CHAMBER_D + 0.8), matChamberParquet);
+        chamberFloor.position.set(0, -0.2, 0);
+        chamberFloor.receiveShadow = true;
+        chamberGroup.add(chamberFloor);
+
+        const chamberRugGold = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.03, 13.6), matGold);
+        chamberRugGold.position.set(0, 0.015, 0.6);
+        const chamberRugMain = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.045, 13.2), matChamberVelvet);
+        chamberRugMain.position.set(0, 0.025, 0.6);
+        chamberGroup.add(chamberRugGold, chamberRugMain);
+
+        // Plafond et murs du boudoir royal
+        const chamberCeiling = new THREE.Mesh(new THREE.BoxGeometry(CHAMBER_W + 1.2, 0.8, CHAMBER_D + 1.2), matRoyalDarkWall);
+        chamberCeiling.position.set(0, CHAMBER_H + 0.3, 0);
+        const chamberBackWall = new THREE.Mesh(new THREE.BoxGeometry(CHAMBER_W + 1.0, CHAMBER_H + 0.6, 0.8), matChamberWall);
+        chamberBackWall.position.set(0, CHAMBER_H / 2, -CHAMBER_D / 2 - 0.3);
+        const chamberFrontWall = new THREE.Mesh(new THREE.BoxGeometry(CHAMBER_W + 1.0, CHAMBER_H + 0.6, 0.8), matChamberWall);
+        chamberFrontWall.position.set(0, CHAMBER_H / 2, CHAMBER_D / 2 + 0.3);
+        const chamberLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, CHAMBER_H + 0.6, CHAMBER_D + 1.0), matChamberWall);
+        chamberLeftWall.position.set(-CHAMBER_W / 2 - 0.3, CHAMBER_H / 2, 0);
+        const chamberRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, CHAMBER_H + 0.6, CHAMBER_D + 1.0), matChamberWall);
+        chamberRightWall.position.set(CHAMBER_W / 2 + 0.3, CHAMBER_H / 2, 0);
+        chamberGroup.add(chamberCeiling, chamberBackWall, chamberFrontWall, chamberLeftWall, chamberRightWall);
+
+        // Grand vitrail rosace lumineux sur le mur du fond & tentures royales sur les murs
+        const roseWindowFrame = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.16, 20), matGold);
+        roseWindowFrame.rotation.x = Math.PI / 2;
+        roseWindowFrame.position.set(0, 4.4, -CHAMBER_D / 2 + 0.12);
+        const roseWindowGlass = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.52, 1.52, 0.2, 20),
+            new THREE.MeshBasicMaterial({ color: 0xff8fa3 })
+        );
+        roseWindowGlass.rotation.x = Math.PI / 2;
+        roseWindowGlass.position.set(0, 4.4, -CHAMBER_D / 2 + 0.14);
+        chamberGroup.add(roseWindowFrame, roseWindowGlass);
+
+        for (let side of [-1, 1]) {
+            for (let tz of [-4.5, 2.5]) {
+                const tapestry = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.6, 1.8), matChamberVelvet);
+                tapestry.position.set(side * (CHAMBER_W / 2 - 0.08), 3.6, tz);
+                const tapBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.1), matGold);
+                tapBar.position.set(side * (CHAMBER_W / 2 - 0.09), 5.45, tz);
+                chamberGroup.add(tapestry, tapBar);
+            }
+        }
+
+        // PORTE INTÉRIEURE DE LA CHAMBRE (Z = +8.85) : ouverte quand on entre, et SE FERME AUTOMATIQUEMENT une fois l'épreuve réussie !
+        const chamberDoorFrameGroup = new THREE.Group();
+        chamberDoorFrameGroup.position.set(0, 0, CHAMBER_D / 2 - 0.12);
+        const chFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.4, 0.35), matGold);
+        chFrameL.position.set(-1.35, 2.2, 0);
+        const chFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.4, 0.35), matGold);
+        chFrameR.position.set(1.35, 2.2, 0);
+        const chFrameTop = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.38, 0.38), matGold);
+        chFrameTop.position.set(0, 4.35, 0);
+        const chDarkOpening = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4.15, 0.12), new THREE.MeshBasicMaterial({ color: 0x0b0608 }));
+        chDarkOpening.position.set(0, 2.08, 0.06);
+        chamberDoorFrameGroup.add(chFrameL, chFrameR, chFrameTop, chDarkOpening);
+
+        // Battant articulé sur charnière (s'ouvre vers l'intérieur et se referme à 0 rad lors de la victoire !)
+        const chamberInsideDoorPivot = new THREE.Group();
+        chamberInsideDoorPivot.position.set(-1.2, 0, -0.05);
+        let chamberInsideDoorTargetAngle = 1.18;
+        chamberInsideDoorPivot.rotation.y = 1.18;
+
+        const chDoorPanel = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4.15, 0.16), matVelvetDoorWood);
+        chDoorPanel.position.set(1.2, 2.08, 0);
+        const chDoorGoldKnob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), matGold);
+        chDoorGoldKnob.position.set(2.1, 2.0, -0.12);
+        chamberInsideDoorPivot.add(chDoorPanel, chDoorGoldKnob);
+        chamberDoorFrameGroup.add(chamberInsideDoorPivot);
+        chamberGroup.add(chamberDoorFrameGroup);
+
+        // GRAND LIT À BALDAQUIN ROYAL (côté gauche du fond : X = -4.6, Z = -4.8)
+        const canopyBedGroup = new THREE.Group();
+        canopyBedGroup.position.set(-4.6, 0, -4.8);
+        const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.65, 4.6), matDarkWood);
+        bedFrame.position.y = 0.32;
+        bedFrame.castShadow = true;
+        const bedMattress = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.42, 4.3), matChamberSilk);
+        bedMattress.position.y = 0.82;
+        const bedCover = new THREE.Mesh(new THREE.BoxGeometry(3.56, 0.44, 3.0), matChamberVelvet);
+        bedCover.position.set(0, 0.84, 0.65);
+        const bedHeadboard = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.1, 0.28), matDarkWood);
+        bedHeadboard.position.set(0, 1.35, -2.18);
+        const bedCrest = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 0.34), matGold);
+        bedCrest.position.set(0, 2.05, -2.18);
+        const pillowL = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.25, 0.75), matChamberSilk);
+        pillowL.position.set(-0.85, 1.12, -1.55);
+        const pillowR = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.25, 0.75), matChamberSilk);
+        pillowR.position.set(0.85, 1.12, -1.55);
+        canopyBedGroup.add(bedFrame, bedMattress, bedCover, bedHeadboard, bedCrest, pillowL, pillowR);
+
+        for (let px of [-1.78, 1.78]) {
+            for (let pz of [-2.18, 2.18]) {
+                const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.9, 10), matDarkWood);
+                post.position.set(px, 1.95, pz);
+                const finial = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), matGold);
+                finial.position.set(px, 4.0, pz);
+                canopyBedGroup.add(post, finial);
+            }
+        }
+        const bedCanopyTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.28, 4.8), matChamberVelvet);
+        bedCanopyTop.position.y = 3.88;
+        const bedCanopyTrim = new THREE.Mesh(new THREE.BoxGeometry(4.08, 0.14, 4.88), matGold);
+        bedCanopyTrim.position.y = 3.74;
+        canopyBedGroup.add(bedCanopyTop, bedCanopyTrim);
+        chamberGroup.add(canopyBedGroup);
+
+        // Coiffeuse royale avec miroir doré & bibliothèque de boudoir (côté droit : X = +5.5)
+        const vanityGroup = new THREE.Group();
+        vanityGroup.position.set(5.4, 0, -4.8);
+        const vanityTable = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.95, 2.4), matDarkWood);
+        vanityTable.position.y = 0.48;
+        const mirrorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 1.35), matGold);
+        mirrorFrame.position.set(0.45, 1.82, 0);
+        const mirrorSurface = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.48, 1.08), new THREE.MeshStandardMaterial({ color: 0xdbe9f4, metalness: 0.85, roughness: 0.1 }));
+        mirrorSurface.position.set(0.44, 1.82, 0);
+        const vanityStool = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.34, 0.55, 12), matChamberVelvet);
+        vanityStool.position.set(-1.05, 0.28, 0);
+        vanityGroup.add(vanityTable, mirrorFrame, mirrorSurface, vanityStool);
+        chamberGroup.add(vanityGroup);
+
+        const boudoirShelf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.4, 2.8), matDarkWood);
+        boudoirShelf.position.set(6.9, 1.7, 1.6);
+        chamberGroup.add(boudoirShelf);
+
+        // Lumières chaleureuses et tamisées de la Chambre de la Comtesse
+        const chamberLights = [];
+        const chamberMainLight = new THREE.PointLight(0xffd6ba, 1.75, 30);
+        chamberMainLight.position.set(0, 5.2, -0.5);
+        chamberGroup.add(chamberMainLight);
+        chamberLights.push({ light: chamberMainLight, baseInt: 1.75 });
+
+        const chamberBedLight = new THREE.PointLight(0xffb3c1, 1.15, 20);
+        chamberBedLight.position.set(-3.2, 3.4, -3.5);
+        chamberGroup.add(chamberBedLight);
+        chamberLights.push({ light: chamberBedLight, baseInt: 1.15 });
+
+        // MODÉLISATION 3D DE LA COMTESSE MYOPE (robe royale pourpre & or, diadème et petites lunettes dorées !)
+        function createCountessMesh() {
+            const cGroup = new THREE.Group();
+            const matSkin = new THREE.MeshStandardMaterial({ color: 0xf7d6c4, roughness: 0.6 });
+            const matHair = new THREE.MeshStandardMaterial({ color: 0x7f3b18, roughness: 0.75 });
+
+            // Grande jupe royale évasée
+            const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.72, 1.08, 14), matChamberVelvet);
+            skirt.position.y = 0.54;
+            skirt.castShadow = true;
+            const skirtFrontPanel = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.73, 1.06, 14, 1, false, -0.45, 0.9), matChamberPurple);
+            skirtFrontPanel.position.y = 0.54;
+            const waistBelt = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.35, 0.1, 14), matGold);
+            waistBelt.position.y = 1.08;
+            cGroup.add(skirt, skirtFrontPanel, waistBelt);
+
+            // Corsage royal
+            const bodice = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.62, 0.34), matChamberPurple);
+            bodice.position.y = 1.38;
+            bodice.castShadow = true;
+            const bodiceLacing = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.52, 0.36), matGold);
+            bodiceLacing.position.y = 1.38;
+            cGroup.add(bodice, bodiceLacing);
+
+            // Bras élégants
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.36, 1.62, 0);
+            const lSleeve = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), matChamberVelvet);
+            const lForearm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.56, 0.16), matSkin);
+            lForearm.position.y = -0.32;
+            leftArm.add(lSleeve, lForearm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.36, 1.62, 0);
+            const rSleeve = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), matChamberVelvet);
+            const rForearm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.56, 0.16), matSkin);
+            rForearm.position.y = -0.32;
+            rightArm.add(rSleeve, rForearm);
+            cGroup.add(leftArm, rightArm);
+
+            // Tête, coiffure relevée, couronne/diadème et petites lunettes dorées de myope !
+            const headGroup = new THREE.Group();
+            headGroup.position.y = 1.94;
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.42, 0.4), matSkin);
+            head.castShadow = true;
+            const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.46, 0.24), matHair);
+            hairBack.position.set(0, 0.02, -0.12);
+            const hairBun = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), matHair);
+            hairBun.position.set(0, 0.26, -0.14);
+            const tiara = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.14, 10), matGold);
+            tiara.position.y = 0.26;
+            const tiaraGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ color: 0xff4d6d }));
+            tiaraGem.position.set(0, 0.28, 0.2);
+
+            // Lorgnon / lunettes dorées de la Comtesse myope
+            const specL = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.014, 8, 14), matGold);
+            specL.position.set(-0.09, 0.03, 0.21);
+            const specR = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.014, 8, 14), matGold);
+            specR.position.set(0.09, 0.03, 0.21);
+            const specBridge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.016, 0.02), matGold);
+            specBridge.position.set(0, 0.03, 0.21);
+            const lips = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.02), new THREE.MeshBasicMaterial({ color: 0xc9184a }));
+            lips.position.set(0, -0.1, 0.205);
+
+            headGroup.add(head, hairBack, hairBun, tiara, tiaraGem, specL, specR, specBridge, lips);
+            cGroup.add(headGroup);
+
+            cGroup.scale.set(1.12, 1.12, 1.12);
+            return { group: cGroup, headGroup, leftArm, rightArm };
+        }
+
+        const COUNTESS_X = 0;
+        const COUNTESS_Z = -2.8;
+        const countessNPC = createCountessMesh();
+        countessNPC.group.position.set(COUNTESS_X, 0, COUNTESS_Z);
+        countessNPC.group.rotation.y = 0; // Tournée vers la porte d'entrée (+Z)
+        chamberGroup.add(countessNPC.group);
 
         // ==========================================
         // F. ANIMAUX DU PRÉ (VACHE, CHEVAL, MOUTON, CHÈVRE, LAPIN)
@@ -5974,16 +6444,32 @@
             overlay.style.display = 'flex';
         }
 
+        function getUnlockedVocabularyCount() {
+            const lexiconTotal = (window.VOCABULARY_LEXICON && window.VOCABULARY_LEXICON.length) ? window.VOCABULARY_LEXICON.length : 240;
+            const learnedCount = collectedGrimoires.filter(g => g.learned).length;
+            return Math.min(lexiconTotal, learnedCount * 24);
+        }
+
         function updateGrimoireInventoryStatus() {
             const statusEl = document.getElementById('inv-grimoire-status');
-            if (!statusEl) return;
+            const subtextEl = document.getElementById('personal-grimoire-subtext');
             const total = collectedGrimoires.length;
             const learnedCount = collectedGrimoires.filter(g => g.learned).length;
-            if (total === 0) {
-                statusEl.textContent = "0 mot répertorié (Vide)";
-            } else {
-                statusEl.textContent = `${total} grimoire${total > 1 ? 's' : ''} (${learnedCount} appris)`;
-                slotDescriptions.grimoire.desc = `Vous avez déposé ${total} grimoire(s) dans votre coffre. Cliquez sur un grimoire ci-dessous pour lancer l'apprentissage de vocabulaire.`;
+            const unlockedWords = getUnlockedVocabularyCount();
+            const lexiconTotal = (window.VOCABULARY_LEXICON && window.VOCABULARY_LEXICON.length) ? window.VOCABULARY_LEXICON.length : 240;
+
+            if (statusEl) {
+                if (total === 0) {
+                    statusEl.textContent = "0 mot répertorié (Vide)";
+                } else {
+                    statusEl.textContent = `${unlockedWords}/${lexiconTotal} mots (${learnedCount}/${total} appris)`;
+                    slotDescriptions.grimoire.desc = `Vous avez déposé ${total} grimoire(s) dans votre coffre (${learnedCount} appris -> ${unlockedWords} mots inscrits dans votre Grimoire Personnel, à raison de 24 mots par tome étudié).`;
+                }
+            }
+            if (subtextEl) {
+                subtextEl.textContent = unlockedWords > 0
+                    ? `${unlockedWords} / ${lexiconTotal} mots anciens inscrits (${learnedCount} grimoire${learnedCount > 1 ? 's' : ''} étudié${learnedCount > 1 ? 's' : ''})`
+                    : "Recueil personnel de vocabulaire (Étudiez un grimoire pour inscrire 24 mots)";
             }
             renderCollectedGrimoiresInChest();
         }
@@ -6473,15 +6959,21 @@
 
             playerEcus += currentCaveWaveGoldReward;
             besaceWood += 5;
-            caveGrimoireCounter += 1;
-            addCollectedGrimoire(`cave_grim_${caveGrimoireCounter}`, `Grimoire de la Grotte (Tome ${caveGrimoireCounter})`);
+            let gotCaveGrimoireNow = false;
+            if (caveGrimoireCounter < 1) {
+                caveGrimoireCounter += 1;
+                gotCaveGrimoireNow = true;
+                addCollectedGrimoire('cave_grim_1', "Grimoire de la Grotte");
+            }
 
             updateGoldUI();
             updateBesaceUI();
 
             isDialogueOpen = true;
             dialogueSpeaker.textContent = "Coffre de Butin de la Grotte";
-            dialogueText.textContent = `« Toutes les créatures de la grotte ont été éliminées ! Vous trouvez dans ce coffre : +${currentCaveWaveGoldReward} Écus 🪙, +5 Bois 🪵 et 1 Grimoire 📖 (directement envoyé dans votre Coffre Personnel) ! »`;
+            dialogueText.textContent = gotCaveGrimoireNow
+                ? `« Toutes les créatures de la grotte ont été éliminées ! Vous trouvez dans ce coffre : +${currentCaveWaveGoldReward} Écus 🪙, +5 Bois 🪵 et 1 Grimoire 📖 (directement envoyé dans votre Coffre Personnel) ! »`
+                : `« Toutes les créatures de la grotte ont été éliminées ! Vous trouvez dans ce coffre : +${currentCaveWaveGoldReward} Écus 🪙 et +5 Bois 🪵 ! »`;
             dialogueActionsEl.style.display = 'none';
             hideAllGolbuteSubPanels();
             dialogueCloseEl.style.display = 'block';
@@ -6501,7 +6993,7 @@
 
             isDialogueOpen = true;
             dialogueSpeaker.textContent = "Coffre Royal du Comte";
-            dialogueText.textContent = `« Victoire triomphale ! Vous avez vaincu le Comte du Château ! Le coffre contient 2 Grimoires 📖 ainsi que les Habits de Comte 👑 (PV = 1000) ! Rendez-vous dans votre Coffre Personnel > Vestes à la taverne pour vous en équiper ! »`;
+            dialogueText.textContent = `« Victoire triomphale ! Vous recevez 2 Grimoires 📖 ainsi que les Habits de Comte 👑 (PV = 1000) ! Une porte secrète vient aussi de se révéler au fond de la salle... Allez d'abord enfiler les Habits de Comte dans votre Coffre Personnel > Vestes à la taverne avant d'y frapper ! »`;
             dialogueActionsEl.style.display = 'none';
             hideAllGolbuteSubPanels();
             dialogueCloseEl.style.display = 'block';
@@ -6509,18 +7001,20 @@
             promptEl.style.display = 'none';
         }
 
-        // Transition entre la Taverne, la Vallée Paisible, la Grotte et le Château
+        // Transition entre la Taverne, la Vallée Paisible, la Grotte, le Château et la Chambre de la Comtesse
         function enterForestZone(customX = 0, customZ = -56.5, customRotY = 0, customCamYaw = Math.PI) {
             closeDialogue();
             if (isChestOpen) closeChestModal();
             if (isAtelierOpen) closeAtelierModal();
             if (isFieldBowAiming) closeFieldBowAiming();
+            if (typeof isCountessQuizOpen !== 'undefined' && isCountessQuizOpen) closeCountessQuizModal();
             currentZone = 'forest';
 
             tavernGroup.visible = false;
             fireLight.visible = false;
             caveGroup.visible = false;
             castleInteriorGroup.visible = false;
+            chamberGroup.visible = false;
             forestGroup.visible = true;
 
             scene.background.setHex(0x8dc6e8);
@@ -6551,6 +7045,7 @@
             fireLight.visible = false;
             forestGroup.visible = false;
             castleInteriorGroup.visible = false;
+            chamberGroup.visible = false;
             caveGroup.visible = true;
 
             scene.background.setHex(0x0b0e14);
@@ -6569,7 +7064,7 @@
             caveRewardChestGroup.visible = false;
             caveRewardChestLidTargetAngle = 0;
             caveRewardChestLidPivot.rotation.x = 0;
-            caveChestGrimoireInside.visible = true;
+            caveChestGrimoireInside.visible = (caveGrimoireCounter < 1);
 
             // Progression des ennemis dans la grotte :
             // - Dès qu'on entre dans la grotte avec la Hache de lumière -> Le Troll (500 PV, 150 dégâts, 250 écus) !
@@ -6650,16 +7145,18 @@
             enterForestZone(WATERFALL_X, WATERFALL_Z + 12.0, 0, Math.PI);
         }
 
-        function enterCastleZone() {
+        function enterCastleZone(customX = 0, customZ = 21.5, customRotY = Math.PI, customCamYaw = 0) {
             closeDialogue();
             if (isDuckHuntOpen) closeDuckHuntGame();
             if (isFieldBowAiming) closeFieldBowAiming();
+            if (typeof isCountessQuizOpen !== 'undefined' && isCountessQuizOpen) closeCountessQuizModal();
             currentZone = 'castle';
 
             tavernGroup.visible = false;
             fireLight.visible = false;
             forestGroup.visible = false;
             caveGroup.visible = false;
+            chamberGroup.visible = false;
             castleInteriorGroup.visible = true;
 
             scene.background.setHex(0x141118);
@@ -6672,13 +7169,26 @@
             document.getElementById('location-subtitle').textContent = "";
             document.getElementById('boar-hud').style.display = 'none';
 
-            // Si le Comte n'a pas encore été vaincu (ou pour rejouer le duel si son coffre a déjà été pris)
-            if (!isCastleRewardChestSpawned || isCastleRewardChestOpened) {
+            // Une fois le Comte vaincu une première fois, on n'a plus jamais à le ré-affronter !
+            if (hasDefeatedComte) {
+                comteBoss.alive = false;
+                comteBoss.state = 'dead';
+                comteBoss.group.visible = false;
+                if (comteBoss.mesh.hpBarGroup) comteBoss.mesh.hpBarGroup.visible = false;
+
+                throneTargetX = -6.2;
+                throneGroup.position.x = -6.2;
+                chamberDoorInCastleGroup.visible = true;
+            } else {
                 isCastleRewardChestSpawned = false;
                 isCastleRewardChestOpened = false;
                 castleRewardChestGroup.visible = false;
                 castleRewardChestLidTargetAngle = 0;
                 castleRewardChestLidPivot.rotation.x = 0;
+
+                throneTargetX = 0;
+                throneGroup.position.x = 0;
+                chamberDoorInCastleGroup.visible = false;
 
                 comteBoss.alive = true;
                 comteBoss.hp = comteBoss.maxHp;
@@ -6693,9 +7203,55 @@
                 comteBoss.group.visible = true;
             }
 
-            player.group.position.set(0, 0, 21.5);
+            player.group.position.set(customX, 0, customZ);
+            player.group.rotation.y = customRotY;
+            camYaw = customCamYaw;
+        }
+
+        function enterChamberZone() {
+            closeDialogue();
+            if (isDuckHuntOpen) closeDuckHuntGame();
+            if (isFieldBowAiming) closeFieldBowAiming();
+            currentZone = 'chamber';
+
+            tavernGroup.visible = false;
+            fireLight.visible = false;
+            forestGroup.visible = false;
+            caveGroup.visible = false;
+            castleInteriorGroup.visible = false;
+            chamberGroup.visible = true;
+
+            scene.background.setHex(0x1f0d16);
+            scene.fog.color.setHex(0x28111c);
+            scene.fog.density = 0.018;
+            ambientLight.color.setHex(0xffdfcc);
+            ambientLight.intensity = 0.85;
+
+            document.getElementById('location-title').textContent = "La Chambre de la Comtesse";
+            document.getElementById('location-subtitle').textContent = "";
+            document.getElementById('boar-hud').style.display = 'none';
+
+            // Si la Comtesse n'est pas encore conquise, la porte s'ouvre en entrant et elle nous interpelle !
+            if (!hasSeducedCountess) {
+                chamberInsideDoorTargetAngle = 1.18;
+                chamberInsideDoorPivot.rotation.y = 1.18;
+            } else {
+                chamberInsideDoorTargetAngle = 0;
+                chamberInsideDoorPivot.rotation.y = 0;
+            }
+
+            player.group.position.set(0, 0, 5.8);
             player.group.rotation.y = Math.PI;
             camYaw = 0;
+
+            if (!hasSeducedCountess) {
+                openCountessIntroDialogue();
+            }
+        }
+
+        function exitChamberToCastle() {
+            // Ressortir de la chambre juste devant la porte secrète au fond de la salle du trône
+            enterCastleZone(0, -23.5, 0, Math.PI);
         }
 
         function exitCastleToForest() {
@@ -6707,11 +7263,13 @@
             closeDialogue();
             if (isDuckHuntOpen) closeDuckHuntGame();
             if (isFieldBowAiming) closeFieldBowAiming();
+            if (typeof isCountessQuizOpen !== 'undefined' && isCountessQuizOpen) closeCountessQuizModal();
             currentZone = 'tavern';
 
             forestGroup.visible = false;
             caveGroup.visible = false;
             castleInteriorGroup.visible = false;
+            chamberGroup.visible = false;
             tavernGroup.visible = true;
             fireLight.visible = true;
 
@@ -6884,57 +7442,104 @@
         });
 
         // ==========================================
-        // 9-A. GRAND LIVRE OUVERT EN PLEIN ÉCRAN (MON GRIMOIRE PERSONNEL AVEC PAGES TOURNABLES)
+        // 9-A. GRAND LIVRE OUVERT EN PLEIN ÉCRAN (MON GRIMOIRE PERSONNEL : 24 MOTS DÉBLOQUÉS PAR GRIMOIRE APPRIS, JUSQU'À 240 MOTS)
         // ==========================================
         let isOpenGrimoireBookModalOpen = false;
         let currentGrimoireSpread = 0;
-        const grimoireBookPages = [
-            {
-                title: "Chapitre I — Vocabulaire d'Antan",
-                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Les mots anciens appris dans vos grimoires s'inscriront ici à l'encre brune.</p>`
-            },
-            {
-                title: "Chapitre I — Expressions & Patois",
-                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Tournez les pages avec les boutons ci-dessous pour parcourir votre grimoire.</p>`
-            },
-            {
-                title: "Chapitre II — Secrets de Clairval",
-                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Emplacement réservé aux futures découvertes de Godefroy.</p>`
-            },
-            {
-                title: "Chapitre II — Chroniques de la Vallée",
-                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Emplacement réservé aux récits du village.</p>`
-            },
-            {
-                title: "Chapitre III — Notes de Foutraque",
-                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Emplacement réservé aux prochains parchemins.</p>`
-            },
-            {
-                title: "Chapitre III — Index Royal",
-                body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Dernière page du recueil.</p>`
+        const WORDS_PER_BOOK_PAGE = 4;
+
+        function buildDynamicGrimoirePages() {
+            const lexicon = window.VOCABULARY_LEXICON || [];
+            const unlockedCount = getUnlockedVocabularyCount();
+
+            if (unlockedCount === 0 || lexicon.length === 0) {
+                return [
+                    {
+                        title: "Grimoire de Froutraque — Page Vierge",
+                        hasVocab: false,
+                        body: `<p>Cette page est encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Étudiez les grimoires trouvés dans votre Coffre Personnel pour y faire apparaître <strong>24 mots anciens par grimoire appris</strong> !</p>`
+                    },
+                    {
+                        title: "Recueil d'Éloquence — Page Vierge",
+                        hasVocab: false,
+                        body: `<p>Aucun mot appris (0 / ${lexicon.length || 240}).</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Ces mots précieux vous serviront lors de l'ultime épreuve au sommet du Château...</p>`
+                    }
+                ];
             }
-        ];
+
+            const pages = [];
+            const visibleWords = lexicon.slice(0, unlockedCount);
+            for (let i = 0; i < visibleWords.length; i += WORDS_PER_BOOK_PAGE) {
+                const slice = visibleWords.slice(i, i + WORDS_PER_BOOK_PAGE);
+                const firstNum = String(slice[0].n).padStart(3, '0');
+                const lastNum = String(slice[slice.length - 1].n).padStart(3, '0');
+                const tomeNum = Math.floor(i / 24) + 1;
+
+                const htmlItems = slice.map(entry => {
+                    const numStr = String(entry.n).padStart(3, '0');
+                    const exHtml = entry.ex
+                        ? `<div class="vocab-entry-ex">Exemple : ${entry.ex}</div>`
+                        : '';
+                    return `<div class="vocab-entry-item">
+                        <div class="vocab-entry-word">${numStr}. ${entry.word}</div>
+                        <div class="vocab-entry-def">— ${entry.def}</div>
+                        ${exHtml}
+                    </div>`;
+                }).join('');
+
+                pages.push({
+                    title: `Tome ${tomeNum} — Mots ${firstNum} à ${lastNum}`,
+                    hasVocab: true,
+                    body: htmlItems
+                });
+            }
+
+            if (pages.length % 2 !== 0) {
+                pages.push({
+                    title: `Suite du Lexique (${unlockedCount} / ${lexicon.length} mots)`,
+                    hasVocab: false,
+                    body: unlockedCount < lexicon.length
+                        ? `<p>Suite du recueil encore vierge.</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Trouvez et étudiez d'autres grimoires pour révéler les ${lexicon.length - unlockedCount} mots restants !</p>`
+                        : `<p>✦ Lexique Complet (${lexicon.length} / ${lexicon.length} mots) ✦</p><p style="font-size:0.95rem; margin-top:10px; color:#6b4423;">Vous maîtrisez l'intégralité du vocabulaire !</p>`
+                });
+            }
+
+            return pages;
+        }
 
         function renderPersonalGrimoireSpread() {
-            const totalSpreads = Math.ceil(grimoireBookPages.length / 2);
+            const dynamicPages = buildDynamicGrimoirePages();
+            const totalSpreads = Math.max(1, Math.ceil(dynamicPages.length / 2));
             currentGrimoireSpread = Math.max(0, Math.min(totalSpreads - 1, currentGrimoireSpread));
 
             const leftIdx = currentGrimoireSpread * 2;
             const rightIdx = leftIdx + 1;
-            const leftPage = grimoireBookPages[leftIdx];
-            const rightPage = grimoireBookPages[rightIdx];
+            const leftPage = dynamicPages[leftIdx];
+            const rightPage = dynamicPages[rightIdx];
+
+            const leftContentEl = document.getElementById('grimoire-page-left-content');
+            const rightContentEl = document.getElementById('grimoire-page-right-content');
 
             document.getElementById('grimoire-page-left-title').textContent = leftPage ? leftPage.title : '';
-            document.getElementById('grimoire-page-left-content').innerHTML = leftPage ? leftPage.body : '';
+            leftContentEl.className = (leftPage && leftPage.hasVocab) ? 'book-page-body has-vocab' : 'book-page-body';
+            leftContentEl.innerHTML = leftPage ? leftPage.body : '';
+            leftContentEl.scrollTop = 0;
             document.getElementById('grimoire-page-left-num').textContent = `— Page ${leftIdx + 1} —`;
 
             document.getElementById('grimoire-page-right-title').textContent = rightPage ? rightPage.title : '';
-            document.getElementById('grimoire-page-right-content').innerHTML = rightPage ? rightPage.body : '';
+            rightContentEl.className = (rightPage && rightPage.hasVocab) ? 'book-page-body has-vocab' : 'book-page-body';
+            rightContentEl.innerHTML = rightPage ? rightPage.body : '';
+            rightContentEl.scrollTop = 0;
             document.getElementById('grimoire-page-right-num').textContent = `— Page ${rightIdx + 1} —`;
 
-            document.getElementById('grimoire-spread-indicator').textContent = `Pages ${leftIdx + 1} – ${rightIdx + 1} sur ${grimoireBookPages.length}`;
+            const unlockedCount = getUnlockedVocabularyCount();
+            const totalLex = (window.VOCABULARY_LEXICON && window.VOCABULARY_LEXICON.length) ? window.VOCABULARY_LEXICON.length : 240;
+            document.getElementById('grimoire-spread-indicator').textContent = `Pages ${leftIdx + 1}–${rightIdx + 1} / ${dynamicPages.length} (${unlockedCount}/${totalLex} mots)`;
+
             document.getElementById('btn-grimoire-prev-page').disabled = (currentGrimoireSpread === 0);
+            document.getElementById('btn-grimoire-prev-5').disabled = (currentGrimoireSpread === 0);
             document.getElementById('btn-grimoire-next-page').disabled = (currentGrimoireSpread >= totalSpreads - 1);
+            document.getElementById('btn-grimoire-next-5').disabled = (currentGrimoireSpread >= totalSpreads - 1);
         }
 
         function openPersonalGrimoireBookModal() {
@@ -6964,10 +7569,25 @@
             }
         });
 
+        document.getElementById('btn-grimoire-prev-5').addEventListener('click', () => {
+            if (currentGrimoireSpread > 0) {
+                currentGrimoireSpread = Math.max(0, currentGrimoireSpread - 5);
+                renderPersonalGrimoireSpread();
+            }
+        });
+
         document.getElementById('btn-grimoire-next-page').addEventListener('click', () => {
-            const totalSpreads = Math.ceil(grimoireBookPages.length / 2);
+            const totalSpreads = Math.max(1, Math.ceil(buildDynamicGrimoirePages().length / 2));
             if (currentGrimoireSpread < totalSpreads - 1) {
                 currentGrimoireSpread += 1;
+                renderPersonalGrimoireSpread();
+            }
+        });
+
+        document.getElementById('btn-grimoire-next-5').addEventListener('click', () => {
+            const totalSpreads = Math.max(1, Math.ceil(buildDynamicGrimoirePages().length / 2));
+            if (currentGrimoireSpread < totalSpreads - 1) {
+                currentGrimoireSpread = Math.min(totalSpreads - 1, currentGrimoireSpread + 5);
                 renderPersonalGrimoireSpread();
             }
         });
@@ -7718,6 +8338,9 @@
         // ==========================================
         const dialogueActionsEl = document.getElementById('dialogue-actions');
         const gwendolineActionsEl = document.getElementById('gwendoline-actions');
+        const countessDialogueActionsEl = document.getElementById('countess-dialogue-actions');
+        const btnCountessHeuEl = document.getElementById('btn-countess-heu');
+        const btnCountessStartQuizEl = document.getElementById('btn-countess-start-quiz');
         const dialogueBetActionsEl = document.getElementById('dialogue-bet-actions');
         const golbuteSellPanelEl = document.getElementById('golbute-sell-panel');
         const questsPanelEl = document.getElementById('quests-panel');
@@ -7727,7 +8350,187 @@
             golbuteSellPanelEl.style.display = 'none';
             if (questsPanelEl) questsPanelEl.style.display = 'none';
             if (gwendolineActionsEl) gwendolineActionsEl.style.display = 'none';
+            if (countessDialogueActionsEl) countessDialogueActionsEl.style.display = 'none';
         }
+
+        // ==========================================
+        // 12-BIS. DIALOGUE DE LA COMTESSE MYOPE & ÉPREUVE DE SÉDUCTION (15 BONNES RÉPONSES SANS FAUTE)
+        // ==========================================
+        let isCountessQuizOpen = false;
+        let countessQuizStreak = 0;
+        let countessQuizPool = [];
+        let currentQuizQuestionObj = null;
+        let isCountessQuizTransitioning = false;
+        const COUNTESS_TARGET_STREAK = 15;
+
+        function openCountessIntroDialogue() {
+            if (hasSeducedCountess) {
+                isDialogueOpen = true;
+                dialogueSpeaker.textContent = "La Comtesse";
+                dialogueText.textContent = "« Mon tendre époux, votre maîtrise du verbe m'a définitivement conquise ! »";
+                dialogueActionsEl.style.display = 'none';
+                hideAllGolbuteSubPanels();
+                dialogueCloseEl.style.display = 'block';
+                dialogueBox.style.display = 'block';
+                promptEl.style.display = 'none';
+                return;
+            }
+
+            isDialogueOpen = true;
+            dialogueSpeaker.textContent = "La Comtesse";
+            dialogueText.textContent = "« Ah c'est vous M. le Comte ? »";
+            dialogueActionsEl.style.display = 'none';
+            hideAllGolbuteSubPanels();
+            countessDialogueActionsEl.style.display = 'flex';
+            btnCountessHeuEl.style.display = 'inline-block';
+            btnCountessStartQuizEl.style.display = 'none';
+            dialogueCloseEl.style.display = 'block';
+            dialogueBox.style.display = 'block';
+            promptEl.style.display = 'none';
+        }
+
+        btnCountessHeuEl.addEventListener('click', () => {
+            dialogueSpeaker.textContent = "La Comtesse (plissant les yeux)";
+            dialogueText.textContent = "« Je suis myope, permettez-moi de vous soumettre à un test pour vérifier que ça n'est pas un gueux qui se fait passer pour mon mari ! »";
+            btnCountessHeuEl.style.display = 'none';
+            btnCountessStartQuizEl.style.display = 'inline-block';
+        });
+
+        btnCountessStartQuizEl.addEventListener('click', () => {
+            closeDialogue();
+            startCountessSeductionQuiz();
+        });
+
+        function shuffleArrayInPlace(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = tmp;
+            }
+            return arr;
+        }
+
+        function startCountessSeductionQuiz() {
+            const lexicon = window.VOCABULARY_LEXICON || [];
+            if (lexicon.length < 4) return;
+
+            isCountessQuizOpen = true;
+            isCountessQuizTransitioning = false;
+            countessQuizStreak = 0;
+            countessQuizPool = shuffleArrayInPlace(lexicon.slice());
+
+            document.getElementById('quiz-fail-panel').style.display = 'none';
+            document.getElementById('quiz-active-panel').style.display = 'block';
+            document.getElementById('countess-quiz-modal').style.display = 'flex';
+            promptEl.style.display = 'none';
+
+            renderNextCountessQuizQuestion();
+        }
+
+        function closeCountessQuizModal() {
+            isCountessQuizOpen = false;
+            isCountessQuizTransitioning = false;
+            document.getElementById('countess-quiz-modal').style.display = 'none';
+        }
+
+        function updateCountessQuizProgressUI() {
+            document.getElementById('quiz-progress-label').textContent = `❤️ Série sans faute : ${countessQuizStreak} / ${COUNTESS_TARGET_STREAK}`;
+            const qNum = Math.min(COUNTESS_TARGET_STREAK, countessQuizStreak + 1);
+            document.getElementById('quiz-question-num').textContent = `Question ${qNum} sur ${COUNTESS_TARGET_STREAK}`;
+            document.getElementById('quiz-progress-bar').style.width = `${(countessQuizStreak / COUNTESS_TARGET_STREAK) * 100}%`;
+        }
+
+        function renderNextCountessQuizQuestion() {
+            const lexicon = window.VOCABULARY_LEXICON || [];
+            if (countessQuizPool.length === 0) {
+                countessQuizPool = shuffleArrayInPlace(lexicon.slice());
+            }
+
+            currentQuizQuestionObj = countessQuizPool.pop();
+            updateCountessQuizProgressUI();
+            document.getElementById('quiz-step-feedback').textContent = '';
+            document.getElementById('quiz-definition-text').textContent = currentQuizQuestionObj.def;
+
+            // Tirer 3 autres mots distincts au hasard pour former les 4 propositions
+            const distractors = [];
+            while (distractors.length < 3) {
+                const candidate = lexicon[Math.floor(Math.random() * lexicon.length)];
+                if (candidate.word !== currentQuizQuestionObj.word && !distractors.some(d => d.word === candidate.word)) {
+                    distractors.push(candidate);
+                }
+            }
+
+            const options = shuffleArrayInPlace([currentQuizQuestionObj, ...distractors]);
+            const gridEl = document.getElementById('quiz-choices-grid');
+            gridEl.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-choice-btn';
+                btn.textContent = opt.word;
+                btn.addEventListener('click', () => handleCountessQuizAnswer(opt, btn));
+                gridEl.appendChild(btn);
+            });
+
+            isCountessQuizTransitioning = false;
+        }
+
+        function handleCountessQuizAnswer(selectedOpt, clickedBtn) {
+            if (isCountessQuizTransitioning || !currentQuizQuestionObj) return;
+            isCountessQuizTransitioning = true;
+
+            const allBtns = document.querySelectorAll('#quiz-choices-grid .quiz-choice-btn');
+            allBtns.forEach(b => { b.disabled = true; });
+
+            if (selectedOpt.word === currentQuizQuestionObj.word) {
+                clickedBtn.classList.add('correct');
+                countessQuizStreak += 1;
+                updateCountessQuizProgressUI();
+                document.getElementById('quiz-step-feedback').style.color = '#80ed99';
+                document.getElementById('quiz-step-feedback').textContent = `✓ Exact ! « ${currentQuizQuestionObj.word} » (${countessQuizStreak}/${COUNTESS_TARGET_STREAK})`;
+
+                if (countessQuizStreak >= COUNTESS_TARGET_STREAK) {
+                    // VICTOIRE : 15 bonnes réponses d'affilée sans faute ! La porte de la chambre se ferme et le message de victoire s'affiche !
+                    setTimeout(() => {
+                        closeCountessQuizModal();
+                        hasSeducedCountess = true;
+                        chamberInsideDoorTargetAngle = 0; // La porte de la chambre se referme !
+                        playRandomHahaSound();
+                        setTimeout(() => {
+                            const vicOverlay = document.getElementById('victory-screen-overlay');
+                            if (vicOverlay) vicOverlay.style.display = 'flex';
+                        }, 650);
+                    }, 550);
+                } else {
+                    setTimeout(() => {
+                        if (isCountessQuizOpen) {
+                            renderNextCountessQuizQuestion();
+                        }
+                    }, 480);
+                }
+            } else {
+                clickedBtn.classList.add('wrong');
+                allBtns.forEach(b => {
+                    if (b.textContent === currentQuizQuestionObj.word) {
+                        b.classList.add('correct');
+                    }
+                });
+                setTimeout(() => {
+                    if (!isCountessQuizOpen) return;
+                    document.getElementById('quiz-active-panel').style.display = 'none';
+                    document.getElementById('quiz-fail-detail').innerHTML = `Vous avez répondu <strong>« ${selectedOpt.word} »</strong> après ${countessQuizStreak} bonne(s) réponse(s), alors que la définition désignait <strong>« ${currentQuizQuestionObj.word} »</strong> !`;
+                    document.getElementById('quiz-fail-panel').style.display = 'block';
+                }, 650);
+            }
+        }
+
+        document.getElementById('btn-close-countess-quiz').addEventListener('click', closeCountessQuizModal);
+        document.getElementById('btn-quit-countess-quiz').addEventListener('click', closeCountessQuizModal);
+        document.getElementById('btn-retry-countess-quiz').addEventListener('click', startCountessSeductionQuiz);
+        document.getElementById('btn-dismiss-victory-screen').addEventListener('click', () => {
+            document.getElementById('victory-screen-overlay').style.display = 'none';
+        });
 
         function openGolbuteBetMenu() {
             isDialogueOpen = true;
@@ -8334,7 +9137,12 @@
                 comteBoss.burnTicksRemaining = 0;
                 comteBoss.state = 'dying';
                 comteBoss.dyingTimer = 0;
+                hasDefeatedComte = true;
                 playRandomHahaSound();
+
+                // Révéler la porte secrète de la Chambre de la Comtesse au fond de la salle (le trône coulisse sur le côté !)
+                throneTargetX = -6.2;
+                chamberDoorInCastleGroup.visible = true;
 
                 // Faire apparaître le Coffre Royal du Comte (2 Grimoires + Habits de Comte) !
                 isCastleRewardChestSpawned = true;
@@ -8346,7 +9154,9 @@
         }
 
         function triggerPlayerAttack() {
-            if (isDialogueOpen || isChestOpen || isOpenGrimoireBookModalOpen || isAtelierOpen || isDuckHuntOpen || isBeerGameOpen || isDrinkingAnim) return;
+            const vicOverlay = document.getElementById('victory-screen-overlay');
+            const isVictoryOpen = vicOverlay && vicOverlay.style.display === 'flex';
+            if (isDialogueOpen || isChestOpen || isOpenGrimoireBookModalOpen || isCountessQuizOpen || isVictoryOpen || isAtelierOpen || isDuckHuntOpen || isBeerGameOpen || isDrinkingAnim) return;
 
             // Si Froutraque est équipé de l'Arc, appuyer sur Espace active/désactive le Mode Tir à l'Arc (immobile) !
             if (equippedWeapon === 'bow') {
@@ -8480,9 +9290,35 @@
                 return;
             }
 
+            const vicOverlay = document.getElementById('victory-screen-overlay');
+            if (vicOverlay && vicOverlay.style.display === 'flex') {
+                if (k === 'escape' || e.code === 'Space' || k === 'enter' || k === 'e') {
+                    vicOverlay.style.display = 'none';
+                }
+                return;
+            }
+
+            if (isCountessQuizOpen) {
+                if (k === 'escape') {
+                    closeCountessQuizModal();
+                }
+                return;
+            }
+
             if (isOpenGrimoireBookModalOpen) {
                 if (k === 'escape') {
                     closePersonalGrimoireBookModal();
+                } else if (k === 'arrowleft') {
+                    if (currentGrimoireSpread > 0) {
+                        currentGrimoireSpread -= 1;
+                        renderPersonalGrimoireSpread();
+                    }
+                } else if (k === 'arrowright') {
+                    const totalSpreads = Math.max(1, Math.ceil(buildDynamicGrimoirePages().length / 2));
+                    if (currentGrimoireSpread < totalSpreads - 1) {
+                        currentGrimoireSpread += 1;
+                        renderPersonalGrimoireSpread();
+                    }
                 }
                 return;
             }
@@ -8563,7 +9399,7 @@
 
         window.addEventListener('mousedown', (e) => {
             ensureBgMusicStarted();
-            if (e.target.closest('#besace-box') || e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#death-screen-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
+            if (e.target.closest('#besace-box') || e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#countess-quiz-modal') || e.target.closest('#victory-screen-overlay') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#death-screen-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
                 return;
             }
             if ((isDuckHuntOpen || isFieldBowAiming) && e.button === 0) {
@@ -8701,6 +9537,24 @@
                     exitCastleToForest();
                 } else if (activeInteractable.type === "castle_reward_chest") {
                     openCastleRewardChest();
+                } else if (activeInteractable.type === "enter_countess_chamber") {
+                    // Pour entrer dans la chambre de la Comtesse, il faut obligatoirement porter les Habits de Comte !
+                    if (equippedVestId !== 'habits_comte') {
+                        isDialogueOpen = true;
+                        dialogueSpeaker.textContent = "Porte de la Chambre de la Comtesse";
+                        dialogueText.textContent = "« Impossible d'entrer ainsi vêtu ! La Comtesse ne recevra que son mari : vous devez impérativement porter les Habits de Comte (débloqués dans le coffre du Comte, puis à équiper dans votre Coffre Personnel > Vestes à la taverne) ! »";
+                        dialogueActionsEl.style.display = 'none';
+                        hideAllGolbuteSubPanels();
+                        dialogueCloseEl.style.display = 'block';
+                        dialogueBox.style.display = 'block';
+                        promptEl.style.display = 'none';
+                    } else {
+                        enterChamberZone();
+                    }
+                } else if (activeInteractable.type === "exit_chamber_door") {
+                    exitChamberToCastle();
+                } else if (activeInteractable.type === "talk_countess") {
+                    openCountessIntroDialogue();
                 } else if (activeInteractable.type === "door_exit") {
                     enterForestZone();
                 } else if (activeInteractable.type === "enter_tavern_door") {
@@ -8799,6 +9653,17 @@
                     return Math.abs(nx) <= 12.0;
                 }
                 return false;
+            } else if (currentZone === 'chamber') {
+                // Intérieur de la Chambre de la Comtesse (16m x 18m : X entre -7.1 et +7.1, Z entre -7.9 et +8.1)
+                if (Math.abs(nx) > 7.1 || nz < -7.9 || nz > 8.1) return false;
+                // Collision avec le Grand Lit à Baldaquin (X: -6.7 à -2.5, Z: -7.3 à -2.3)
+                if (nx > -6.75 && nx < -2.45 && nz > -7.35 && nz < -2.25) return false;
+                // Collision avec la coiffeuse royale et la bibliothèque (côté droit)
+                if (nx > 4.2 && nz > -6.3 && nz < -3.3) return false;
+                if (nx > 5.9 && nz > -0.1 && nz < 3.3) return false;
+                // Légère distance autour de la Comtesse au centre
+                if (Math.hypot(nx - COUNTESS_X, nz - COUNTESS_Z) < 0.95) return false;
+                return true;
             } else {
                 // Limites du grand monde extérieur (10x plus grand)
                 if (Math.hypot(nx, nz) > WORLD_LIMIT) return false;
@@ -9583,6 +10448,7 @@
                 });
 
                 castleRewardChestLidPivot.rotation.x += (castleRewardChestLidTargetAngle - castleRewardChestLidPivot.rotation.x) * Math.min(1, dt * 8);
+                throneGroup.position.x += (throneTargetX - throneGroup.position.x) * Math.min(1, dt * 3.5);
 
                 if (treeHudTimer > 0) {
                     treeHudTimer -= dt;
@@ -9692,6 +10558,20 @@
                         }
                     }
                 }
+            } else if (currentZone === 'chamber') {
+                // DANS LA CHAMBRE DE LA COMTESSE : Lumières tamisées, battant de porte qui se referme après la victoire (15/15) & animation de la Comtesse myope
+                chamberLights.forEach((cl, idx) => {
+                    if (cl && cl.light) {
+                        cl.light.intensity = cl.baseInt + Math.sin(elapsed * 5.5 + idx * 1.6) * 0.1;
+                    }
+                });
+
+                chamberInsideDoorPivot.rotation.y += (chamberInsideDoorTargetAngle - chamberInsideDoorPivot.rotation.y) * Math.min(1, dt * 4.5);
+
+                countessNPC.headGroup.rotation.y = Math.sin(elapsed * 1.1) * 0.18;
+                countessNPC.headGroup.rotation.x = Math.cos(elapsed * 1.8) * 0.05;
+                countessNPC.leftArm.rotation.x = -0.18 + Math.sin(elapsed * 2.0) * 0.05;
+                countessNPC.rightArm.rotation.x = -0.26 + Math.cos(elapsed * 2.0) * 0.05;
             } else {
                 // EN EXTÉRIEUR (GRANDE VALLÉE) :
                 // 1. Animation fluide du Pont-Levis du Château, du Vieux Coffre de la Grange, du Coffre de Test devant l'Auberge, de la Grande Cascade & des nuages
@@ -9985,14 +10865,18 @@
             let moveForward = 0;
             let moveRight = 0;
 
-            if (!isDialogueOpen && !isChestOpen && !isOpenGrimoireBookModalOpen && !isAtelierOpen && !isDuckHuntOpen && !isFieldBowAiming && !isBeerGameOpen && !isDrinkingAnim) {
+            const vicOverlayEl = document.getElementById('victory-screen-overlay');
+            const isVictoryModalOpen = vicOverlayEl && vicOverlayEl.style.display === 'flex';
+            const isPlayerUiBlocked = (isDialogueOpen || isChestOpen || isOpenGrimoireBookModalOpen || isCountessQuizOpen || isVictoryModalOpen || isAtelierOpen || isDuckHuntOpen || isFieldBowAiming || isBeerGameOpen || isDrinkingAnim);
+
+            if (!isPlayerUiBlocked) {
                 if (keys['arrowup']) moveForward += 1;
                 if (keys['arrowdown']) moveForward -= 1;
                 if (keys['arrowleft']) moveRight -= 1;
                 if (keys['arrowright']) moveRight += 1;
             }
 
-            if (keys['arrowup'] && !isDialogueOpen && !isChestOpen && !isOpenGrimoireBookModalOpen && !isAtelierOpen && !isDuckHuntOpen && !isFieldBowAiming && !isBeerGameOpen && !isDrinkingAnim) {
+            if (keys['arrowup'] && !isPlayerUiBlocked) {
                 forwardHoldTime += dt;
             } else {
                 forwardHoldTime = 0;
@@ -10028,8 +10912,8 @@
                 while (diff > Math.PI) diff -= Math.PI * 2;
                 player.group.rotation.y += diff * Math.min(1, dt * 12);
 
-                // En extérieur, dans la grotte ou dans le château, la caméra suit automatiquement la direction dans laquelle on va
-                if ((currentZone === 'forest' || currentZone === 'cave' || currentZone === 'castle') && !isDragging) {
+                // En extérieur, dans la grotte, dans le château ou dans la chambre, la caméra suit automatiquement la direction dans laquelle on va
+                if ((currentZone === 'forest' || currentZone === 'cave' || currentZone === 'castle' || currentZone === 'chamber') && !isDragging) {
                     const desiredCamYaw = player.group.rotation.y + Math.PI;
                     let camDiff = desiredCamYaw - camYaw;
                     while (camDiff < -Math.PI) camDiff += Math.PI * 2;
@@ -10148,11 +11032,37 @@
                         name: 'Coffre Royal du Comte',
                         prompt: 'Ouvrir le Coffre du Comte (2 Grimoires 📖 & Habits de Comte 👑)'
                     };
+                } else if (hasDefeatedComte && Math.hypot(px - 0, pz - (-25.3)) < 3.6) {
+                    activeInteractable = {
+                        type: 'enter_countess_chamber',
+                        name: 'Porte de la Chambre de la Comtesse',
+                        prompt: equippedVestId === 'habits_comte'
+                            ? 'Entrer dans la Chambre de la Comtesse (Habits de Comte 👑)'
+                            : 'Entrer dans la Chambre de la Comtesse (Habits de Comte requis !)'
+                    };
                 } else if (Math.hypot(px - 0, pz - 22.2) < 3.6) {
                     activeInteractable = {
                         type: 'exit_castle_door',
                         name: 'Porte du Château',
                         prompt: 'Sortir du Château (Retour dans la Vallée Paisible)'
+                    };
+                }
+            } else if (currentZone === 'chamber' && !isFieldBowAiming) {
+                const px = player.group.position.x;
+                const pz = player.group.position.z;
+                if (Math.hypot(px - COUNTESS_X, pz - COUNTESS_Z) < 3.6) {
+                    activeInteractable = {
+                        type: 'talk_countess',
+                        name: 'La Comtesse',
+                        prompt: hasSeducedCountess
+                            ? 'Parler à la Comtesse conquise ❤️'
+                            : 'Séduire la Comtesse (Épreuve des 15 définitions sans faute)'
+                    };
+                } else if (Math.hypot(px - 0, pz - 7.6) < 2.8) {
+                    activeInteractable = {
+                        type: 'exit_chamber_door',
+                        name: 'Porte de la Chambre',
+                        prompt: 'Sortir de la Chambre (Retour dans le Château)'
                     };
                 }
             } else if (!isDuckHuntOpen && !isFieldBowAiming) {
@@ -10206,20 +11116,22 @@
                     activeInteractable = {
                         type: 'enter_castle_door',
                         name: 'Porte du Château du Comte',
-                        prompt: 'Entrer dans le Château (Affronter le Comte)'
+                        prompt: hasDefeatedComte
+                            ? 'Entrer dans le Château (Accéder à la Chambre de la Comtesse)'
+                            : 'Entrer dans le Château (Affronter le Comte)'
                     };
                 } else if (Math.hypot(px - CASTLE_X, pz - 168) < 8.5) {
                     activeInteractable = {
                         type: 'castle_drawbridge',
                         name: 'Pont-Levis du Château',
                         prompt: isDrawbridgeOpen
-                            ? 'Entrer dans le Château (Affronter le Comte)'
+                            ? (hasDefeatedComte ? 'Entrer dans le Château' : 'Entrer dans le Château (Affronter le Comte)')
                             : `Abaisser le Pont-Levis du Château (Niveau 2 requis — Votre niveau : ${playerLevel})`
                     };
                 }
             }
 
-            if (activeInteractable && !isDialogueOpen && !isChestOpen && !isOpenGrimoireBookModalOpen && !isAtelierOpen && !isDuckHuntOpen && !isFieldBowAiming && !isBeerGameOpen && !isDrinkingAnim) {
+            if (activeInteractable && !isPlayerUiBlocked) {
                 promptTextEl.textContent = activeInteractable.prompt;
                 promptEl.style.display = 'flex';
             } else {
@@ -10276,6 +11188,10 @@
                         desiredCamPos.y = Math.max(0.9, Math.min(7.8, desiredCamPos.y));
                     }
                     desiredCamPos.z = Math.max(-27.2, Math.min(23.8, desiredCamPos.z));
+                } else if (currentZone === 'chamber') {
+                    desiredCamPos.x = Math.max(-7.3, Math.min(7.3, desiredCamPos.x));
+                    desiredCamPos.z = Math.max(-8.3, Math.min(8.3, desiredCamPos.z));
+                    desiredCamPos.y = Math.max(0.9, Math.min(5.7, desiredCamPos.y));
                 } else {
                     const groundAtCam = getTerrainHeight(desiredCamPos.x, desiredCamPos.z);
                     desiredCamPos.y = Math.max(groundAtCam + 1.15, desiredCamPos.y);
