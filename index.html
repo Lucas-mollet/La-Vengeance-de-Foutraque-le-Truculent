@@ -1610,10 +1610,10 @@
                 <em id="atelier-subtitle-hint" style="color:#b79c78;">Choisissez une catégorie :</em>
             </p>
 
-            <!-- GRILLE PRINCIPALE DES 5 CATÉGORIES DE L'ATELIER (masquée dès qu'on entre dans une catégorie) -->
-            <div class="inventory-grid" id="atelier-categories-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <!-- GRILLE PRINCIPALE DES 5 CATÉGORIES DE L'ATELIER (3 en haut, 2 centrées en quinconce en bas !) -->
+            <div class="inventory-grid" id="atelier-categories-grid" style="grid-template-columns: repeat(6, 1fr);">
                 <!-- CATÉGORIE 1 : ARCS, FLÈCHES ET CARQUOIS -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="archerie" data-cat-title="1. Arcs, Flèches et Carquois">
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="archerie" data-cat-title="1. Arcs, Flèches et Carquois" style="grid-column: span 2;">
                     <span class="inv-number">1</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -1627,7 +1627,7 @@
                 </div>
 
                 <!-- CATÉGORIE 2 : ARMES DE PORTÉE COURTE -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="melee" data-cat-title="2. Armes de portée courte">
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="melee" data-cat-title="2. Armes de portée courte" style="grid-column: span 2;">
                     <span class="inv-number">2</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -1642,7 +1642,7 @@
                 </div>
 
                 <!-- CATÉGORIE 3 : CASQUES -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="casques" data-cat-title="3. Tenues — Casques">
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="casques" data-cat-title="3. Tenues — Casques" style="grid-column: span 2;">
                     <span class="inv-number">3</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -1655,8 +1655,8 @@
                     <div class="inv-status">Régénération de Santé /s</div>
                 </div>
 
-                <!-- CATÉGORIE 4 : PANTALONS -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="pantalons" data-cat-title="4. Tenues — Pantalons">
+                <!-- CATÉGORIE 4 : PANTALONS (en quinconce en bas à gauche) -->
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="pantalons" data-cat-title="4. Tenues — Pantalons" style="grid-column: 2 / span 2;">
                     <span class="inv-number">4</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -1667,8 +1667,8 @@
                     <div class="inv-status">Bonus de Vitesse</div>
                 </div>
 
-                <!-- CATÉGORIE 5 : VESTES -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="vestes" data-cat-title="5. Tenues — Vestes &amp; Armures">
+                <!-- CATÉGORIE 5 : VESTES (en quinconce en bas à droite) -->
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="vestes" data-cat-title="5. Tenues — Vestes &amp; Armures" style="grid-column: 4 / span 2;">
                     <span class="inv-number">5</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
@@ -5047,6 +5047,48 @@
         configureBoarVariant(caveRoyalBoar, 'royal');
         caveRoyalBoar.group.visible = false;
 
+        // Escalade des sangliers dans la grotte : tant qu'on n'a pas la Hache de lumière, autant de sangliers royaux que de victoires précédentes !
+        const caveBoars = [caveRoyalBoar];
+        let caveVictoryCount = 0;
+
+        function ensureCaveBoarPoolSize(targetCount) {
+            while (caveBoars.length < targetCount) {
+                const extraMesh = createBoarMesh();
+                extraMesh.group.position.set(0, 0, -15);
+                extraMesh.group.visible = false;
+                caveGroup.add(extraMesh.group);
+                const extraBoar = {
+                    mesh: extraMesh,
+                    group: extraMesh.group,
+                    legs: extraMesh.legs,
+                    body: extraMesh.body,
+                    homeX: 0,
+                    homeZ: -15,
+                    variant: 'royal',
+                    isRed: false,
+                    isRoyal: true,
+                    hp: 150,
+                    maxHp: 150,
+                    damage: 50,
+                    burnTicksRemaining: 0,
+                    burnTickTimer: 0,
+                    activeInWave: false,
+                    alive: false,
+                    dyingTimer: 0,
+                    state: 'idle',
+                    stateTimer: 1.0,
+                    chargeDirX: 0,
+                    chargeDirZ: 1,
+                    hasDealtDamageThisCharge: false,
+                    cycle: 0,
+                    hitFlash: 0
+                };
+                configureBoarVariant(extraBoar, 'royal');
+                extraBoar.group.visible = false;
+                caveBoars.push(extraBoar);
+            }
+        }
+
         // 2. Modélisation 3D du TROLL DE LA GROTTE (500 PV, 150 Dégâts, 250 Or — apparaît dès qu'on entre avec la Hache de lumière !)
         function createTrollMesh() {
             const tGroup = new THREE.Group();
@@ -6816,12 +6858,16 @@
         const flyingArrows = [];
         const flyingDucks = [];
 
-        function createDuck3DMesh() {
+        function createDuck3DMesh(isGolden = false) {
             const dGroup = new THREE.Group();
-            const matDuckBody = new THREE.MeshStandardMaterial({ color: 0x6c584c, roughness: 0.85 });
-            const matMallardHead = new THREE.MeshStandardMaterial({ color: 0x1b4332, roughness: 0.6 });
-            const matBill = new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.5 });
-            const matWhiteRing = new THREE.MeshStandardMaterial({ color: 0xffffff });
+            const matDuckBody = isGolden
+                ? new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0x996600, emissiveIntensity: 0.75, metalness: 0.88, roughness: 0.18 })
+                : new THREE.MeshStandardMaterial({ color: 0x6c584c, roughness: 0.85 });
+            const matMallardHead = isGolden
+                ? new THREE.MeshStandardMaterial({ color: 0xffe66d, emissive: 0xb8860b, emissiveIntensity: 0.85, metalness: 0.92, roughness: 0.15 })
+                : new THREE.MeshStandardMaterial({ color: 0x1b4332, roughness: 0.6 });
+            const matBill = new THREE.MeshStandardMaterial({ color: isGolden ? 0xff9f1c : 0xffb703, roughness: 0.4 });
+            const matWhiteRing = new THREE.MeshStandardMaterial({ color: isGolden ? 0xfff8d6 : 0xffffff });
 
             const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.36), matDuckBody);
             dGroup.add(body);
@@ -7970,15 +8016,18 @@
         // VÉRIFIER SI TOUTES LES CRÉATURES DE LA GROTTE SONT ÉLIMINÉES -> FAIRE APPARAÎTRE LE COFFRE DE BUTIN (+ MESSAGE PREMIER TROLL TUÉ !)
         function checkAndSpawnCaveRewardChest() {
             const goblinDead = !goblinBoss.alive;
-            const royalBoarDead = (!caveRoyalBoar.activeInWave || !caveRoyalBoar.alive);
+            const allCaveBoarsDead = caveBoars.every(b => !b.activeInWave || !b.alive);
             const trollDead = (!caveTrollBoss.activeInWave || !caveTrollBoss.alive);
 
-            if (goblinDead && royalBoarDead && trollDead && !isCaveRewardChestSpawned) {
+            if (goblinDead && allCaveBoarsDead && trollDead && !isCaveRewardChestSpawned) {
+                if (!caveTrollBoss.activeInWave) {
+                    caveVictoryCount += 1;
+                }
                 isCaveRewardChestSpawned = true;
                 isCaveRewardChestOpened = false;
                 caveRewardChestLidTargetAngle = 0;
                 caveRewardChestLidPivot.rotation.x = 0;
-                caveChestGrimoireInside.visible = true;
+                caveChestGrimoireInside.visible = (caveGrimoireCounter < 1);
                 caveRewardChestGroup.visible = true;
             }
         }
@@ -8106,8 +8155,8 @@
             caveChestGrimoireInside.visible = (caveGrimoireCounter < 1);
 
             // Progression des ennemis dans la grotte :
-            // - Dès qu'on entre dans la grotte avec la Hache de lumière -> Le Troll (500 PV, 150 dégâts, 250 écus) !
-            // - Sinon, toutes les 2 visites : Visites 1 & 2 = 1 Gobelin (180 écus) | Visites 3+ = 1 Gobelin + 1 Sanglier royal (180 + 150 = 330 écus) !
+            // - Dès qu'on entre dans la grotte avec la Hache de lumière -> Le Troll !
+            // - Sinon : 1 Gobelin + autant de Sangliers royaux que de victoires précédentes dans la grotte (max 1 grimoire dans la grotte) !
             const hasLightAxeEquipped = (equippedWeaponId === 'hache_lumiere');
 
             if (hasLightAxeEquipped) {
@@ -8117,10 +8166,12 @@
                 goblinBoss.group.visible = false;
                 if (goblinBoss.mesh.hpBarGroup) goblinBoss.mesh.hpBarGroup.visible = false;
 
-                caveRoyalBoar.activeInWave = false;
-                caveRoyalBoar.alive = false;
-                caveRoyalBoar.group.visible = false;
-                if (caveRoyalBoar.mesh.hpBarGroup) caveRoyalBoar.mesh.hpBarGroup.visible = false;
+                caveBoars.forEach(cb => {
+                    cb.activeInWave = false;
+                    cb.alive = false;
+                    cb.group.visible = false;
+                    if (cb.mesh && cb.mesh.hpBarGroup) cb.mesh.hpBarGroup.visible = false;
+                });
 
                 caveTrollBoss.activeInWave = true;
                 caveTrollBoss.alive = true;
@@ -8135,20 +8186,21 @@
                 updateTrollFloatingHpBar();
                 caveTrollBoss.group.visible = true;
             } else {
-                // Mode Gobelin (seul aux visites 1 et 2, puis accompagné d'un Sanglier royal à partir de la 3e visite !)
+                // Mode Gobelin + autant de sangliers royaux que d'occurrences victorieuses dans la grotte !
                 caveTrollBoss.activeInWave = false;
                 caveTrollBoss.alive = false;
                 caveTrollBoss.group.visible = false;
                 if (caveTrollBoss.mesh.hpBarGroup) caveTrollBoss.mesh.hpBarGroup.visible = false;
 
-                const withRoyalBoar = (caveVisitCount >= 3);
-                currentCaveWaveGoldReward = withRoyalBoar ? (180 + 80) : 180;
+                const numCaveBoars = caveVictoryCount;
+                ensureCaveBoarPoolSize(numCaveBoars);
+                currentCaveWaveGoldReward = 180 + numCaveBoars * 80;
 
                 goblinBoss.alive = true;
                 goblinBoss.hp = goblinBoss.maxHp;
                 goblinBoss.burnTicksRemaining = 0;
                 goblinBoss.state = 'idle';
-                goblinBoss.group.position.set(withRoyalBoar ? -4.2 : 0, 0, -16);
+                goblinBoss.group.position.set(numCaveBoars > 0 ? -4.2 : 0, 0, -16);
                 goblinBoss.group.rotation.set(0, 0, 0);
                 goblinBoss.mesh.rightArm.rotation.x = 0;
                 goblinBoss.mesh.leftArm.rotation.x = 0;
@@ -8156,21 +8208,25 @@
                 updateGoblinFloatingHpBar();
                 goblinBoss.group.visible = true;
 
-                if (withRoyalBoar) {
-                    caveRoyalBoar.activeInWave = true;
-                    caveRoyalBoar.alive = true;
-                    configureBoarVariant(caveRoyalBoar, 'royal');
-                    caveRoyalBoar.state = 'idle';
-                    caveRoyalBoar.stateTimer = 0.8;
-                    caveRoyalBoar.group.position.set(4.5, 0, -15);
-                    caveRoyalBoar.group.rotation.set(0, 0, 0);
-                    caveRoyalBoar.group.visible = true;
-                } else {
-                    caveRoyalBoar.activeInWave = false;
-                    caveRoyalBoar.alive = false;
-                    caveRoyalBoar.group.visible = false;
-                    if (caveRoyalBoar.mesh.hpBarGroup) caveRoyalBoar.mesh.hpBarGroup.visible = false;
-                }
+                caveBoars.forEach((cb, idx) => {
+                    if (idx < numCaveBoars) {
+                        cb.activeInWave = true;
+                        cb.alive = true;
+                        configureBoarVariant(cb, 'royal');
+                        cb.state = 'idle';
+                        cb.stateTimer = 0.7 + (idx % 3) * 0.25;
+                        const spreadX = numCaveBoars === 1 ? 4.5 : (-7.5 + (idx / Math.max(1, numCaveBoars - 1)) * 15.0);
+                        const spreadZ = -13.5 - (idx % 3) * 3.2;
+                        cb.group.position.set(spreadX, 0, spreadZ);
+                        cb.group.rotation.set(0, 0, 0);
+                        cb.group.visible = true;
+                    } else {
+                        cb.activeInWave = false;
+                        cb.alive = false;
+                        cb.group.visible = false;
+                        if (cb.mesh && cb.mesh.hpBarGroup) cb.mesh.hpBarGroup.visible = false;
+                    }
+                });
             }
 
             // Entrée au début du couloir de la grotte (Z = +21.5), tourné vers la salle du fond (-Z)
@@ -8871,13 +8927,16 @@
         const crosshairRingEl = document.getElementById('crosshair-ring');
 
         function spawnFlyingDuck() {
-            const duckObj = createDuck3DMesh();
+            // 8% de chance d'apparition d'un Canard en Or (2x plus rapide, vaut 5x plus !)
+            const isGolden = Math.random() < 0.08;
+            const duckObj = createDuck3DMesh(isGolden);
             const fromLeft = Math.random() < 0.5;
             const startX = fromLeft ? (STAND_X - 32) : (STAND_X + 32);
             const dirX = fromLeft ? 1 : -1;
             const startZ = STAND_Z + 18 + Math.random() * 18;
             const startY = getTerrainHeight(STAND_X, STAND_Z) + 6.5 + Math.random() * 5.0;
-            const speed = 4.2 + Math.random() * 2.0;
+            const baseSpeed = 4.2 + Math.random() * 2.0;
+            const speed = isGolden ? (baseSpeed * 2.0) : baseSpeed;
 
             duckObj.group.position.set(startX, startY, startZ);
             duckObj.group.rotation.y = fromLeft ? 0 : Math.PI;
@@ -8887,6 +8946,7 @@
                 mesh: duckObj.group,
                 leftWing: duckObj.leftWing,
                 rightWing: duckObj.rightWing,
+                isGolden,
                 vx: dirX * speed,
                 vy: 0,
                 vz: (Math.random() - 0.5) * 0.22,
@@ -9374,13 +9434,15 @@
 
             if (playerWon) {
                 golbuteWinStreak += 1;
-                let gain = 1;
+                let gain = 0;
                 if (currentBet > 0) {
                     // La mise a déjà été déduite avant de jouer -> en cas de victoire on la récupère en x2 !
                     gain = currentBet * 2;
                     playerEcus += gain;
-                } else {
-                    playerEcus += 1; // 1 écu offert en partie gratuite pour pouvoir commencer à parier
+                } else if (playerEcus === 0) {
+                    // En partie gratuite, Golbute n'offre 1 écu QUE si on a 0 écu ! Sinon il faut miser !
+                    gain = 1;
+                    playerEcus += 1;
                 }
                 updateGoldUI();
 
@@ -9394,10 +9456,13 @@
                     beerResultBanner.textContent = `🏆 5 VICTOIRES D'AFFILÉE ! Vous avez débloqué le Gourdin de Golbute ! (Disponible dans votre Coffre > Armes)`;
                 } else {
                     beerResultBanner.style.color = '#52b788';
-                    const streakInfo = !ownedEquipment.has('gourdin_golbute') ? ` — Série : ${golbuteWinStreak}/5` : '';
-                    beerResultBanner.textContent = currentBet > 0
-                        ? `Vous avez battu Golbute ! Mise récupérée x2 (+${gain} écus)${streakInfo}`
-                        : `Vous avez battu Golbute le tavernier (+1 écu)${streakInfo}`;
+                    if (currentBet > 0) {
+                        beerResultBanner.textContent = `Vous avez battu Golbute ! Mise récupérée x2 (+${gain} écus)`;
+                    } else if (gain === 1) {
+                        beerResultBanner.textContent = `Vous avez battu Golbute le tavernier (+1 écu)`;
+                    } else {
+                        beerResultBanner.textContent = `Vous avez battu Golbute ! (Misez des écus pour remporter de l'or)`;
+                    }
                 }
             } else {
                 // La série de victoires retombe à 0 en cas de défaite !
@@ -9781,7 +9846,7 @@
             shepherdRaceWpIdx = 1;
             shepherdCurveU = 0;
             shepherdFinishedRace = false;
-            shepherdTargetDuration = 28.5 + Math.random() * 4.5; // Berger entre 28.5s et 33s aléatoirement !
+            shepherdTargetDuration = 27.0 + Math.random() * 5.0; // Berger entre 27s et 32s aléatoirement !
             shepherdSheepCycle = 0;
             sheepRaceElapsedTime = 0;
 
@@ -9840,12 +9905,28 @@
             const titleEl = document.getElementById('sheep-race-result-title');
             const subEl = document.getElementById('sheep-race-result-sub');
 
-            // Vérifier le défi : Faire moins de 28s à la course de mouton (+25 bois) !
+            // Vérifier les 3 défis chronos de la course sur mouton (< 28s: +15 bois, < 27s: +20 bois, < 26s: +25 bois) !
+            let raceWoodBonus = 0;
+            const unlockedRaceTiers = [];
             if (!isSub28SheepRaceQuestCompleted && sheepRaceElapsedTime < 28.0) {
                 isSub28SheepRaceQuestCompleted = true;
-                besaceWood += 25;
+                raceWoodBonus += 15;
+                unlockedRaceTiers.push('< 28s (+15 Bois)');
+            }
+            if (!isSub27SheepRaceQuestCompleted && sheepRaceElapsedTime < 27.0) {
+                isSub27SheepRaceQuestCompleted = true;
+                raceWoodBonus += 20;
+                unlockedRaceTiers.push('< 27s (+20 Bois)');
+            }
+            if (!isSub26SheepRaceQuestCompleted && sheepRaceElapsedTime < 26.0) {
+                isSub26SheepRaceQuestCompleted = true;
+                raceWoodBonus += 25;
+                unlockedRaceTiers.push('< 26s (+25 Bois)');
+            }
+            if (raceWoodBonus > 0) {
+                besaceWood += raceWoodBonus;
                 updateBesaceUI();
-                showQuestToast(`🏆 Défi réussi : Moins de 28s (${runTimeStr}) ! +25 Bois 🪵`, 5000);
+                showQuestToast(`🏆 Défi course réussi (${runTimeStr}) : ${unlockedRaceTiers.join(' • ')} 🪵`, 5500);
             }
 
             if (playerWon) {
@@ -10006,6 +10087,9 @@
         let isNineGrimoiresQuestCompleted = false;
         let isMagicRabbitQuestCompleted = false;
         let isSub28SheepRaceQuestCompleted = false;
+        let isSub27SheepRaceQuestCompleted = false;
+        let isSub26SheepRaceQuestCompleted = false;
+        let isGoldenDuckQuestCompleted = false;
 
         function checkDuckStreakQuest() {
             if (isDuckStreakQuestCompleted) return;
@@ -10084,9 +10168,27 @@
                 },
                 {
                     title: "⏱️ Faire moins de 28s à la course de mouton",
-                    reward: "+25 Bois",
+                    reward: "+15 Bois",
                     done: isSub28SheepRaceQuestCompleted,
                     progress: isSub28SheepRaceQuestCompleted ? "✓ < 28s" : (bestSheepRaceTime ? `Record ${bestSheepRaceTime.toFixed(1)}s` : "0 / 1")
+                },
+                {
+                    title: "⏱️ Faire moins de 27s à la course de mouton",
+                    reward: "+20 Bois",
+                    done: isSub27SheepRaceQuestCompleted,
+                    progress: isSub27SheepRaceQuestCompleted ? "✓ < 27s" : (bestSheepRaceTime ? `Record ${bestSheepRaceTime.toFixed(1)}s` : "0 / 1")
+                },
+                {
+                    title: "⏱️ Faire moins de 26s à la course de mouton",
+                    reward: "+25 Bois",
+                    done: isSub26SheepRaceQuestCompleted,
+                    progress: isSub26SheepRaceQuestCompleted ? "✓ < 26s" : (bestSheepRaceTime ? `Record ${bestSheepRaceTime.toFixed(1)}s` : "0 / 1")
+                },
+                {
+                    title: "✨ Tirer un canard d'or",
+                    reward: "+10 Bois",
+                    done: isGoldenDuckQuestCompleted,
+                    progress: isGoldenDuckQuestCompleted ? "1 / 1" : "0 / 1"
                 }
             ];
 
@@ -10656,32 +10758,32 @@
             }
         }
 
-        // Fonction pour infliger des dégâts au Sanglier Royal de la Grotte (100 PV, 50 dégâts, +150 écus dans le coffre de la grotte) !
-        function applyDamageToCaveRoyalBoar(dmg, fromX, fromZ, burnTicks = 0, burnDamage = 0) {
-            if (!caveRoyalBoar || !caveRoyalBoar.activeInWave || !caveRoyalBoar.alive) return;
-            caveRoyalBoar.hp = Math.max(0, caveRoyalBoar.hp - dmg);
-            caveRoyalBoar.hitFlash = 0.28;
+        // Fonction pour infliger des dégâts à un Sanglier Royal de la Grotte !
+        function applyDamageToCaveRoyalBoar(dmg, fromX, fromZ, burnTicks = 0, burnDamage = 0, targetBoar = caveRoyalBoar) {
+            if (!targetBoar || !targetBoar.activeInWave || !targetBoar.alive) return;
+            targetBoar.hp = Math.max(0, targetBoar.hp - dmg);
+            targetBoar.hitFlash = 0.28;
             impactCameraShake = 0.25;
             treeHudTimer = 4.5;
 
             if (burnTicks > 0) {
-                caveRoyalBoar.burnTicksRemaining = burnTicks;
-                caveRoyalBoar.burnDamage = burnDamage || 5;
-                caveRoyalBoar.burnTickTimer = 0.85;
+                targetBoar.burnTicksRemaining = burnTicks;
+                targetBoar.burnDamage = burnDamage || 5;
+                targetBoar.burnTickTimer = 0.85;
             }
 
-            if (caveRoyalBoar.mesh && caveRoyalBoar.mesh.hpBarGroup) {
-                caveRoyalBoar.mesh.hpBarGroup.visible = true;
-                updateBoarFloatingHpBar(caveRoyalBoar);
+            if (targetBoar.mesh && targetBoar.mesh.hpBarGroup) {
+                targetBoar.mesh.hpBarGroup.visible = true;
+                updateBoarFloatingHpBar(targetBoar);
             }
 
             if (fromX !== null && fromZ !== null) {
-                const pushAngle = Math.atan2(caveRoyalBoar.group.position.x - fromX, caveRoyalBoar.group.position.z - fromZ);
-                const nx = caveRoyalBoar.group.position.x + Math.sin(pushAngle) * 0.9;
-                const nz = caveRoyalBoar.group.position.z + Math.cos(pushAngle) * 0.9;
+                const pushAngle = Math.atan2(targetBoar.group.position.x - fromX, targetBoar.group.position.z - fromZ);
+                const nx = targetBoar.group.position.x + Math.sin(pushAngle) * 0.9;
+                const nz = targetBoar.group.position.z + Math.cos(pushAngle) * 0.9;
                 if (Math.abs(nx) < 11.5 && nz > -25.5 && nz < 5.0) {
-                    caveRoyalBoar.group.position.x = nx;
-                    caveRoyalBoar.group.position.z = nz;
+                    targetBoar.group.position.x = nx;
+                    targetBoar.group.position.z = nz;
                 }
             }
 
@@ -10689,17 +10791,17 @@
             if (hudTitleSpan) {
                 hudTitleSpan.textContent = "👑 Sanglier royal de la Grotte (80 or)";
             }
-            document.getElementById('boar-hp-text').textContent = `${caveRoyalBoar.hp} / ${caveRoyalBoar.maxHp} PV`;
+            document.getElementById('boar-hp-text').textContent = `${targetBoar.hp} / ${targetBoar.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
             hpBarEl.style.background = 'linear-gradient(90deg, #b58900, #ffd166)';
-            hpBarEl.style.width = `${(caveRoyalBoar.hp / caveRoyalBoar.maxHp) * 100}%`;
+            hpBarEl.style.width = `${(targetBoar.hp / targetBoar.maxHp) * 100}%`;
             document.getElementById('boar-hud').style.display = 'block';
 
-            if (caveRoyalBoar.hp <= 0) {
-                caveRoyalBoar.alive = false;
-                caveRoyalBoar.burnTicksRemaining = 0;
-                caveRoyalBoar.state = 'dying';
-                caveRoyalBoar.dyingTimer = 0;
+            if (targetBoar.hp <= 0) {
+                targetBoar.alive = false;
+                targetBoar.burnTicksRemaining = 0;
+                targetBoar.state = 'dying';
+                targetBoar.dyingTimer = 0;
                 killedRoyalBoarsCount += 1;
                 checkBoarKillQuests();
                 playRandomHahaSound();
@@ -10873,12 +10975,19 @@
                         return;
                     }
                 }
-                if (caveRoyalBoar && caveRoyalBoar.activeInWave && caveRoyalBoar.alive) {
-                    const dRb = Math.hypot(caveRoyalBoar.group.position.x - px, caveRoyalBoar.group.position.z - pz);
-                    if (dRb < 3.8) {
-                        applyDamageToCaveRoyalBoar(playerDamage, px, pz);
-                        return;
+                let closestCaveBoar = null;
+                let minCaveBoarDist = 3.8;
+                for (const cb of caveBoars) {
+                    if (!cb || !cb.activeInWave || !cb.alive) continue;
+                    const dRb = Math.hypot(cb.group.position.x - px, cb.group.position.z - pz);
+                    if (dRb < minCaveBoarDist) {
+                        minCaveBoarDist = dRb;
+                        closestCaveBoar = cb;
                     }
+                }
+                if (closestCaveBoar) {
+                    applyDamageToCaveRoyalBoar(playerDamage, px, pz, 0, 0, closestCaveBoar);
+                    return;
                 }
                 return;
             }
@@ -11863,8 +11972,8 @@
                         startPlayerAimTurn();
                     }
                 } else if (beerGameState === 'player_aim') {
-                    // Jauge ralentie de 15% (155 * 0.85 = 131.75) pour qu'il soit plus agréable de gagner
-                    powerCursorPercent += powerDirection * 131.75 * dt;
+                    // Jauge ralentie encore de 10% (131.75 * 0.90 = 118.6) pour une visée plus agréable
+                    powerCursorPercent += powerDirection * 118.6 * dt;
                     if (powerCursorPercent >= 100) {
                         powerCursorPercent = 100;
                         powerDirection = -1;
@@ -12011,7 +12120,7 @@
                     }
                 }
 
-                // 2. Collision flèche -> canard en vol
+                // 2. Collision flèche -> canard en vol (dont Canards en Or 2x plus rapides et qui valent 5x plus !)
                 let hitDuck = false;
                 for (const duck of flyingDucks) {
                     if (!duck.alive) continue;
@@ -12020,12 +12129,27 @@
                         duck.fallVy = -2.0;
                         hitDuck = true;
                         duckSessionScore += 1;
-                        besaceDucks += 1;
                         duckHitStreak += 1;
                         checkDuckStreakQuest();
+                        if (duck.isGolden) {
+                            const goldenReward = getDuckPrice() * 5;
+                            playerEcus += goldenReward;
+                            updateGoldUI();
+                            playRandomHahaSound();
+                            if (!isGoldenDuckQuestCompleted) {
+                                isGoldenDuckQuestCompleted = true;
+                                besaceWood += 10;
+                                updateBesaceUI();
+                                showQuestToast(`✨ Canard en Or abattu (+${goldenReward} Écus ×5) ! 🏆 Quête terminée : +10 Bois 🪵`, 5400);
+                            } else {
+                                showQuestToast(`✨ Canard en Or abattu ! +${goldenReward} Écus (×5) 🪙`, 3600);
+                            }
+                        } else {
+                            besaceDucks += 1;
+                            updateBesaceUI();
+                        }
                         const scoreEl = document.getElementById('duck-score-ui');
                         if (scoreEl) scoreEl.textContent = duckSessionScore;
-                        updateBesaceUI();
                         break;
                     }
                 }
@@ -12075,11 +12199,15 @@
                             applyDamageToGoblin(arr.damage || 5, player.group.position.x, player.group.position.z, arr.burnTicks || 0, arr.burnDamage || 0);
                         }
                     }
-                    if (!hitGoblin && caveRoyalBoar && caveRoyalBoar.activeInWave && caveRoyalBoar.alive) {
-                        const rbCenter = new THREE.Vector3(caveRoyalBoar.group.position.x, caveRoyalBoar.group.position.y + 0.75, caveRoyalBoar.group.position.z);
-                        if (arr.mesh.position.distanceTo(rbCenter) < 1.95) {
-                            hitGoblin = true;
-                            applyDamageToCaveRoyalBoar(arr.damage || 5, player.group.position.x, player.group.position.z, arr.burnTicks || 0, arr.burnDamage || 0);
+                    if (!hitGoblin) {
+                        for (const cb of caveBoars) {
+                            if (!cb || !cb.activeInWave || !cb.alive) continue;
+                            const rbCenter = new THREE.Vector3(cb.group.position.x, cb.group.position.y + 0.75, cb.group.position.z);
+                            if (arr.mesh.position.distanceTo(rbCenter) < 1.95) {
+                                hitGoblin = true;
+                                applyDamageToCaveRoyalBoar(arr.damage || 5, player.group.position.x, player.group.position.z, arr.burnTicks || 0, arr.burnDamage || 0, cb);
+                                break;
+                            }
                         }
                     }
                 } else if (currentZone === 'castle' && comteBoss && comteBoss.alive) {
@@ -12317,81 +12445,82 @@
                     }
                 }
 
-                // 2. SANGLIER ROYAL DE LA GROTTE (à partir de la 3e visite !)
-                if (caveRoyalBoar.activeInWave) {
-                    if (caveRoyalBoar.mesh && caveRoyalBoar.mesh.hpBarGroup && caveRoyalBoar.mesh.hpBarGroup.visible) {
-                        caveRoyalBoar.mesh.hpBarGroup.lookAt(camera.position);
+                // 2. SANGLIERS ROYAUX DE LA GROTTE (autant que de victoires précédentes dans la grotte tant qu'on n'a pas la Hache de lumière !)
+                for (const cb of caveBoars) {
+                    if (!cb || !cb.activeInWave) continue;
+                    if (cb.mesh && cb.mesh.hpBarGroup && cb.mesh.hpBarGroup.visible) {
+                        cb.mesh.hpBarGroup.lookAt(camera.position);
                     }
 
-                    if (!caveRoyalBoar.alive) {
-                        if (caveRoyalBoar.state === 'dying') {
-                            caveRoyalBoar.dyingTimer += dt;
-                            const fallT = Math.min(1.0, caveRoyalBoar.dyingTimer / 0.65);
-                            caveRoyalBoar.group.rotation.z = fallT * (Math.PI / 2);
-                            caveRoyalBoar.group.position.y = -fallT * 0.16;
-                            caveRoyalBoar.legs.forEach(l => { l.rotation.x *= 0.85; });
-                            if (caveRoyalBoar.dyingTimer >= 2.1) {
-                                caveRoyalBoar.state = 'dead';
-                                caveRoyalBoar.group.visible = false;
-                                caveRoyalBoar.group.rotation.z = 0;
-                                if (caveRoyalBoar.mesh.hpBarGroup) caveRoyalBoar.mesh.hpBarGroup.visible = false;
+                    if (!cb.alive) {
+                        if (cb.state === 'dying') {
+                            cb.dyingTimer += dt;
+                            const fallT = Math.min(1.0, cb.dyingTimer / 0.65);
+                            cb.group.rotation.z = fallT * (Math.PI / 2);
+                            cb.group.position.y = -fallT * 0.16;
+                            cb.legs.forEach(l => { l.rotation.x *= 0.85; });
+                            if (cb.dyingTimer >= 2.1) {
+                                cb.state = 'dead';
+                                cb.group.visible = false;
+                                cb.group.rotation.z = 0;
+                                if (cb.mesh.hpBarGroup) cb.mesh.hpBarGroup.visible = false;
                             }
                         }
                     } else {
-                        if (caveRoyalBoar.burnTicksRemaining > 0) {
-                            caveRoyalBoar.burnTickTimer -= dt;
-                            if (caveRoyalBoar.burnTickTimer <= 0) {
-                                caveRoyalBoar.burnTicksRemaining -= 1;
-                                caveRoyalBoar.burnTickTimer = 0.85;
-                                applyDamageToCaveRoyalBoar(caveRoyalBoar.burnDamage || 5, null, null);
+                        if (cb.burnTicksRemaining > 0) {
+                            cb.burnTickTimer -= dt;
+                            if (cb.burnTickTimer <= 0) {
+                                cb.burnTicksRemaining -= 1;
+                                cb.burnTickTimer = 0.85;
+                                applyDamageToCaveRoyalBoar(cb.burnDamage || 5, null, null, 0, 0, cb);
                             }
                         }
 
-                        if (caveRoyalBoar.alive) {
-                            const bx = caveRoyalBoar.group.position.x;
-                            const bz = caveRoyalBoar.group.position.z;
+                        if (cb.alive) {
+                            const bx = cb.group.position.x;
+                            const bz = cb.group.position.z;
                             const distToP = Math.hypot(px - bx, pz - bz);
 
-                            if (caveRoyalBoar.state === 'idle') {
+                            if (cb.state === 'idle') {
                                 if (distToP < 24.0 || pz < 6.0) {
-                                    caveRoyalBoar.state = 'windup';
-                                    caveRoyalBoar.stateTimer = 1.05;
+                                    cb.state = 'windup';
+                                    cb.stateTimer = 1.05;
                                     const dx = px - bx;
                                     const dz = pz - bz;
                                     const len = Math.hypot(dx, dz) || 1;
-                                    caveRoyalBoar.chargeDirX = dx / len;
-                                    caveRoyalBoar.chargeDirZ = dz / len;
-                                    caveRoyalBoar.group.rotation.y = Math.atan2(caveRoyalBoar.chargeDirX, caveRoyalBoar.chargeDirZ);
+                                    cb.chargeDirX = dx / len;
+                                    cb.chargeDirZ = dz / len;
+                                    cb.group.rotation.y = Math.atan2(cb.chargeDirX, cb.chargeDirZ);
                                 }
-                            } else if (caveRoyalBoar.state === 'windup') {
-                                caveRoyalBoar.stateTimer -= dt;
-                                caveRoyalBoar.cycle += dt * 26;
-                                caveRoyalBoar.legs[0].rotation.x = Math.sin(caveRoyalBoar.cycle) * 0.6;
-                                caveRoyalBoar.legs[1].rotation.x = -Math.sin(caveRoyalBoar.cycle) * 0.6;
-                                if (caveRoyalBoar.stateTimer <= 0) {
-                                    caveRoyalBoar.state = 'charging';
-                                    caveRoyalBoar.stateTimer = 0.88;
-                                    caveRoyalBoar.hasDealtDamageThisCharge = false;
+                            } else if (cb.state === 'windup') {
+                                cb.stateTimer -= dt;
+                                cb.cycle += dt * 26;
+                                cb.legs[0].rotation.x = Math.sin(cb.cycle) * 0.6;
+                                cb.legs[1].rotation.x = -Math.sin(cb.cycle) * 0.6;
+                                if (cb.stateTimer <= 0) {
+                                    cb.state = 'charging';
+                                    cb.stateTimer = 0.88;
+                                    cb.hasDealtDamageThisCharge = false;
                                 }
-                            } else if (caveRoyalBoar.state === 'charging') {
-                                caveRoyalBoar.stateTimer -= dt;
+                            } else if (cb.state === 'charging') {
+                                cb.stateTimer -= dt;
                                 const chargeSpeed = 15.5;
-                                const nx = bx + caveRoyalBoar.chargeDirX * chargeSpeed * dt;
-                                const nz = bz + caveRoyalBoar.chargeDirZ * chargeSpeed * dt;
+                                const nx = bx + cb.chargeDirX * chargeSpeed * dt;
+                                const nz = bz + cb.chargeDirZ * chargeSpeed * dt;
                                 if (Math.abs(nx) < 11.4 && nz > -25.8 && nz < 5.0) {
-                                    caveRoyalBoar.group.position.x = nx;
-                                    caveRoyalBoar.group.position.z = nz;
+                                    cb.group.position.x = nx;
+                                    cb.group.position.z = nz;
                                 }
-                                caveRoyalBoar.cycle += dt * 24;
-                                const sw = Math.sin(caveRoyalBoar.cycle) * 0.85;
-                                caveRoyalBoar.legs[0].rotation.x = sw;
-                                caveRoyalBoar.legs[1].rotation.x = -sw;
-                                caveRoyalBoar.legs[2].rotation.x = -sw;
-                                caveRoyalBoar.legs[3].rotation.x = sw;
+                                cb.cycle += dt * 24;
+                                const sw = Math.sin(cb.cycle) * 0.85;
+                                cb.legs[0].rotation.x = sw;
+                                cb.legs[1].rotation.x = -sw;
+                                cb.legs[2].rotation.x = -sw;
+                                cb.legs[3].rotation.x = sw;
 
-                                if (!caveRoyalBoar.hasDealtDamageThisCharge && Math.hypot(px - caveRoyalBoar.group.position.x, pz - caveRoyalBoar.group.position.z) < 1.8) {
-                                    caveRoyalBoar.hasDealtDamageThisCharge = true;
-                                    playerHp = Math.max(0, playerHp - caveRoyalBoar.damage);
+                                if (!cb.hasDealtDamageThisCharge && Math.hypot(px - cb.group.position.x, pz - cb.group.position.z) < 1.8) {
+                                    cb.hasDealtDamageThisCharge = true;
+                                    playerHp = Math.max(0, playerHp - cb.damage);
                                     updateHpUI();
                                     flashDamageScreen();
                                     impactCameraShake = 0.38;
@@ -12399,15 +12528,15 @@
                                         handlePlayerDeath();
                                     }
                                 }
-                                if (caveRoyalBoar.stateTimer <= 0) {
-                                    caveRoyalBoar.state = 'cooldown';
-                                    caveRoyalBoar.stateTimer = 2.0;
+                                if (cb.stateTimer <= 0) {
+                                    cb.state = 'cooldown';
+                                    cb.stateTimer = 2.0;
                                 }
-                            } else if (caveRoyalBoar.state === 'cooldown') {
-                                caveRoyalBoar.stateTimer -= dt;
-                                caveRoyalBoar.legs.forEach(l => { l.rotation.x *= 0.85; });
-                                if (caveRoyalBoar.stateTimer <= 0) {
-                                    caveRoyalBoar.state = 'idle';
+                            } else if (cb.state === 'cooldown') {
+                                cb.stateTimer -= dt;
+                                cb.legs.forEach(l => { l.rotation.x *= 0.85; });
+                                if (cb.stateTimer <= 0) {
+                                    cb.state = 'idle';
                                 }
                             }
                         }
@@ -13155,23 +13284,23 @@
                         const isSteering = Boolean(raceLeft || raceRight);
 
                         if (raceUp && !isSteering && !isOffRoad) {
-                            // Plus on va tout droit sur le chemin, plus on gagne de vitesse (jusqu'à 35 m/s pour le défi < 28s !)
-                            playerStraightRunTime = Math.min(3.6, playerStraightRunTime + dt);
+                            // Plus on va tout droit sur le chemin, plus on gagne de vitesse (jusqu'à 38.5 m/s pour viser les défis < 28s / 27s / 26s !)
+                            playerStraightRunTime = Math.min(3.4, playerStraightRunTime + dt);
                         } else if (isSteering) {
-                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.1);
+                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.0);
                         } else {
                             playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 5.0);
                         }
 
                         // À haute vitesse le virage est un peu plus large : il faut doser ou ralentir avant les courbes !
-                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 18.0) / 17.0));
-                        const turnRate = 2.48 - highSpeedRatio * 0.78;
+                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 18.5) / 19.5));
+                        const turnRate = 2.52 - highSpeedRatio * 0.78;
                         if (raceLeft) playerSheepYaw += turnRate * dt;
                         if (raceRight) playerSheepYaw -= turnRate * dt;
 
-                        const straightBonusSpeed = (playerStraightRunTime / 3.6) * 14.5;
+                        const straightBonusSpeed = (playerStraightRunTime / 3.4) * 17.0;
                         // Herbe beaucoup plus punitive (6.2 m/s max et freinage fort dès qu'on sort du chemin !)
-                        const targetTopSpeed = isOffRoad ? 6.2 : (20.5 + straightBonusSpeed);
+                        const targetTopSpeed = isOffRoad ? 6.2 : (21.5 + straightBonusSpeed);
 
                         if (raceUp) {
                             if (playerSheepSpeed < targetTopSpeed) {
