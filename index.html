@@ -3012,7 +3012,7 @@
         player.group.rotation.y = Math.PI;
         scene.add(player.group);
 
-        // Épaulettes dorées 3D pour "Armure armurée" et "Habits de comte"
+        // Épaulettes dorées 3D pour "Armure" et "Habits de comte"
         const playerShoulderPads = new THREE.Group();
         for (let sx of [-0.38, 0.38]) {
             const pad = new THREE.Mesh(
@@ -3024,6 +3024,29 @@
         }
         playerShoulderPads.visible = false;
         player.torso.add(playerShoulderPads);
+
+        // Cuirasse large dorée avec bande noire 3D pour "Armure armurée"
+        const playerHeavyGoldArmor = new THREE.Group();
+        const matHeavyGoldPlate = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.92, roughness: 0.16 });
+        const matHeavyBlackBand = new THREE.MeshStandardMaterial({ color: 0x141418, metalness: 0.45, roughness: 0.35 });
+        const heavyCuirass = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.80, 0.44), matHeavyGoldPlate);
+        heavyCuirass.castShadow = true;
+        playerHeavyGoldArmor.add(heavyCuirass);
+        // Bande noire qui fait tout le tour du plastron (avant, côtés, dos)
+        const heavyBlackBand = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.15, 0.46), matHeavyBlackBand);
+        heavyBlackBand.position.set(0, 0.08, 0);
+        playerHeavyGoldArmor.add(heavyBlackBand);
+        // Larges épaulières dorées cerclées de noir
+        for (let sx of [-0.46, 0.46]) {
+            const bigPad = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.20, 0.48), matHeavyGoldPlate);
+            bigPad.position.set(sx, 0.35, 0);
+            bigPad.castShadow = true;
+            const padTrim = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.055, 0.50), matHeavyBlackBand);
+            padTrim.position.set(sx, 0.39, 0);
+            playerHeavyGoldArmor.add(bigPad, padTrim);
+        }
+        playerHeavyGoldArmor.visible = false;
+        player.torso.add(playerHeavyGoldArmor);
 
         // Cape royale 3D pourpre & bordure dorée pour "Habits de comte"
         const playerRoyalCape = new THREE.Group();
@@ -3058,17 +3081,59 @@
         playerComteNobleFront.visible = false;
         player.torso.add(playerComteNobleFront);
 
-        // Éclairs jaunes / bandes rouges sur les jambes pour "Pantalon kicourvite" et "Jambières de l'enfer"
+        // Éclairs jaunes / bandes rouges sur la face avant ET les côtés des jambes pour "Pantalon kicourvite" et "Jambières de l'enfer"
         const matYellowBolt = new THREE.MeshBasicMaterial({ color: 0xffea00 });
         const matHellRed = new THREE.MeshStandardMaterial({ color: 0xe63946, emissive: 0x590d11, roughness: 0.4 });
-        const leftLegStripe = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.48, 0.06), matYellowBolt);
-        leftLegStripe.position.set(0, -0.35, 0.09);
-        leftLegStripe.visible = false;
+        function createLegStripesGroup(mat) {
+            const g = new THREE.Group();
+            const frontPlate = new THREE.Mesh(new THREE.BoxGeometry(0.225, 0.48, 0.03), mat);
+            frontPlate.position.set(0, -0.35, 0.10);
+            const leftSidePlate = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.48, 0.225), mat);
+            leftSidePlate.position.set(-0.10, -0.35, 0);
+            const rightSidePlate = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.48, 0.225), mat);
+            rightSidePlate.position.set(0.10, -0.35, 0);
+            g.add(frontPlate, leftSidePlate, rightSidePlate);
+            g.visible = false;
+            return g;
+        }
+        const leftLegStripe = createLegStripesGroup(matYellowBolt);
         player.leftLeg.add(leftLegStripe);
-        const rightLegStripe = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.48, 0.06), matYellowBolt);
-        rightLegStripe.position.set(0, -0.35, 0.09);
-        rightLegStripe.visible = false;
+        const rightLegStripe = createLegStripesGroup(matYellowBolt);
         player.rightLeg.add(rightLegStripe);
+        function setLegStripesMaterial(mat) {
+            leftLegStripe.children.forEach(c => { c.material = mat; });
+            rightLegStripe.children.forEach(c => { c.material = mat; });
+        }
+
+        // Flammes 3D (façon Arc sacré) sur les "Jambières de l'enfer" !
+        const hellLegFlameMeshes = [];
+        function createHellLegFlamesGroup() {
+            const g = new THREE.Group();
+            const matHellFlameOuter = new THREE.MeshBasicMaterial({ color: 0xff5a00 });
+            const matHellFlameInner = new THREE.MeshBasicMaterial({ color: 0xffbe0b });
+            const flameSpecs = [
+                { x: -0.125, y: -0.52, z: 0.05, rz: 0.28, rx: 0.08, mat: matHellFlameOuter },
+                { x: 0.125, y: -0.50, z: 0.05, rz: -0.28, rx: 0.08, mat: matHellFlameOuter },
+                { x: -0.125, y: -0.36, z: -0.04, rz: 0.24, rx: -0.1, mat: matHellFlameInner },
+                { x: 0.125, y: -0.34, z: -0.04, rz: -0.24, rx: -0.1, mat: matHellFlameInner },
+                { x: 0, y: -0.52, z: -0.13, rz: 0, rx: -0.32, mat: matHellFlameOuter },
+                { x: 0, y: -0.42, z: 0.13, rz: 0, rx: 0.28, mat: matHellFlameInner },
+                { x: 0, y: -0.30, z: -0.125, rz: 0, rx: -0.24, mat: matHellFlameInner }
+            ];
+            flameSpecs.forEach((sp, idx) => {
+                const fl = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.15, 6), sp.mat);
+                fl.position.set(sp.x, sp.y, sp.z);
+                fl.rotation.set(sp.rx, 0, sp.rz);
+                g.add(fl);
+                hellLegFlameMeshes.push({ mesh: fl, phase: idx * 1.35 + Math.random() * 2.0 });
+            });
+            g.visible = false;
+            return g;
+        }
+        const leftLegFlames = createHellLegFlamesGroup();
+        player.leftLeg.add(leftLegFlames);
+        const rightLegFlames = createHellLegFlamesGroup();
+        player.rightLeg.add(rightLegFlames);
 
         // Groupe 3D pour les Casques équipés sur la tête de Godefroy
         const playerHelmetGroup = new THREE.Group();
@@ -5232,7 +5297,7 @@
             homeZ: -16,
             hp: 975,
             maxHp: 975,
-            damage: 300,
+            damage: 240,
             burnTicksRemaining: 0,
             burnTickTimer: 0,
             activeInWave: false,
@@ -7612,6 +7677,8 @@
                 // Apparence 3D du pantalon
                 leftLegStripe.visible = false;
                 rightLegStripe.visible = false;
+                leftLegFlames.visible = false;
+                rightLegFlames.visible = false;
                 player.leftLegLimb.scale.y = 1.0;
                 player.rightLegLimb.scale.y = 1.0;
                 if (item.id === 'pantalon_normal') {
@@ -7622,16 +7689,16 @@
                     player.rightLegLimb.scale.y = 0.78;
                 } else if (item.id === 'pantalon_kicourvite') {
                     player.matPants.color.setHex(0x141414);
-                    leftLegStripe.material = matYellowBolt;
-                    rightLegStripe.material = matYellowBolt;
+                    setLegStripesMaterial(matYellowBolt);
                     leftLegStripe.visible = true;
                     rightLegStripe.visible = true;
                 } else if (item.id === 'jambieres_enfer') {
                     player.matPants.color.setHex(0x1b0909);
-                    leftLegStripe.material = matHellRed;
-                    rightLegStripe.material = matHellRed;
+                    setLegStripesMaterial(matHellRed);
                     leftLegStripe.visible = true;
                     rightLegStripe.visible = true;
+                    leftLegFlames.visible = true;
+                    rightLegFlames.visible = true;
                 }
             } else if (item.subType === 'vest') {
                 const wasComte = (equippedVestId === 'habits_comte');
@@ -7647,6 +7714,7 @@
 
                 // Apparence 3D de la veste / armure / Habits de Comte
                 playerShoulderPads.visible = false;
+                playerHeavyGoldArmor.visible = false;
                 playerRoyalCape.visible = false;
                 playerComteNobleFront.visible = false;
                 player.matTunic.metalness = 0.0;
@@ -7668,14 +7736,17 @@
                     player.matTunic.metalness = 0.65;
                     player.matTunic.roughness = 0.4;
                 } else if (item.id === 'armure') {
-                    player.matTunic.color.setHex(0xd8e2ec);
-                    player.matTunic.metalness = 0.88;
-                    player.matTunic.roughness = 0.2;
-                } else if (item.id === 'armure_armuree') {
+                    // L'armure prend l'ancien skin doré avec épaulettes de l'armure armurée !
                     player.matTunic.color.setHex(0xffd166);
                     player.matTunic.metalness = 0.9;
                     player.matTunic.roughness = 0.18;
                     playerShoulderPads.visible = true;
+                } else if (item.id === 'armure_armuree') {
+                    // L'armure armurée est plus large, dorée et barrée d'une bande noire !
+                    player.matTunic.color.setHex(0xffd166);
+                    player.matTunic.metalness = 0.92;
+                    player.matTunic.roughness = 0.16;
+                    playerHeavyGoldArmor.visible = true;
                 } else if (item.id === 'habits_comte') {
                     // TRANSFORMATION INTÉGRALE EN COMTE : plus de hache, plus d'arc, plus de carquois, plus de heaume ni de jambières de combat !
                     if (isFieldBowAiming) closeFieldBowAiming();
@@ -7703,6 +7774,8 @@
                     playerAttackSpeedMult = 1.0;
                     leftLegStripe.visible = false;
                     rightLegStripe.visible = false;
+                    leftLegFlames.visible = false;
+                    rightLegFlames.visible = false;
                     player.leftLegLimb.scale.y = 1.0;
                     player.rightLegLimb.scale.y = 1.0;
                     player.matPants.color.setHex(0x241023); // Chausses de velours sombre de Comte !
@@ -9423,6 +9496,7 @@
         }
 
         let golbuteWinStreak = 0;
+        let golbuteDialogueIdx = 0;
 
         function finishBeerRound() {
             beerGameState = 'result';
@@ -9948,6 +10022,9 @@
                     hasShepherdRaceGrimoire = true;
                     addCollectedGrimoire('berger_race_grimoire', "Grimoire du Berger Champion");
                     secretBonusText = ' « Tenez jeune homme, cela faisait longtemps que je ne m\'étais pas autant amusé ! »';
+                    showChestLootAnimation([
+                        { icon: BROWN_GRIMOIRE_SVG_LG, label: 'Grimoire' }
+                    ]);
                 }
                 titleEl.style.color = '#80ed99';
                 titleEl.textContent = '🏆 VICTOIRE SUR LE BERGER !';
@@ -11424,9 +11501,17 @@
                 } else if (activeInteractable.type === "innkeeper") {
                     isDialogueOpen = true;
                     dialogueSpeaker.textContent = activeInteractable.name;
-                    dialogueText.textContent = (playerHp < 100)
-                        ? "« Tu m'as l'air affaibli, je t'offre une bière ? »"
-                        : "« Bonjour mon ami ! »";
+                    if (playerHp < 100) {
+                        dialogueText.textContent = "« Tu m'as l'air affaibli, je t'offre une bière ? »";
+                    } else {
+                        const golbuteGreetings = [
+                            "« Bonjour mon ami ! »",
+                            "« Pour passer au niveau supérieur, améliore ton arme »",
+                            "« As-tu commencé à réviser ton grimoire pour te préparer à rencontrer la comtesse ? »"
+                        ];
+                        dialogueText.textContent = golbuteGreetings[golbuteDialogueIdx % golbuteGreetings.length];
+                        golbuteDialogueIdx += 1;
+                    }
                     dialogueActionsEl.style.display = 'flex';
                     hideAllGolbuteSubPanels();
                     dialogueCloseEl.style.display = 'block';
@@ -11435,10 +11520,14 @@
                 } else {
                     isDialogueOpen = true;
                     dialogueSpeaker.textContent = activeInteractable.name;
-                    // Secret du Fou du Puit : une fois tous ses dialogues épuisés, il nous offre silencieusement un Grimoire avec une tirade touchante !
+                    // Secret du Fou du Puit : une fois tous ses dialogues épuisés, il nous offre un Grimoire avec une tirade touchante + animation d'obtention !
                     if (activeInteractable === puyDuFouNpcInteractable && !puyDuFouNpcInteractable.gaveGrimoire && puyDuFouNpcInteractable.seenCount >= puyDuFouNpcInteractable.dialogues.length) {
                         puyDuFouNpcInteractable.gaveGrimoire = true;
                         addCollectedGrimoire('fou_puit_grimoire', "Grimoire du Fou du Puit");
+                        playRandomHahaSound();
+                        showChestLootAnimation([
+                            { icon: BROWN_GRIMOIRE_SVG_LG, label: 'Grimoire' }
+                        ]);
                         dialogueText.textContent = "« Tenez mon brave, merci de m'avoir tenu compagnie, ça faisait longtemps que je n'avais pas conversé avec quelqu'un, merci. »";
                     } else {
                         dialogueText.textContent = activeInteractable.dialogues[activeInteractable.index];
@@ -11859,6 +11948,14 @@
             } else {
                 regenTimer = 0;
                 regenCarry = 0;
+            }
+
+            // Scintillement vivant des flammes des "Jambières de l'enfer"
+            if (leftLegFlames.visible) {
+                for (const hf of hellLegFlameMeshes) {
+                    hf.mesh.scale.y = 0.78 + Math.sin(elapsed * 15 + hf.phase) * 0.34;
+                    hf.mesh.scale.x = 0.88 + Math.cos(elapsed * 12 + hf.phase) * 0.16;
+                }
             }
 
             // Repousse automatique des arbres abattus au bout de 10 minutes (600 secondes) !
@@ -12588,15 +12685,15 @@
                             } else if (caveTrollBoss.state === 'chase') {
                                 caveTrollBoss.group.rotation.y = angleToP;
                                 if (distToP > 2.8) {
-                                    const trSpeed = 9.6; // Vitesse de déplacement du Troll +100% !
+                                    const trSpeed = 6.72; // Vitesse de déplacement du Troll diminuée de 30% (9.6 * 0.70) !
                                     const nx = tx + Math.sin(angleToP) * trSpeed * dt;
                                     const nz = tz + Math.cos(angleToP) * trSpeed * dt;
-                                    // Le Troll peut maintenant poursuivre Froutraque jusque dans le couloir d'entrée de la grotte !
+                                    // Le Troll peut poursuivre Froutraque jusque dans le couloir d'entrée de la grotte !
                                     if ((nz < 5.5 && Math.abs(nx) < 11.4 && nz > -25.8) || (nz >= 5.5 && Math.abs(nx) < 3.1 && nz < 22.8)) {
                                         caveTrollBoss.group.position.x = nx;
                                         caveTrollBoss.group.position.z = nz;
                                     }
-                                    caveTrollBoss.cycle += dt * 15;
+                                    caveTrollBoss.cycle += dt * 11;
                                     const sw = Math.sin(caveTrollBoss.cycle) * 0.56;
                                     caveTrollBoss.mesh.leftLeg.rotation.x = sw;
                                     caveTrollBoss.mesh.rightLeg.rotation.x = -sw;
@@ -12604,17 +12701,17 @@
                                     caveTrollBoss.mesh.rightArm.rotation.x = sw * 0.6;
                                 } else {
                                     caveTrollBoss.state = 'windup';
-                                    caveTrollBoss.stateTimer = 0.57; // Temps de réaction réduit de 30% !
+                                    caveTrollBoss.stateTimer = 0.71; // Vitesse de frappe diminuée de 20% !
                                     caveTrollBoss.hasDealtDamage = false;
                                 }
                             } else if (caveTrollBoss.state === 'windup') {
                                 caveTrollBoss.stateTimer -= dt;
                                 caveTrollBoss.group.rotation.y = angleToP;
-                                const raiseT = 1.0 - Math.max(0, caveTrollBoss.stateTimer / 0.57);
+                                const raiseT = 1.0 - Math.max(0, caveTrollBoss.stateTimer / 0.71);
                                 caveTrollBoss.mesh.rightArm.rotation.x = -raiseT * 2.65;
                                 if (caveTrollBoss.stateTimer <= 0) {
                                     caveTrollBoss.state = 'attack';
-                                    caveTrollBoss.stateTimer = 0.22;
+                                    caveTrollBoss.stateTimer = 0.28;
                                 }
                             } else if (caveTrollBoss.state === 'attack') {
                                 caveTrollBoss.stateTimer -= dt;
@@ -12633,7 +12730,7 @@
                                 }
                                 if (caveTrollBoss.stateTimer <= 0) {
                                     caveTrollBoss.state = 'cooldown';
-                                    caveTrollBoss.stateTimer = 0.96;
+                                    caveTrollBoss.stateTimer = 1.20;
                                 }
                             } else if (caveTrollBoss.state === 'cooldown') {
                                 caveTrollBoss.stateTimer -= dt;
@@ -12725,17 +12822,17 @@
                                 comteBoss.mesh.rightArm.rotation.x = sw * 0.65;
                             } else {
                                 comteBoss.state = 'windup';
-                                comteBoss.stateTimer = 0.75; // Vitesse de frappe +20% !
+                                comteBoss.stateTimer = 0.94; // Vitesse de frappe diminuée de 20% !
                                 comteBoss.hasDealtDamage = false;
                             }
                         } else if (comteBoss.state === 'windup') {
                             comteBoss.stateTimer -= dt;
                             comteBoss.group.rotation.y = angleToP;
-                            const raiseT = 1.0 - Math.max(0, comteBoss.stateTimer / 0.75);
+                            const raiseT = 1.0 - Math.max(0, comteBoss.stateTimer / 0.94);
                             comteBoss.mesh.rightArm.rotation.x = -raiseT * 2.6;
                             if (comteBoss.stateTimer <= 0) {
                                 comteBoss.state = 'attack';
-                                comteBoss.stateTimer = 0.29;
+                                comteBoss.stateTimer = 0.36;
                             }
                         } else if (comteBoss.state === 'attack') {
                             comteBoss.stateTimer -= dt;
@@ -12754,7 +12851,7 @@
                             }
                             if (comteBoss.stateTimer <= 0) {
                                 comteBoss.state = 'cooldown';
-                                comteBoss.stateTimer = 1.21;
+                                comteBoss.stateTimer = 1.51;
                             }
                         } else if (comteBoss.state === 'cooldown') {
                             comteBoss.stateTimer -= dt;
@@ -13284,23 +13381,23 @@
                         const isSteering = Boolean(raceLeft || raceRight);
 
                         if (raceUp && !isSteering && !isOffRoad) {
-                            // Plus on va tout droit sur le chemin, plus on gagne de vitesse (jusqu'à 38.5 m/s pour viser les défis < 28s / 27s / 26s !)
-                            playerStraightRunTime = Math.min(3.4, playerStraightRunTime + dt);
+                            // Plus on va tout droit sur le chemin, plus on gagne de vitesse (jusqu'à 35 m/s !)
+                            playerStraightRunTime = Math.min(3.6, playerStraightRunTime + dt);
                         } else if (isSteering) {
-                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.0);
+                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.1);
                         } else {
                             playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 5.0);
                         }
 
                         // À haute vitesse le virage est un peu plus large : il faut doser ou ralentir avant les courbes !
-                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 18.5) / 19.5));
-                        const turnRate = 2.52 - highSpeedRatio * 0.78;
+                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 18.0) / 17.0));
+                        const turnRate = 2.48 - highSpeedRatio * 0.78;
                         if (raceLeft) playerSheepYaw += turnRate * dt;
                         if (raceRight) playerSheepYaw -= turnRate * dt;
 
-                        const straightBonusSpeed = (playerStraightRunTime / 3.4) * 17.0;
+                        const straightBonusSpeed = (playerStraightRunTime / 3.6) * 14.5;
                         // Herbe beaucoup plus punitive (6.2 m/s max et freinage fort dès qu'on sort du chemin !)
-                        const targetTopSpeed = isOffRoad ? 6.2 : (21.5 + straightBonusSpeed);
+                        const targetTopSpeed = isOffRoad ? 6.2 : (20.5 + straightBonusSpeed);
 
                         if (raceUp) {
                             if (playerSheepSpeed < targetTopSpeed) {
