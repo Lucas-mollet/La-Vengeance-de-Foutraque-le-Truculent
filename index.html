@@ -1535,7 +1535,7 @@
 
             <!-- Onglets principaux du menu de Golbute -->
             <div id="dialogue-actions" class="golbute-tabs">
-                <button class="action-btn" id="btn-drink-beer">🍺 Boire une bière (+50 PV)</button>
+                <button class="action-btn" id="btn-drink-beer">🍺 Boire une bière (+30 PV)</button>
                 <button class="action-btn" id="btn-play-beer">🎲 Curling de Golbute</button>
                 <button class="action-btn" id="btn-tab-sell">💰 Vendre</button>
             </div>
@@ -1610,11 +1610,25 @@
                 <em id="atelier-subtitle-hint" style="color:#b79c78;">Choisissez une catégorie :</em>
             </p>
 
-            <!-- GRILLE PRINCIPALE DES 4 CATÉGORIES DE L'ATELIER (masquée dès qu'on entre dans une catégorie) -->
-            <div class="inventory-grid" id="atelier-categories-grid" style="grid-template-columns: repeat(2, 1fr);">
-                <!-- CATÉGORIE 1 : ARMES -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="armes" data-cat-title="1. Armes &amp; Carquois">
+            <!-- GRILLE PRINCIPALE DES 5 CATÉGORIES DE L'ATELIER (masquée dès qu'on entre dans une catégorie) -->
+            <div class="inventory-grid" id="atelier-categories-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <!-- CATÉGORIE 1 : ARCS, FLÈCHES ET CARQUOIS -->
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="archerie" data-cat-title="1. Arcs, Flèches et Carquois">
                     <span class="inv-number">1</span>
+                    <div class="inv-icon">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <path d="M18 10C38 14 48 26 48 32C48 38 38 50 18 54" stroke="#8b5a2b" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M18 10L18 54" stroke="#f4ebd0" stroke-width="2"/>
+                            <path d="M14 32H54M46 25L54 32L46 39" stroke="#d4a238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="inv-title">Arcs, Flèches et Carquois</div>
+                    <div class="inv-status">Arcs, Carquois &amp; Flèches</div>
+                </div>
+
+                <!-- CATÉGORIE 2 : ARMES DE PORTÉE COURTE -->
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="melee" data-cat-title="2. Armes de portée courte">
+                    <span class="inv-number">2</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
                             <path d="M48 12L52 16L24 44L20 40L48 12Z" fill="#cfd6df" stroke="#8a96a3" stroke-width="2"/>
@@ -1623,13 +1637,13 @@
                             <circle cx="12" cy="52" r="3.5" fill="#d4a238"/>
                         </svg>
                     </div>
-                    <div class="inv-title">Armes</div>
-                    <div class="inv-status">Gourdins, Épées, Haches, Arcs &amp; Carquois</div>
+                    <div class="inv-title">Armes de portée courte</div>
+                    <div class="inv-status">Gourdins, Épées &amp; Haches</div>
                 </div>
 
-                <!-- CATÉGORIE 2 : CASQUES -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="casques" data-cat-title="2. Tenues — Casques">
-                    <span class="inv-number">2</span>
+                <!-- CATÉGORIE 3 : CASQUES -->
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="casques" data-cat-title="3. Tenues — Casques">
+                    <span class="inv-number">3</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
                             <path d="M16 26C16 15 23 10 32 10C41 10 48 15 48 26V48L32 54L16 48V26Z" fill="#9aa2ab" stroke="#495057" stroke-width="2.5"/>
@@ -1641,9 +1655,9 @@
                     <div class="inv-status">Régénération de Santé /s</div>
                 </div>
 
-                <!-- CATÉGORIE 3 : PANTALONS -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="pantalons" data-cat-title="3. Tenues — Pantalons">
-                    <span class="inv-number">3</span>
+                <!-- CATÉGORIE 4 : PANTALONS -->
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="pantalons" data-cat-title="4. Tenues — Pantalons">
+                    <span class="inv-number">4</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
                             <path d="M18 12H46L49 52H36L32 28L28 52H15L18 12Z" fill="#734827" stroke="#472a14" stroke-width="2.5" stroke-linejoin="round"/>
@@ -1653,9 +1667,9 @@
                     <div class="inv-status">Bonus de Vitesse</div>
                 </div>
 
-                <!-- CATÉGORIE 4 : VESTES -->
-                <div class="inv-slot atelier-cat-slot" data-atelier-cat="vestes" data-cat-title="4. Tenues — Vestes &amp; Armures">
-                    <span class="inv-number">4</span>
+                <!-- CATÉGORIE 5 : VESTES -->
+                <div class="inv-slot atelier-cat-slot" data-atelier-cat="vestes" data-cat-title="5. Tenues — Vestes &amp; Armures">
+                    <span class="inv-number">5</span>
                     <div class="inv-icon">
                         <svg viewBox="0 0 64 64" fill="none">
                             <path d="M22 12L10 22L15 30L20 25V52H44V25L49 30L54 22L42 12H36L32 19L28 12H22Z" fill="#7b4b28" stroke="#422611" stroke-width="2.2" stroke-linejoin="round"/>
@@ -1806,7 +1820,7 @@
                         </svg>
                     </div>
                     <div class="inv-title">Compagnon</div>
-                    <div class="inv-status">Aucun compagnon</div>
+                    <div class="inv-status" id="inv-companion-status">Aucun compagnon</div>
                 </div>
             </div>
 
@@ -7707,6 +7721,14 @@
                 const it = EQUIPMENT_CATALOG[equippedVestId];
                 vStatusEl.textContent = `${it.name} (${it.maxHp} PV)`;
             }
+            const compStatusEl = document.getElementById('inv-companion-status');
+            if (compStatusEl) {
+                if (typeof isDogTamed !== 'undefined' && isDogTamed) {
+                    compStatusEl.textContent = isDogAdoptedAsCompanion ? "Chienchien (Suit partout)" : "Chienchien (À l'auberge)";
+                } else {
+                    compStatusEl.textContent = "Aucun compagnon";
+                }
+            }
             updateTopLeftEquipmentHUD();
         }
 
@@ -7721,7 +7743,34 @@
             container.innerHTML = '';
 
             if (slotKey === 'compagnon') {
-                container.innerHTML = `<div class="unlock-slot-card"><span>🔒 Aucun compagnon débloqué pour le moment</span><span style="font-style:italic; font-size:0.84rem; color:#8a7256;">À venir</span></div>`;
+                if (!isDogTamed) {
+                    container.innerHTML = `<div class="unlock-slot-card"><span>🔒 Aucun compagnon débloqué pour le moment</span><span style="font-style:italic; font-size:0.84rem; color:#8a7256;">Apprivoisez un animal !</span></div>`;
+                    return;
+                }
+                const dogCard = document.createElement('div');
+                dogCard.className = 'craft-card';
+                dogCard.innerHTML = `<div class="craft-info">
+                    <h4>🐶 Chienchien fidèle <span style="font-size:0.82rem; color:#ffd166;">(${isDogAdoptedAsCompanion ? 'Vous suit partout sur la map' : "Reste à l'auberge"})</span></h4>
+                    <p>Votre compagnon canin apprivoisé à la Taverne du Sanglier Doré.</p>
+                </div>`;
+                const dogBtn = document.createElement('button');
+                dogBtn.className = 'action-btn';
+                dogBtn.style.padding = '6px 14px';
+                dogBtn.style.fontSize = '0.84rem';
+                dogBtn.textContent = isDogAdoptedAsCompanion ? "Laisser à l'auberge" : "Adopter";
+                dogBtn.addEventListener('click', () => {
+                    isDogAdoptedAsCompanion = !isDogAdoptedAsCompanion;
+                    syncDogCompanionToCurrentZone();
+                    updateWeaponInventoryStatus();
+                    if (feedbackEl) {
+                        feedbackEl.textContent = isDogAdoptedAsCompanion
+                            ? "🐶❤️ Chienchien adopté ! Il vous suivra désormais partout sur la map !"
+                            : "🏠 Chienchien restera tranquillement à l'auberge en vous attendant.";
+                    }
+                    renderChestCategoryItems('compagnon');
+                });
+                dogCard.appendChild(dogBtn);
+                container.appendChild(dogCard);
                 return;
             }
 
@@ -8018,6 +8067,9 @@
             camera.position.set(cX, cY, cZ);
             camera.lookAt(customX, spawnY + 1.55, customZ);
 
+            // Replacer Chienchien à nos côtés si on l'a adopté comme compagnon !
+            if (typeof syncDogCompanionToCurrentZone === 'function') syncDogCompanionToCurrentZone();
+
             document.getElementById('boar-hud').style.display = 'none';
         }
 
@@ -8125,6 +8177,7 @@
             player.group.position.set(0, 0, 21.5);
             player.group.rotation.y = Math.PI;
             camYaw = 0;
+            if (typeof syncDogCompanionToCurrentZone === 'function') syncDogCompanionToCurrentZone();
         }
 
         function exitCaveToWaterfall() {
@@ -8193,6 +8246,7 @@
             player.group.position.set(customX, 0, customZ);
             player.group.rotation.y = customRotY;
             camYaw = customCamYaw;
+            if (typeof syncDogCompanionToCurrentZone === 'function') syncDogCompanionToCurrentZone();
         }
 
         function enterChamberZone() {
@@ -8227,6 +8281,7 @@
             player.group.position.set(0, 0, 5.8);
             player.group.rotation.y = Math.PI;
             camYaw = 0;
+            if (typeof syncDogCompanionToCurrentZone === 'function') syncDogCompanionToCurrentZone();
         }
 
         function exitChamberToCastle() {
@@ -8267,6 +8322,7 @@
             player.group.position.set(0, 0, 5.5);
             player.group.rotation.y = Math.PI;
             camYaw = 0;
+            if (typeof syncDogCompanionToCurrentZone === 'function') syncDogCompanionToCurrentZone();
         }
 
         const raycaster = new THREE.Raycaster();
@@ -8625,17 +8681,16 @@
             if (!atelierItemsContainer) return;
             atelierItemsContainer.innerHTML = '';
 
-            if (catKey === 'outils' || catKey === 'divers') {
-                atelierItemsContainer.innerHTML = `<div class="unlock-slot-card">
-                    <span>🔒 Aucun schéma disponible dans cette catégorie pour le moment</span>
-                    <span style="font-style:italic; font-size:0.85rem; color:#8a7256;">Vide pour le moment</span>
-                </div>`;
-                return;
+            let items = [];
+            if (catKey === 'archerie') {
+                items = Object.values(EQUIPMENT_CATALOG).filter(it => it.category === 'armes' && (it.subType === 'bow' || it.subType === 'quiver') && !it.defaultOwned && !it.tablePickupOnly && !it.castleChestOnly);
+            } else if (catKey === 'melee') {
+                items = Object.values(EQUIPMENT_CATALOG).filter(it => it.category === 'armes' && it.subType === 'melee' && !it.defaultOwned && !it.tablePickupOnly && !it.castleChestOnly);
+            } else {
+                items = Object.values(EQUIPMENT_CATALOG).filter(it => it.category === catKey && !it.defaultOwned && !it.tablePickupOnly && !it.castleChestOnly);
             }
 
-            const items = Object.values(EQUIPMENT_CATALOG).filter(it => it.category === catKey && !it.defaultOwned && !it.tablePickupOnly && !it.castleChestOnly);
-
-            // Dans 1. Armes, faire remonter tout en haut : Carquois, Flèches et Arcs (puis les armes de mêlée) !
+            // Dans 1. Arcs, Flèches et Carquois, placer Carquois, Flèches et Arcs bien ordonnés !
             function appendArrowCraftCard() {
                 const arrowCard = document.createElement('div');
                 arrowCard.className = 'craft-card';
@@ -8663,7 +8718,7 @@
                         chestArrows += 10;
                     }
                     updateBesaceUI();
-                    renderAtelierCategoryItems('armes');
+                    renderAtelierCategoryItems('archerie');
                     atelierStatusEl.style.color = '#52b788';
                     atelierStatusEl.textContent = `➶ +10 Flèches fabriquées ! (Carquois : ${besaceArrows}/${quiverCapacity} | Réserve du coffre : ${chestArrows})`;
                 });
@@ -8672,7 +8727,7 @@
             }
 
             let orderedItems = items;
-            if (catKey === 'armes') {
+            if (catKey === 'archerie') {
                 const topOrder = ['carquois', 'arc_bois', 'grand_carquois', 'arc_jeanne', 'arc_sacre'];
                 orderedItems = items.slice().sort((a, b) => {
                     const ia = topOrder.indexOf(a.id);
@@ -8685,8 +8740,8 @@
             }
 
             orderedItems.forEach((item, idx) => {
-                // Insérer le Lot de 10 Flèches tout en haut juste entre Carquois et Arc en bois !
-                if (catKey === 'armes' && idx === 1) {
+                // Insérer le Lot de 10 Flèches juste entre Carquois et Arc en bois !
+                if (catKey === 'archerie' && idx === 1) {
                     appendArrowCraftCard();
                 }
 
@@ -9144,8 +9199,8 @@
             player.group.rotation.y = Math.PI;
             playerDrinkingMug.visible = true;
 
-            // Boire une bière redonne +50 PV (et non 100 % des PV : il faut potentiellement en boire plusieurs ! Attention : à la 10e d'affilée, on meurt !)
-            playerHp = Math.min(playerMaxHp, playerHp + 50);
+            // Boire une bière redonne +30 PV (attention : à la 10e d'affilée, on meurt !)
+            playerHp = Math.min(playerMaxHp, playerHp + 30);
             updateHpUI();
         }
 
@@ -9271,13 +9326,13 @@
             openGolbuteBetMenu();
         });
 
-        // Étape 1 : Tour de Golbute (il pousse sa bière entre 70% et 95% du bar)
+        // Étape 1 : Tour de Golbute (il pousse sa bière entre 70% et 90% max du bar)
         function startServerTurn() {
             beerGameState = 'server_throw';
             verticalAimPanel.style.display = 'none';
             beerResultBox.style.display = 'none';
 
-            serverSlideTarget = Math.round((70 + Math.random() * 25) * 10) / 10;
+            serverSlideTarget = Math.round((70 + Math.random() * 20) * 10) / 10;
             serverCurrentSlide = 0;
 
             // Animation du bras de Golbute qui pousse la chope
@@ -9671,7 +9726,7 @@
         function openShepherdBetDialogue() {
             isDialogueOpen = true;
             dialogueSpeaker.textContent = "Le Berger de la Vallée Paisible";
-            dialogueText.textContent = `« Salut Froutraque le Truculent ! Mes béliers de compétition sont prêts pour le grand tour jusqu'à la cascade ! Combien de bois veux-tu parier ? (Ta besace : ${besaceWood} bois 🪵 — Si tu me bats, tu doubles ta mise !) »`;
+            dialogueText.textContent = "« Oyé brave homme ! Je m'ennuie avec mes moutons, une course ça vous tente ? »";
             dialogueActionsEl.style.display = 'none';
             hideAllGolbuteSubPanels();
             if (shepherdDialogueActionsEl) shepherdDialogueActionsEl.style.display = 'flex';
@@ -9699,6 +9754,7 @@
             if (isDuckHuntOpen) closeDuckHuntGame();
 
             isSheepRaceActive = true;
+            if (typeof syncDogCompanionToCurrentZone === 'function') syncDogCompanionToCurrentZone();
             sheepRaceState = 'countdown';
             sheepRaceCountdownTimer = 3.0;
             playerStraightRunTime = 0;
@@ -9725,7 +9781,7 @@
             shepherdRaceWpIdx = 1;
             shepherdCurveU = 0;
             shepherdFinishedRace = false;
-            shepherdTargetDuration = 29.5 + Math.random() * 5.0; // Berger encore plus fort (29.5s à 34.5s) !
+            shepherdTargetDuration = 28.5 + Math.random() * 4.5; // Berger entre 28.5s et 33s aléatoirement !
             shepherdSheepCycle = 0;
             sheepRaceElapsedTime = 0;
 
@@ -9783,6 +9839,15 @@
             const runTimeStr = `${sheepRaceElapsedTime.toFixed(2)} s`;
             const titleEl = document.getElementById('sheep-race-result-title');
             const subEl = document.getElementById('sheep-race-result-sub');
+
+            // Vérifier le défi : Faire moins de 28s à la course de mouton (+25 bois) !
+            if (!isSub28SheepRaceQuestCompleted && sheepRaceElapsedTime < 28.0) {
+                isSub28SheepRaceQuestCompleted = true;
+                besaceWood += 25;
+                updateBesaceUI();
+                showQuestToast(`🏆 Défi réussi : Moins de 28s (${runTimeStr}) ! +25 Bois 🪵`, 5000);
+            }
+
             if (playerWon) {
                 playRandomHahaSound();
                 let recordNote = ` ⏱️ Temps : ${runTimeStr}`;
@@ -9815,11 +9880,11 @@
                 }
             } else {
                 titleEl.style.color = '#ff758f';
-                titleEl.textContent = '🐑 LE BERGER A GAGNÉ !';
+                titleEl.textContent = '🐑 LE BERGER VOUS A BATTU !';
                 const bestStr = bestSheepRaceTime ? ` (Votre record : ${bestSheepRaceTime.toFixed(2)} s)` : '';
                 subEl.textContent = currentSheepWoodBet > 0
-                    ? `Le Berger a terminé en ${runTimeStr} ! Vous perdez votre mise de ${currentSheepWoodBet} Bois 🪵.${bestStr}`
-                    : `Le Berger a franchi la ligne en ${runTimeStr} ! Restez bien sur la piste et foncez en ligne droite !${bestStr}`;
+                    ? `Le Berger vous a battu ! Votre chrono : ${runTimeStr}. Mise de ${currentSheepWoodBet} Bois 🪵 perdue.${bestStr}`
+                    : `Le Berger vous a battu ! Votre chrono : ${runTimeStr}.${bestStr}`;
             }
             document.getElementById('sheep-race-result-banner').style.display = 'block';
         }
@@ -9861,6 +9926,7 @@
             player.leftLeg.rotation.x = 0;
             player.rightLeg.rotation.x = 0;
             camYaw = player.group.rotation.y + Math.PI;
+            if (typeof syncDogCompanionToCurrentZone === 'function') syncDogCompanionToCurrentZone();
         }
 
         document.querySelectorAll('.shepherd-bet-btn').forEach(btn => {
@@ -9939,6 +10005,7 @@
 
         let isNineGrimoiresQuestCompleted = false;
         let isMagicRabbitQuestCompleted = false;
+        let isSub28SheepRaceQuestCompleted = false;
 
         function checkDuckStreakQuest() {
             if (isDuckStreakQuestCompleted) return;
@@ -10014,6 +10081,12 @@
                     reward: "+500 Écus",
                     done: isMagicRabbitQuestCompleted,
                     progress: isMagicRabbitQuestCompleted ? "1 / 1" : "0 / 1"
+                },
+                {
+                    title: "⏱️ Faire moins de 28s à la course de mouton",
+                    reward: "+25 Bois",
+                    done: isSub28SheepRaceQuestCompleted,
+                    progress: isSub28SheepRaceQuestCompleted ? "✓ < 28s" : (bestSheepRaceTime ? `Record ${bestSheepRaceTime.toFixed(1)}s` : "0 / 1")
                 }
             ];
 
@@ -10051,14 +10124,37 @@
             }
         }
 
-        // CHIENCHIEN DE L'AUBERGE (8 caresses secrètes sans compteur -> apprivoisé et nous suit partout dans l'auberge + animation de bras tendu !)
+        // CHIENCHIEN DE L'AUBERGE (8 caresses secrètes sans compteur -> apprivoisé, puis adoptable dans le Coffre > Compagnon pour nous suivre partout sur la map !)
         let dogPetCount = 0;
         let isDogTamed = false;
+        let isDogAdoptedAsCompanion = false;
         let dogHappyJumpTimer = 0;
         let dogWalkCycle = 0;
         let isPettingDogAnim = false;
         let petDogAnimTimer = 0;
         const PET_DOG_DURATION = 0.85;
+
+        function syncDogCompanionToCurrentZone() {
+            if (!tavernDog || !tavernDog.group) return;
+            if (isDogTamed && isDogAdoptedAsCompanion) {
+                if (tavernDog.group.parent !== scene) {
+                    scene.add(tavernDog.group);
+                }
+                const targetX = player.group.position.x - 1.5;
+                const targetZ = player.group.position.z - 1.2;
+                const targetY = (currentZone === 'forest') ? getTerrainHeight(targetX, targetZ) : 0;
+                tavernDog.group.position.set(targetX, targetY, targetZ);
+                tavernDog.group.visible = !isSheepRaceActive;
+            } else {
+                if (tavernDog.group.parent !== tavernGroup) {
+                    tavernGroup.add(tavernDog.group);
+                }
+                tavernDog.group.visible = true;
+                if (currentZone !== 'tavern') {
+                    tavernDog.group.position.set(-3.2, 0, 1.5);
+                }
+            }
+        }
 
         function petTavernDog() {
             // Orienter Froutraque vers le chienchien et lancer l'animation de bras tendu pour le caresser !
@@ -10073,7 +10169,8 @@
                 dogPetCount += 1;
                 if (dogPetCount >= 8) {
                     isDogTamed = true;
-                    showQuestToast("🐶❤️ Chienchien apprivoisé ! Il vous suit désormais partout dans l'auberge !", 4500);
+                    updateWeaponInventoryStatus();
+                    showQuestToast("🐶❤️ Chienchien apprivoisé ! Vous pouvez aussi l'adopter dans votre Coffre > Compagnon !", 4500);
                 } else {
                     showQuestToast("🐶 Wouf ! Le chienchien adore vos caresses !", 2000);
                 }
@@ -10109,6 +10206,7 @@
 
         // Dialogues aléatoires de Gwendoline qui joue de la mandoline
         const gwendolineRandomDialogues = [
+            "« Pour vous forger de nouvelles armes, allez à l'atelier, pour vous équiper, allez dans votre coffre ! »",
             "« Ne bois surtout pas plus de 9 bières d'un coup, à la 10e tu meurs ! »",
             "« Si tu bats Golbute au curling 5 fois d'affilée, la légende raconte qu'il t'offre son gourdin ! »",
             "« Méfie-toi de Golbute au curling, c'est un roublard ! »",
@@ -10178,7 +10276,33 @@
             if (!hasStartedBgMusicOnce) {
                 hasStartedBgMusicOnce = true;
                 playCurrentGwendolineTrack();
+            } else {
+                resumeBgMusicIfNeeded();
             }
+        }
+
+        // Reprise automatique de la musique si le son de l'ordinateur ou le périphérique audio est coupé puis remis !
+        let musicKeepAliveTimer = 0;
+        function resumeBgMusicIfNeeded() {
+            if (!hasStartedBgMusicOnce) return;
+            const track = gwendolineTracks[currentMusicTrackIdx];
+            if (!track || !track.src) return; // L'utilisateur a volontairement coupé la musique chez Gwendoline
+            if (typeof beerAudioCtx !== 'undefined' && beerAudioCtx && beerAudioCtx.state === 'suspended') {
+                beerAudioCtx.resume().catch(() => {});
+            }
+            if (bgMusicAudio.paused && !bgMusicAudio.ended) {
+                if (!bgMusicAudio.src) bgMusicAudio.src = track.src;
+                bgMusicAudio.play().catch(() => {});
+            }
+        }
+        window.addEventListener('focus', resumeBgMusicIfNeeded);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) resumeBgMusicIfNeeded();
+        });
+        if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+            navigator.mediaDevices.addEventListener('devicechange', () => {
+                setTimeout(resumeBgMusicIfNeeded, 350);
+            });
         }
 
         document.getElementById('btn-gwendoline-music').addEventListener('click', () => {
@@ -11191,7 +11315,9 @@
                 } else if (activeInteractable.type === "innkeeper") {
                     isDialogueOpen = true;
                     dialogueSpeaker.textContent = activeInteractable.name;
-                    dialogueText.textContent = activeInteractable.dialogues[0];
+                    dialogueText.textContent = (playerHp < 100)
+                        ? "« Tu m'as l'air affaibli, je t'offre une bière ? »"
+                        : "« Bonjour mon ami ! »";
                     dialogueActionsEl.style.display = 'flex';
                     hideAllGolbuteSubPanels();
                     dialogueCloseEl.style.display = 'block';
@@ -11544,6 +11670,68 @@
             }
             if (impactCameraShake > 0) {
                 impactCameraShake = Math.max(0, impactCameraShake - dt * 1.4);
+            }
+
+            // Maintien automatique de la musique si le son de l'ordinateur a été coupé puis remis !
+            musicKeepAliveTimer += dt;
+            if (musicKeepAliveTimer >= 1.5) {
+                musicKeepAliveTimer = 0;
+                resumeBgMusicIfNeeded();
+            }
+
+            // Animation & suivi du Chienchien (dans l'auberge s'il est apprivoisé, OU partout sur la map s'il est adopté dans le Coffre > Compagnon !)
+            if (tavernDog && tavernDog.group && !isSheepRaceActive && (currentZone === 'tavern' || (isDogTamed && isDogAdoptedAsCompanion))) {
+                tavernDog.group.visible = true;
+                const wagSpeed = (dogHappyJumpTimer > 0) ? 26 : (isDogTamed ? 14 : 7.5);
+                tavernDog.tailPivot.rotation.z = Math.sin(elapsed * wagSpeed) * 0.55;
+                let dogJumpOff = 0;
+                if (dogHappyJumpTimer > 0) {
+                    dogHappyJumpTimer = Math.max(0, dogHappyJumpTimer - dt);
+                    dogJumpOff = Math.abs(Math.sin(dogHappyJumpTimer * 18)) * 0.32;
+                }
+
+                const dogDx = player.group.position.x - tavernDog.group.position.x;
+                const dogDz = player.group.position.z - tavernDog.group.position.z;
+                const dogDist = Math.hypot(dogDx, dogDz);
+                const dogTargetYaw = Math.atan2(dogDx, dogDz);
+
+                if (isDogTamed && !isBeerGameOpen && !isCountessBedCutscene && dogDist > 2.2) {
+                    // Si le joueur s'éloigne très vite (ex. sprint / téléportation), le chienchien accélère pour suivre
+                    const maxDogSpd = currentZone === 'forest' ? 14.5 : 5.2;
+                    const dogSpeed = Math.min(maxDogSpd, 2.8 + (dogDist - 2.1) * 1.65);
+                    let dnx = tavernDog.group.position.x + (dogDx / dogDist) * dogSpeed * dt;
+                    let dnz = tavernDog.group.position.z + (dogDz / dogDist) * dogSpeed * dt;
+                    if (currentZone === 'tavern') {
+                        dnx = Math.max(-ROOM_W / 2 + 1.0, Math.min(ROOM_W / 2 - 1.0, dnx));
+                        dnz = Math.max(-ROOM_D / 2 + 1.0, Math.min(ROOM_D / 2 - 1.0, dnz));
+                    }
+                    tavernDog.group.position.x = dnx;
+                    tavernDog.group.position.z = dnz;
+
+                    let dDiff = dogTargetYaw - tavernDog.group.rotation.y;
+                    while (dDiff < -Math.PI) dDiff += Math.PI * 2;
+                    while (dDiff > Math.PI) dDiff -= Math.PI * 2;
+                    tavernDog.group.rotation.y += dDiff * Math.min(1, dt * 8);
+
+                    dogWalkCycle += dt * (11 + dogSpeed * 1.4);
+                    const dSw = Math.sin(dogWalkCycle) * 0.58;
+                    tavernDog.legs[0].rotation.x = dSw;
+                    tavernDog.legs[1].rotation.x = -dSw;
+                    tavernDog.legs[2].rotation.x = -dSw;
+                    tavernDog.legs[3].rotation.x = dSw;
+                    tavernDog.headGroup.rotation.y = Math.sin(dogWalkCycle * 0.5) * 0.12;
+                } else {
+                    tavernDog.legs.forEach(l => { l.rotation.x *= 0.82; });
+                    if (dogDist < 5.5) {
+                        let dDiff = dogTargetYaw - tavernDog.group.rotation.y;
+                        while (dDiff < -Math.PI) dDiff += Math.PI * 2;
+                        while (dDiff > Math.PI) dDiff -= Math.PI * 2;
+                        tavernDog.group.rotation.y += dDiff * Math.min(1, dt * 4);
+                    }
+                    tavernDog.headGroup.rotation.z = Math.sin(elapsed * 2.2) * 0.08;
+                }
+                const dogBaseY = (currentZone === 'forest') ? getTerrainHeight(tavernDog.group.position.x, tavernDog.group.position.z) : 0;
+                tavernDog.group.position.y = dogBaseY + dogJumpOff;
             }
 
             // Régénération automatique de santé par seconde grâce au Casque équipé (1/s, 3/s ou 8/s) !
@@ -12003,53 +12191,6 @@
                 patron.headGroup.rotation.z = Math.sin(elapsed * 2.8) * 0.08;
                 patron.rightArm.rotation.x = -0.88 + Math.sin(elapsed * 9.5) * 0.22;
                 patron.rightArm.rotation.z = 0.25 + Math.cos(elapsed * 9.5) * 0.08;
-
-                // Animation du Chienchien de l'Auberge (remue la queue, sautille quand on le caresse, et nous suit partout une fois apprivoisé à 8 caresses !)
-                const wagSpeed = (dogHappyJumpTimer > 0) ? 26 : (isDogTamed ? 14 : 7.5);
-                tavernDog.tailPivot.rotation.z = Math.sin(elapsed * wagSpeed) * 0.55;
-                if (dogHappyJumpTimer > 0) {
-                    dogHappyJumpTimer = Math.max(0, dogHappyJumpTimer - dt);
-                    tavernDog.group.position.y = Math.abs(Math.sin(dogHappyJumpTimer * 18)) * 0.32;
-                } else {
-                    tavernDog.group.position.y = 0;
-                }
-
-                const dogDx = player.group.position.x - tavernDog.group.position.x;
-                const dogDz = player.group.position.z - tavernDog.group.position.z;
-                const dogDist = Math.hypot(dogDx, dogDz);
-                const dogTargetYaw = Math.atan2(dogDx, dogDz);
-
-                if (isDogTamed && !isBeerGameOpen && dogDist > 2.05) {
-                    const dogSpeed = Math.min(4.8, 2.4 + (dogDist - 2.0) * 1.2);
-                    const stepX = (dogDx / dogDist) * dogSpeed * dt;
-                    const stepZ = (dogDz / dogDist) * dogSpeed * dt;
-                    const dnx = Math.max(-ROOM_W / 2 + 1.0, Math.min(ROOM_W / 2 - 1.0, tavernDog.group.position.x + stepX));
-                    const dnz = Math.max(-ROOM_D / 2 + 1.0, Math.min(ROOM_D / 2 - 1.0, tavernDog.group.position.z + stepZ));
-                    tavernDog.group.position.x = dnx;
-                    tavernDog.group.position.z = dnz;
-
-                    let dDiff = dogTargetYaw - tavernDog.group.rotation.y;
-                    while (dDiff < -Math.PI) dDiff += Math.PI * 2;
-                    while (dDiff > Math.PI) dDiff -= Math.PI * 2;
-                    tavernDog.group.rotation.y += dDiff * Math.min(1, dt * 8);
-
-                    dogWalkCycle += dt * 15;
-                    const dSw = Math.sin(dogWalkCycle) * 0.55;
-                    tavernDog.legs[0].rotation.x = dSw;
-                    tavernDog.legs[1].rotation.x = -dSw;
-                    tavernDog.legs[2].rotation.x = -dSw;
-                    tavernDog.legs[3].rotation.x = dSw;
-                    tavernDog.headGroup.rotation.y = Math.sin(dogWalkCycle * 0.5) * 0.12;
-                } else {
-                    tavernDog.legs.forEach(l => { l.rotation.x *= 0.82; });
-                    if (dogDist < 4.5) {
-                        let dDiff = dogTargetYaw - tavernDog.group.rotation.y;
-                        while (dDiff < -Math.PI) dDiff += Math.PI * 2;
-                        while (dDiff > Math.PI) dDiff -= Math.PI * 2;
-                        tavernDog.group.rotation.y += dDiff * Math.min(1, dt * 4);
-                    }
-                    tavernDog.headGroup.rotation.z = Math.sin(elapsed * 2.2) * 0.08;
-                }
             } else if (currentZone === 'cave') {
                 // DANS LA GROTTE SOUS LA GRANDE CASCADE (~3x LA TAILLE DE L'AUBERGE : GOBELIN PLUS RAPIDE, SANGLIER ROYAL, TROLL & COFFRE DE BUTIN) :
                 caveLights.forEach((cl, idx) => {
@@ -13014,27 +13155,27 @@
                         const isSteering = Boolean(raceLeft || raceRight);
 
                         if (raceUp && !isSteering && !isOffRoad) {
-                            // Plus on va tout droit sur le chemin, plus on gagne de vitesse !
-                            playerStraightRunTime = Math.min(4.0, playerStraightRunTime + dt);
+                            // Plus on va tout droit sur le chemin, plus on gagne de vitesse (jusqu'à 35 m/s pour le défi < 28s !)
+                            playerStraightRunTime = Math.min(3.6, playerStraightRunTime + dt);
                         } else if (isSteering) {
-                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.2);
+                            playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 2.1);
                         } else {
                             playerStraightRunTime = Math.max(0, playerStraightRunTime - dt * 5.0);
                         }
 
                         // À haute vitesse le virage est un peu plus large : il faut doser ou ralentir avant les courbes !
-                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 17.0) / 16.0));
-                        const turnRate = 2.45 - highSpeedRatio * 0.78;
+                        const highSpeedRatio = Math.max(0, Math.min(1, (playerSheepSpeed - 18.0) / 17.0));
+                        const turnRate = 2.48 - highSpeedRatio * 0.78;
                         if (raceLeft) playerSheepYaw += turnRate * dt;
                         if (raceRight) playerSheepYaw -= turnRate * dt;
 
-                        const straightBonusSpeed = (playerStraightRunTime / 4.0) * 14.0;
+                        const straightBonusSpeed = (playerStraightRunTime / 3.6) * 14.5;
                         // Herbe beaucoup plus punitive (6.2 m/s max et freinage fort dès qu'on sort du chemin !)
-                        const targetTopSpeed = isOffRoad ? 6.2 : (19.5 + straightBonusSpeed);
+                        const targetTopSpeed = isOffRoad ? 6.2 : (20.5 + straightBonusSpeed);
 
                         if (raceUp) {
                             if (playerSheepSpeed < targetTopSpeed) {
-                                const accelRate = isOffRoad ? 6.5 : (16.5 + (playerStraightRunTime > 0.5 ? 4.2 : 0));
+                                const accelRate = isOffRoad ? 6.5 : (17.5 + (playerStraightRunTime > 0.45 ? 4.5 : 0));
                                 playerSheepSpeed = Math.min(targetTopSpeed, playerSheepSpeed + accelRate * dt);
                             } else {
                                 playerSheepSpeed = Math.max(targetTopSpeed, playerSheepSpeed - (isOffRoad ? 28.0 : 9.0) * dt);
@@ -13055,6 +13196,8 @@
                             }
                         }
 
+                        const prevPX = playerSheepX;
+                        const prevPZ = playerSheepZ;
                         let nextPX = playerSheepX + Math.sin(playerSheepYaw) * playerSheepSpeed * dt;
                         let nextPZ = playerSheepZ + Math.cos(playerSheepYaw) * playerSheepSpeed * dt;
 
@@ -13100,13 +13243,34 @@
                             }
                         }
 
-                        // Validation PRÉCISE de l'étape courante (on laisse le joueur finir la course même si le Berger est déjà arrivé !)
+                        // Validation fiable de l'étape courante (distance au segment de déplacement pour ne jamais sauter une porte à haute vitesse !)
                         const pTargetWp = SHEEP_RACE_WAYPOINTS[playerRaceWpIdx];
-                        if (pTargetWp && Math.hypot(playerSheepX - pTargetWp.x, playerSheepZ - pTargetWp.z) < 4.9) {
-                            playerRaceWpIdx += 1;
-                            updateNextRaceGateBeacon();
-                            if (playerRaceWpIdx >= SHEEP_RACE_WAYPOINTS.length) {
-                                finishSheepRace(!shepherdFinishedRace);
+                        if (pTargetWp) {
+                            const segDx = playerSheepX - prevPX;
+                            const segDz = playerSheepZ - prevPZ;
+                            const segLenSq = segDx * segDx + segDz * segDz;
+                            let segT = 0;
+                            if (segLenSq > 0.0001) {
+                                segT = Math.max(0, Math.min(1, ((pTargetWp.x - prevPX) * segDx + (pTargetWp.z - prevPZ) * segDz) / segLenSq));
+                            }
+                            const closestX = prevPX + segDx * segT;
+                            const closestZ = prevPZ + segDz * segT;
+                            const isFinalArch = (playerRaceWpIdx === SHEEP_RACE_WAYPOINTS.length - 1);
+                            const captureRadius = isFinalArch ? 8.8 : 6.2;
+                            if (Math.hypot(closestX - pTargetWp.x, closestZ - pTargetWp.z) < captureRadius) {
+                                playerRaceWpIdx += 1;
+                                updateNextRaceGateBeacon();
+                                if (playerRaceWpIdx >= SHEEP_RACE_WAYPOINTS.length) {
+                                    finishSheepRace(!shepherdFinishedRace);
+                                }
+                            }
+                        }
+
+                        // Filet de sécurité : si le Berger a déjà gagné et que le joueur franchit l'arche d'arrivée en fin de tour, terminer proprement la course !
+                        if (sheepRaceState === 'racing' && shepherdFinishedRace && playerRaceWpIdx >= 10) {
+                            const finWp = SHEEP_RACE_WAYPOINTS[SHEEP_RACE_WAYPOINTS.length - 1];
+                            if (Math.hypot(playerSheepX - finWp.x, playerSheepZ - finWp.z) < 9.0) {
+                                finishSheepRace(false);
                             }
                         }
 
