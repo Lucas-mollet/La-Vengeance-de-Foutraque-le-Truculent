@@ -202,6 +202,29 @@
             letter-spacing: 1px;
             border-bottom: 1px solid rgba(197, 155, 39, 0.3);
             padding-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #btn-open-synopsis {
+            pointer-events: auto;
+            background: rgba(56, 38, 22, 0.9);
+            border: 1px solid #9c7a44;
+            color: #f4d58d;
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        #btn-open-synopsis:hover {
+            background: #5a3c20;
+            color: #fff2cc;
         }
 
         .key {
@@ -258,11 +281,18 @@
             z-index: 25;
         }
 
+        #dialogue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
         #dialogue-speaker {
             font-family: 'Cinzel', serif;
             color: #f4c44e;
             font-size: 1.15rem;
-            margin-bottom: 6px;
             letter-spacing: 1px;
         }
 
@@ -299,11 +329,7 @@
         }
 
         #dialogue-close {
-            margin-top: 10px;
-            text-align: right;
-            font-size: 0.85rem;
-            color: #b79c78;
-            font-style: italic;
+            display: none !important;
         }
 
         /* ==========================================
@@ -1484,7 +1510,7 @@
         </div>
 
         <div class="controls-box" id="controls-box">
-            <h3>Commandes RPG</h3>
+            <h3><span>Commandes RPG</span><button id="btn-open-synopsis" type="button" title="Réafficher le synopsis du jeu">Synopsis</button></h3>
             <div><span class="key">Flèches ↑ ↓ ← →</span> : Se déplacer</div>
             <div><span class="key">↑ (maintenu 1s)</span> : Courir</div>
             <div><span class="key">Espace</span> : Attaquer / Mode Tir (Arc) &nbsp;|&nbsp; <span class="key">E</span> : Interagir</div>
@@ -1512,7 +1538,7 @@
                     <span class="besace-count" id="duck-count">0</span>
                 </div>
                 <div class="meat-detail-row">
-                    <span>🐟 Poisson (10 🪙)</span>
+                    <span id="besace-fish-price-label">🐠 Poisson (5 🪙)</span>
                     <span class="besace-count" id="fish-count">0</span>
                 </div>
                 <div class="meat-detail-row">
@@ -1520,11 +1546,11 @@
                     <span class="besace-count" id="meat-count">0</span>
                 </div>
                 <div class="meat-detail-row" id="red-meat-row">
-                    <span style="color:#ff758f;">🐗 Sanglier énervé (50 🪙)</span>
-                    <span class="besace-count" id="red-meat-count" style="color:#ff758f;">0</span>
+                    <span style="color:#ff758f;">🐗 Sanglier énervé (30 🪙)</span>
+                    <span class="besace-count" id="red-meat-count" style="color:#ffd166;">0</span>
                 </div>
                 <div class="meat-detail-row" id="royal-meat-row">
-                    <span style="color:#ffd166;">👑 Sanglier royal (150 🪙)</span>
+                    <span style="color:#ffd166;">👑 Sanglier royal (80 🪙)</span>
                     <span class="besace-count" id="royal-meat-count" style="color:#ffd166;">0</span>
                 </div>
             </div>
@@ -1536,7 +1562,10 @@
 
         <!-- BOÎTE DE DIALOGUE & MENU SOIGNÉ DE GOLBUTE / GWENDOLINE -->
         <div id="dialogue-box">
-            <div id="dialogue-speaker">Golbute le Tavernier</div>
+            <div id="dialogue-header">
+                <div id="dialogue-speaker">Golbute le Tavernier</div>
+                <button class="close-btn" id="btn-close-dialogue" type="button" style="padding:4px 12px; font-size:0.8rem;">Fermer [E]</button>
+            </div>
             <div id="dialogue-text">« Bienvenue au Sanglier Doré, brave paysan ! Que puis-je pour toi ? »</div>
 
             <!-- Onglets principaux du menu de Golbute -->
@@ -1582,24 +1611,24 @@
             <!-- Sous-menu : VENDRE À L'UNITÉ (Les prises de chasse & pêche avec leur bouton Vendre x1 en face) -->
             <div id="golbute-sell-panel" class="golbute-panel" style="flex-direction: column; gap: 2px;">
                 <div class="trade-row">
-                    <span>🦆 Canard (<strong id="sell-duck-price-label">1 or</strong>) — En besace : <strong id="sell-count-duck" style="color:#ffd166;">0</strong></span>
-                    <button class="action-btn" id="btn-sell-duck-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+1 or)</button>
+                    <span>🦆 Canard — En besace : <strong id="sell-count-duck" style="color:#ffd166;">0</strong></span>
+                    <button class="action-btn" id="btn-sell-duck-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+1 écu)</button>
                 </div>
                 <div class="trade-row">
-                    <span>🐟 Poisson (<strong>10 or</strong>) — En besace : <strong id="sell-count-fish" style="color:#7bdff2;">0</strong></span>
-                    <button class="action-btn" id="btn-sell-fish-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+10 or)</button>
+                    <span>🐠 Poisson — En besace : <strong id="sell-count-fish" style="color:#ffd166;">0</strong></span>
+                    <button class="action-btn" id="btn-sell-fish-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+5 écus)</button>
                 </div>
                 <div class="trade-row">
-                    <span>🐗 Sanglier (<strong>10 or</strong>) — En besace : <strong id="sell-count-boar" style="color:#ffd166;">0</strong></span>
-                    <button class="action-btn" id="btn-sell-boar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+10 or)</button>
+                    <span>🐗 Sanglier — En besace : <strong id="sell-count-boar" style="color:#ffd166;">0</strong></span>
+                    <button class="action-btn" id="btn-sell-boar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+10 écus)</button>
                 </div>
                 <div class="trade-row">
-                    <span>🐗 Sanglier énervé (<strong>30 or</strong>) — En besace : <strong id="sell-count-redboar" style="color:#ff758f;">0</strong></span>
-                    <button class="action-btn" id="btn-sell-redboar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+30 or)</button>
+                    <span>🐗 Sanglier énervé — En besace : <strong id="sell-count-redboar" style="color:#ffd166;">0</strong></span>
+                    <button class="action-btn" id="btn-sell-redboar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+30 écus)</button>
                 </div>
                 <div class="trade-row">
-                    <span>👑 Sanglier royal (<strong>80 or</strong>) — En besace : <strong id="sell-count-royalboar" style="color:#ffd166;">0</strong></span>
-                    <button class="action-btn" id="btn-sell-royalboar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+80 or)</button>
+                    <span>👑 Sanglier royal — En besace : <strong id="sell-count-royalboar" style="color:#ffd166;">0</strong></span>
+                    <button class="action-btn" id="btn-sell-royalboar-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+80 écus)</button>
                 </div>
             </div>
 
@@ -1621,7 +1650,7 @@
                 « Forgez vos armes ici puis allez dans votre coffre pour vous en équiper. »
             </div>
             <p style="font-size: 0.93rem; color: #d6c3a5; margin-bottom: 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                <span>Ressources : <strong id="atelier-wood-count" style="color:#ffd166;">0</strong> 🪵 Bois &nbsp;|&nbsp; <strong id="atelier-gold-count" style="color:#ffd166;">0</strong> 🪙 Or &nbsp;|&nbsp; Niveau : <strong id="atelier-level-count" style="color:#52b788;">0</strong></span>
+                <span>Ressources : <strong id="atelier-wood-count" style="color:#ffd166;">0</strong> 🪵 Bois &nbsp;|&nbsp; <strong id="atelier-gold-count" style="color:#ffd166;">0</strong> 🪙 Écus &nbsp;|&nbsp; Niveau : <strong id="atelier-level-count" style="color:#52b788;">0</strong></span>
                 <em id="atelier-subtitle-hint" style="color:#b79c78;">Choisissez une catégorie :</em>
             </p>
 
@@ -1737,8 +1766,8 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:rgba(16, 10, 5, 0.9); border:1px solid #8a6421; border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:0.88rem; color:#e6d5b8;">
                 <span>🔒 <strong>Butin protégé au Coffre</strong> (conservé si vous mourrez) : <strong id="chest-safe-gold" style="color:#ffd166;">0</strong> 🪙 Écus &nbsp;|&nbsp; <strong id="chest-safe-wood" style="color:#ffd166;">0</strong> 🪵 Bois</span>
                 <div style="display:flex; gap:8px;">
-                    <button class="action-btn" id="btn-chest-deposit-loot" style="padding:4px 10px; font-size:0.78rem;">⬇ Déposer Or &amp; Bois</button>
-                    <button class="action-btn" id="btn-chest-withdraw-loot" style="padding:4px 10px; font-size:0.78rem;">⬆ Retirer Or &amp; Bois</button>
+                    <button class="action-btn" id="btn-chest-deposit-loot" style="padding:4px 10px; font-size:0.78rem;">⬇ Déposer Écus &amp; Bois</button>
+                    <button class="action-btn" id="btn-chest-withdraw-loot" style="padding:4px 10px; font-size:0.78rem;">⬆ Retirer Écus &amp; Bois</button>
                 </div>
             </div>
 
@@ -3287,7 +3316,9 @@
         player.leftHand.add(playerEquippedClub);
 
         // Constructeur 3D de toutes les armes de mêlée du tableau (Gourdins, Épées, Haches)
+        const hacheIshPoisonOrbs = [];
         function rebuildPlayerMeleeWeapon3D(weaponId) {
+            hacheIshPoisonOrbs.length = 0;
             while (playerEquippedClub.children.length > 0) {
                 playerEquippedClub.remove(playerEquippedClub.children[0]);
             }
@@ -3358,12 +3389,13 @@
                 let collarMat = matGold;
 
                 if (weaponId === 'hache_ich') {
-                    bladeColor = 0x154d27;
-                    edgeColor = 0x52b788;
-                    emissiveColor = 0x1b4332;
-                    gemColor = 0x70e000;
-                    shaftMat = new THREE.MeshStandardMaterial({ color: 0x121316, roughness: 0.55, metalness: 0.35 });
-                    collarMat = new THREE.MeshStandardMaterial({ color: 0xc0c8d2, metalness: 0.85, roughness: 0.2 });
+                    // Vert poison vif et toxique qui émane de la lame !
+                    bladeColor = 0x26e600;
+                    edgeColor = 0x9eff00;
+                    emissiveColor = 0x1aff00;
+                    gemColor = 0xccff00;
+                    shaftMat = new THREE.MeshStandardMaterial({ color: 0x101812, roughness: 0.5, metalness: 0.35 });
+                    collarMat = new THREE.MeshStandardMaterial({ color: 0x1f3a24, emissive: 0x0b3d0e, metalness: 0.7, roughness: 0.25 });
                 } else if (weaponId === 'hache_lumiere') {
                     bladeColor = 0xffd166;
                     edgeColor = 0xfff3b0;
@@ -3399,15 +3431,15 @@
                 const matAxeBody = new THREE.MeshStandardMaterial({
                     color: bladeColor,
                     emissive: emissiveColor,
-                    emissiveIntensity: weaponId === 'hache_lumiere' ? 0.78 : 0.45,
-                    metalness: 0.85,
-                    roughness: 0.2
+                    emissiveIntensity: weaponId === 'hache_ich' ? 0.92 : (weaponId === 'hache_lumiere' ? 0.78 : 0.45),
+                    metalness: weaponId === 'hache_ich' ? 0.42 : 0.85,
+                    roughness: weaponId === 'hache_ich' ? 0.22 : 0.2
                 });
                 const matAxeBevel = new THREE.MeshStandardMaterial({
                     color: edgeColor,
                     emissive: emissiveColor,
-                    emissiveIntensity: weaponId === 'hache_lumiere' ? 1.05 : 0.65,
-                    metalness: 0.92,
+                    emissiveIntensity: weaponId === 'hache_ich' ? 1.35 : (weaponId === 'hache_lumiere' ? 1.05 : 0.65),
+                    metalness: weaponId === 'hache_ich' ? 0.48 : 0.92,
                     roughness: 0.14
                 });
 
@@ -3480,6 +3512,22 @@
 
                 if (weaponId === 'hache_sanglante') {
                     aGroup.scale.set(0.75, 0.75, 0.75);
+                }
+
+                // Émanations toxiques vertes (bulles + aura poison) autour de la Hache Ish !
+                hacheIshPoisonOrbs.length = 0;
+                if (weaponId === 'hache_ich') {
+                    const poisonLight = new THREE.PointLight(0x39ff14, 1.4, 5.5);
+                    poisonLight.position.set(0, 1.05, 0);
+                    aGroup.add(poisonLight);
+                    const matPoisonOrb = new THREE.MeshBasicMaterial({ color: 0x55ff11, transparent: true, opacity: 0.82 });
+                    for (let po = 0; po < 7; po++) {
+                        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.036 + (po % 3) * 0.012, 7, 7), matPoisonOrb);
+                        const ang = (po / 7) * Math.PI * 2;
+                        orb.position.set(Math.cos(ang) * 0.22, 0.85 + (po % 4) * 0.15, Math.sin(ang) * 0.45);
+                        aGroup.add(orb);
+                        hacheIshPoisonOrbs.push({ mesh: orb, baseY: 0.82 + (po % 4) * 0.14, ang, radZ: 0.35 + (po % 3) * 0.12, phase: po * 1.1 });
+                    }
                 }
 
                 playerEquippedClub.add(aGroup);
@@ -3929,6 +3977,27 @@
             [0xe0e1dd, 0xff9f1c],
             [0xf77f00, 0xfcbf49]
         ];
+        // Éclaboussures 3D lorsqu'un poisson est pêché à l'arc !
+        const fishSplashDrops = [];
+        const matFishSplash = new THREE.MeshBasicMaterial({ color: 0xade8f4, transparent: true, opacity: 0.9 });
+        const geoFishSplash = new THREE.SphereGeometry(0.11, 6, 6);
+        function spawnFishCatchSplash(x, z) {
+            for (let k = 0; k < 10; k++) {
+                const ang = (k / 10) * Math.PI * 2 + Math.random() * 0.4;
+                const spd = 1.6 + Math.random() * 2.2;
+                const m = new THREE.Mesh(geoFishSplash, matFishSplash);
+                m.position.set(x, -0.1, z);
+                forestGroup.add(m);
+                fishSplashDrops.push({
+                    mesh: m,
+                    vx: Math.cos(ang) * spd,
+                    vy: 3.4 + Math.random() * 2.4,
+                    vz: Math.sin(ang) * spd,
+                    life: 0.75 + Math.random() * 0.25
+                });
+            }
+        }
+
         fishZonesZ.forEach((fz, idx) => {
             const pal = fishPalettes[idx % fishPalettes.length];
             const fm = createRiverFishMesh(pal[0], pal[1]);
@@ -3946,6 +4015,10 @@
                 speed: 1.6 + (idx % 3) * 0.45,
                 phase: idx * 1.7,
                 alive: true,
+                state: 'swimming', // 'swimming' | 'caught_anim' | 'respawning'
+                catchAnimTimer: 0,
+                catchX: fx,
+                catchZ: fz,
                 respawnTimer: 0
             });
         });
@@ -4414,6 +4487,7 @@
             damage: 200,
             burnTicksRemaining: 0,
             burnTickTimer: 0,
+            activeInWave: true,
             alive: true,
             state: 'idle', // 'idle' | 'chase' | 'windup' | 'cooldown' | 'dying' | 'dead'
             stateTimer: 0,
@@ -4422,10 +4496,41 @@
             cycle: 0
         };
 
-        function updateGoblinFloatingHpBar() {
-            const ratio = Math.max(0, Math.min(1, goblinBoss.hp / goblinBoss.maxHp));
-            goblinBoss.mesh.hpFillMesh.scale.x = Math.max(0.001, ratio);
-            const ctx = goblinBoss.mesh.labelCanvas.getContext('2d');
+        const caveGoblins = [goblinBoss];
+
+        function ensureCaveGoblinPoolSize(targetCount) {
+            while (caveGoblins.length < targetCount) {
+                const extraMesh = createGoblinMesh();
+                extraMesh.group.position.set(0, 0, -16);
+                extraMesh.group.visible = false;
+                caveGroup.add(extraMesh.group);
+                const extraGob = {
+                    mesh: extraMesh,
+                    group: extraMesh.group,
+                    homeX: 0,
+                    homeZ: -16,
+                    hp: 300,
+                    maxHp: 300,
+                    damage: 200,
+                    burnTicksRemaining: 0,
+                    burnTickTimer: 0,
+                    activeInWave: false,
+                    alive: false,
+                    state: 'idle',
+                    stateTimer: 0,
+                    dyingTimer: 0,
+                    respawnTimer: 0,
+                    cycle: 0
+                };
+                caveGoblins.push(extraGob);
+            }
+        }
+
+        function updateGoblinFloatingHpBar(gob = goblinBoss) {
+            if (!gob || !gob.mesh) return;
+            const ratio = Math.max(0, Math.min(1, gob.hp / gob.maxHp));
+            gob.mesh.hpFillMesh.scale.x = Math.max(0.001, ratio);
+            const ctx = gob.mesh.labelCanvas.getContext('2d');
             ctx.clearRect(0, 0, 340, 64);
             ctx.fillStyle = 'rgba(18, 10, 4, 0.85)';
             ctx.fillRect(10, 8, 320, 48);
@@ -4436,10 +4541,10 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#70e000';
-            ctx.fillText(`👺 Gobelin : ${goblinBoss.hp}/${goblinBoss.maxHp} PV`, 170, 32);
-            goblinBoss.mesh.labelTex.needsUpdate = true;
+            ctx.fillText(`👺 Gobelin : ${gob.hp}/${gob.maxHp} PV`, 170, 32);
+            gob.mesh.labelTex.needsUpdate = true;
         }
-        updateGoblinFloatingHpBar();
+        updateGoblinFloatingHpBar(goblinBoss);
 
         // ==========================================
         // B. STAND DE TIR DÉCALÉ SUR LA DROITE (x = -34, z = -58) AVEC 1 SEULE CIBLE BIEN PLUS LOIN (PLEIN CENTRE = +10 ÉCUS)
@@ -4880,7 +4985,7 @@
         drawbridgePivot.position.set(0, 0.12, -23.8);
         let drawbridgeTargetAngle = 0; // 0 = relevé (fermé), -Math.PI/2 = abaissé (ouvert)
         let isDrawbridgeOpen = false;
-        const CASTLE_REQUIRED_LEVEL = 5;
+        const CASTLE_REQUIRED_LEVEL = 9;
 
         const drawbridgePlanks = new THREE.Mesh(new THREE.BoxGeometry(9.2, 10.8, 0.55), matDarkWood);
         drawbridgePlanks.position.set(0, 5.4, 0);
@@ -5049,17 +5154,18 @@
             boar.mesh.labelTex.needsUpdate = true;
         }
 
-        function configureBoarVariant(boar, forcedVariant = null) {
-            // Tableau des créatures :
-            // - Sanglier royal : 5% d'apparition | 100 PV | 50 dégâts | 150 or
-            // - Sanglier énervé : 20% d'apparition | 50 PV | 30 dégâts | 50 or
-            // - Sanglier : 25 PV | 20 dégâts | 10 or
+        function configureBoarVariant(boar, forcedVariant = null, currentLevel = 0) {
+            // Progression des sangliers dans la vallée :
+            // - Sanglier royal : 5% d'apparition uniquement à partir du Niveau 4 !
+            // - Sanglier énervé : 20% d'apparition uniquement à partir du Niveau 2 !
+            // - Sanglier normal : par défaut
             let variant = forcedVariant;
             if (!variant) {
                 const r = Math.random();
-                if (r < 0.05) {
+                const activeRoyalCount = wildBoars.filter(b => b !== boar && b.alive && b.variant === 'royal').length;
+                if (currentLevel >= 4 && activeRoyalCount < 2 && r < 0.05) {
                     variant = 'royal';
-                } else if (r < 0.25) {
+                } else if (currentLevel >= 2 && r < 0.25) {
                     variant = 'enerve';
                 } else {
                     variant = 'normal';
@@ -5144,10 +5250,6 @@
             configureBoarVariant(boarObj);
             wildBoars.push(boarObj);
         });
-        // Garantir qu'au moins 1 Sanglier énervé (20%) soit présent au démarrage
-        if (!wildBoars.some(b => b.variant === 'enerve') && wildBoars.length > 0) {
-            configureBoarVariant(wildBoars[Math.floor(Math.random() * wildBoars.length)], 'enerve');
-        }
 
         // ==========================================
         // E-BIS. ENNEMIS SUPPLÉMENTAIRES DE LA GROTTE (SANGLIER ROYAL, TROLL 500 PV / 150 DÉGÂTS) & COFFRE DE BUTIN DE LA GROTTE
@@ -5191,9 +5293,11 @@
         configureBoarVariant(caveRoyalBoar, 'royal');
         caveRoyalBoar.group.visible = false;
 
-        // Escalade des sangliers dans la grotte : tant qu'on n'a pas la Hache de lumière, autant de sangliers royaux que de victoires précédentes !
+        // Escalade dans la grotte : 0..3 sangliers -> puis jusqu'à 3 gobelins -> puis encore plus de sangliers !
         const caveBoars = [caveRoyalBoar];
         let caveVictoryCount = 0;
+        let savedCaveVictoryCount = 0; // Sauvegardé dès qu'on dépose son butin au Coffre de l'auberge !
+        let currentCaveWaveWoodReward = 5;
 
         function ensureCaveBoarPoolSize(targetCount) {
             while (caveBoars.length < targetCount) {
@@ -7463,9 +7567,16 @@
         let vocabLearningTimer = 0;
         let activeLearningGrimoire = null;
 
-        // Prix d'un canard en fonction du niveau débloqué (ex: lvl 1 = 1 or, lvl 7 = 7 or) !
+        // Prix d'un canard en fonction du niveau débloqué (ex: lvl 1 = 1 écu, lvl 7 = 7 écus) !
         function getDuckPrice() {
             return Math.max(1, playerLevel);
+        }
+
+        // Prix d'un poisson en fonction du niveau débloqué (5 écus, 10 écus au niveau 5, 15 écus au niveau 7) !
+        function getFishPrice() {
+            if (playerLevel >= 7) return 15;
+            if (playerLevel >= 5) return 10;
+            return 5;
         }
 
         function setPlayerLevel(newLvl) {
@@ -7611,14 +7722,18 @@
             const fishCountEl = document.getElementById('fish-count');
             if (fishCountEl) fishCountEl.textContent = besaceFish;
 
-            // Prix dynamique des canards selon le niveau débloqué (lvl 1 = 1 or, lvl 7 = 7 or...)
+            // Prix dynamique des canards & poissons selon le niveau débloqué (en écus !)
             const duckPrice = getDuckPrice();
             const besaceDuckPriceEl = document.getElementById('besace-duck-price-label');
             if (besaceDuckPriceEl) besaceDuckPriceEl.textContent = `🦆 Canard (${duckPrice} 🪙)`;
-            const sellDuckPriceEl = document.getElementById('sell-duck-price-label');
-            if (sellDuckPriceEl) sellDuckPriceEl.textContent = `${duckPrice} or`;
             const btnSellDuckEl = document.getElementById('btn-sell-duck-1');
-            if (btnSellDuckEl) btnSellDuckEl.textContent = `Vendre x1 (+${duckPrice} or)`;
+            if (btnSellDuckEl) btnSellDuckEl.textContent = `Vendre x1 (+${duckPrice} ${duckPrice > 1 ? 'écus' : 'écu'})`;
+
+            const fishPrice = getFishPrice();
+            const besaceFishPriceEl = document.getElementById('besace-fish-price-label');
+            if (besaceFishPriceEl) besaceFishPriceEl.textContent = `🐠 Poisson (${fishPrice} 🪙)`;
+            const btnSellFishEl = document.getElementById('btn-sell-fish-1');
+            if (btnSellFishEl) btnSellFishEl.textContent = `Vendre x1 (+${fishPrice} écus)`;
 
             // Compteurs en direct dans le menu Vendre à l'unité de Golbute
             const sellDuckEl = document.getElementById('sell-count-duck');
@@ -8146,7 +8261,44 @@
                 veste: 'vestes'
             };
             const targetCat = catMap[slotKey];
-            const items = Object.values(EQUIPMENT_CATALOG).filter(it => it.category === targetCat);
+            let items = Object.values(EQUIPMENT_CATALOG).filter(it => it.category === targetCat);
+
+            // Dans 2. Arme du Coffre : séparer en 2 sous-menus distincts (Armes de courte portée vs Arcs & Flèches) !
+            if (slotKey === 'arme') {
+                if (!window._chestWeaponSubTab) window._chestWeaponSubTab = 'melee';
+                const tabsRow = document.createElement('div');
+                tabsRow.style.cssText = 'display:flex; gap:10px; margin-bottom:12px;';
+
+                const btnMeleeTab = document.createElement('button');
+                btnMeleeTab.type = 'button';
+                btnMeleeTab.className = 'action-btn';
+                btnMeleeTab.style.cssText = `flex:1; padding:8px 12px; font-size:0.88rem; ${window._chestWeaponSubTab === 'melee' ? 'border-color:#ffd166; background:linear-gradient(180deg, #6e4620 0%, #472b12 100%); color:#fff;' : 'opacity:0.72;'}`;
+                btnMeleeTab.textContent = '⚔️ Armes de courte portée';
+                btnMeleeTab.addEventListener('click', () => {
+                    window._chestWeaponSubTab = 'melee';
+                    renderChestCategoryItems('arme');
+                });
+
+                const btnArcheryTab = document.createElement('button');
+                btnArcheryTab.type = 'button';
+                btnArcheryTab.className = 'action-btn';
+                btnArcheryTab.style.cssText = `flex:1; padding:8px 12px; font-size:0.88rem; ${window._chestWeaponSubTab === 'archerie' ? 'border-color:#ffd166; background:linear-gradient(180deg, #6e4620 0%, #472b12 100%); color:#fff;' : 'opacity:0.72;'}`;
+                btnArcheryTab.textContent = '🏹 Arcs, Carquois & Flèches';
+                btnArcheryTab.addEventListener('click', () => {
+                    window._chestWeaponSubTab = 'archerie';
+                    renderChestCategoryItems('arme');
+                });
+
+                tabsRow.appendChild(btnMeleeTab);
+                tabsRow.appendChild(btnArcheryTab);
+                container.appendChild(tabsRow);
+
+                if (window._chestWeaponSubTab === 'melee') {
+                    items = items.filter(it => it.subType === 'melee');
+                } else {
+                    items = items.filter(it => it.subType === 'bow' || it.subType === 'quiver');
+                }
+            }
 
             items.forEach(item => {
                 const isOwned = ownedEquipment.has(item.id);
@@ -8221,8 +8373,8 @@
                 container.appendChild(card);
             });
 
-            // Si on est dans la catégorie 2. Arme, afficher aussi la réserve de flèches du coffre !
-            if (slotKey === 'arme') {
+            // Si on est dans le sous-menu Arcs, Carquois & Flèches, afficher la réserve de flèches du coffre !
+            if (slotKey === 'arme' && window._chestWeaponSubTab === 'archerie') {
                 const arrowCard = document.createElement('div');
                 arrowCard.className = 'craft-card';
                 const cap = getBestOwnedQuiverCapacity();
@@ -8287,7 +8439,7 @@
                 closeDuckHuntGame();
             }
 
-            // On perd tout le butin porté sur soi (les objets/or/bois/flèches/grimoires dans le coffre sont conservés !)
+            // On perd tout le butin porté sur soi (les objets/écus/bois/flèches/grimoires dans le coffre sont conservés !)
             playerEcus = 0;
             besaceMeat = 0;
             besaceRedMeat = 0;
@@ -8297,6 +8449,20 @@
             besaceDucks = 0;
             besaceFish = 0;
             besaceArrows = 0;
+
+            // Si on meurt, les sangliers sauvages reprennent toute leur vie !
+            for (const b of wildBoars) {
+                if (b.alive) {
+                    b.hp = b.maxHp;
+                    b.burnTicksRemaining = 0;
+                    b.state = 'idle';
+                    updateBoarFloatingHpBar(b);
+                    if (b.mesh && b.mesh.hpBarGroup) b.mesh.hpBarGroup.visible = false;
+                }
+            }
+
+            // Revenir au niveau de grotte correspondant à la dernière sauvegarde au coffre !
+            caveVictoryCount = savedCaveVictoryCount;
 
             playerHp = playerMaxHp;
             updateHpUI();
@@ -8335,11 +8501,11 @@
 
         // VÉRIFIER SI TOUTES LES CRÉATURES DE LA GROTTE SONT ÉLIMINÉES -> FAIRE APPARAÎTRE LE COFFRE DE BUTIN (+ MESSAGE PREMIER TROLL TUÉ !)
         function checkAndSpawnCaveRewardChest() {
-            const goblinDead = !goblinBoss.alive;
+            const allGoblinsDead = caveGoblins.every(g => !g.activeInWave || !g.alive);
             const allCaveBoarsDead = caveBoars.every(b => !b.activeInWave || !b.alive);
             const trollDead = (!caveTrollBoss.activeInWave || !caveTrollBoss.alive);
 
-            if (goblinDead && allCaveBoarsDead && trollDead && !isCaveRewardChestSpawned) {
+            if (allGoblinsDead && allCaveBoarsDead && trollDead && !isCaveRewardChestSpawned) {
                 if (!caveTrollBoss.activeInWave) {
                     caveVictoryCount += 1;
                 }
@@ -8359,7 +8525,7 @@
             caveChestGrimoireInside.visible = false;
 
             playerEcus += currentCaveWaveGoldReward;
-            besaceWood += 5;
+            besaceWood += currentCaveWaveWoodReward;
             let gotCaveGrimoireNow = false;
             if (caveGrimoireCounter < 1) {
                 caveGrimoireCounter += 1;
@@ -8372,7 +8538,7 @@
 
             const lootItems = [
                 { icon: '🪙', label: `+${currentCaveWaveGoldReward} Écus` },
-                { icon: '🪵', label: '+5 Bois' }
+                { icon: '🪵', label: `+${currentCaveWaveWoodReward} Bois` }
             ];
             if (gotCaveGrimoireNow) {
                 lootItems.push({ icon: BROWN_GRIMOIRE_SVG_LG, label: 'Grimoire' });
@@ -8522,30 +8688,26 @@
             caveChestGrimoireInside.visible = (caveGrimoireCounter < 1);
 
             // Progression des ennemis dans la grotte :
-            // - Dès qu'on entre dans la grotte avec la Hache de lumière -> Le Troll !
-            // - Sinon : 1 Gobelin + autant de Sangliers royaux que de victoires précédentes dans la grotte (max 1 grimoire dans la grotte) !
+            // - Avec la Hache de lumière -> Le Troll + 1 Gobelin + 3 Sangliers royaux !
+            // - Sinon : 0..3 sangliers -> puis 2..3 gobelins -> puis 4, 5, 6... sangliers ! (Butin max 450 écus, bois jusqu'à 15)
             const hasLightAxeEquipped = (equippedWeaponId === 'hache_lumiere');
 
-            if (hasLightAxeEquipped) {
-                // Mode Troll !
-                currentCaveWaveGoldReward = 250;
-                goblinBoss.alive = false;
-                goblinBoss.group.visible = false;
-                if (goblinBoss.mesh.hpBarGroup) goblinBoss.mesh.hpBarGroup.visible = false;
+            let numCaveGoblins = 1;
+            let numCaveBoars = 0;
 
-                caveBoars.forEach(cb => {
-                    cb.activeInWave = false;
-                    cb.alive = false;
-                    cb.group.visible = false;
-                    if (cb.mesh && cb.mesh.hpBarGroup) cb.mesh.hpBarGroup.visible = false;
-                });
+            if (hasLightAxeEquipped) {
+                // Mode Troll + 1 Gobelin + 3 Sangliers royaux !
+                numCaveGoblins = 1;
+                numCaveBoars = 3;
+                currentCaveWaveGoldReward = 450;
+                currentCaveWaveWoodReward = 15;
 
                 caveTrollBoss.activeInWave = true;
                 caveTrollBoss.alive = true;
                 caveTrollBoss.hp = caveTrollBoss.maxHp;
                 caveTrollBoss.burnTicksRemaining = 0;
                 caveTrollBoss.state = 'idle';
-                caveTrollBoss.group.position.set(0, 0, -16);
+                caveTrollBoss.group.position.set(0, 0, -18.5);
                 caveTrollBoss.group.rotation.set(0, 0, 0);
                 caveTrollBoss.mesh.rightArm.rotation.x = 0;
                 caveTrollBoss.mesh.leftArm.rotation.x = 0;
@@ -8553,48 +8715,73 @@
                 updateTrollFloatingHpBar();
                 caveTrollBoss.group.visible = true;
             } else {
-                // Mode Gobelin + autant de sangliers royaux que d'occurrences victorieuses dans la grotte !
                 caveTrollBoss.activeInWave = false;
                 caveTrollBoss.alive = false;
                 caveTrollBoss.group.visible = false;
                 if (caveTrollBoss.mesh.hpBarGroup) caveTrollBoss.mesh.hpBarGroup.visible = false;
 
-                const numCaveBoars = caveVictoryCount;
-                ensureCaveBoarPoolSize(numCaveBoars);
-                currentCaveWaveGoldReward = 180 + numCaveBoars * 80;
-
-                goblinBoss.alive = true;
-                goblinBoss.hp = goblinBoss.maxHp;
-                goblinBoss.burnTicksRemaining = 0;
-                goblinBoss.state = 'idle';
-                goblinBoss.group.position.set(numCaveBoars > 0 ? -4.2 : 0, 0, -16);
-                goblinBoss.group.rotation.set(0, 0, 0);
-                goblinBoss.mesh.rightArm.rotation.x = 0;
-                goblinBoss.mesh.leftArm.rotation.x = 0;
-                if (goblinBoss.mesh.hpBarGroup) goblinBoss.mesh.hpBarGroup.visible = false;
-                updateGoblinFloatingHpBar();
-                goblinBoss.group.visible = true;
-
-                caveBoars.forEach((cb, idx) => {
-                    if (idx < numCaveBoars) {
-                        cb.activeInWave = true;
-                        cb.alive = true;
-                        configureBoarVariant(cb, 'royal');
-                        cb.state = 'idle';
-                        cb.stateTimer = 0.7 + (idx % 3) * 0.25;
-                        const spreadX = numCaveBoars === 1 ? 4.5 : (-7.5 + (idx / Math.max(1, numCaveBoars - 1)) * 15.0);
-                        const spreadZ = -13.5 - (idx % 3) * 3.2;
-                        cb.group.position.set(spreadX, 0, spreadZ);
-                        cb.group.rotation.set(0, 0, 0);
-                        cb.group.visible = true;
-                    } else {
-                        cb.activeInWave = false;
-                        cb.alive = false;
-                        cb.group.visible = false;
-                        if (cb.mesh && cb.mesh.hpBarGroup) cb.mesh.hpBarGroup.visible = false;
-                    }
-                });
+                if (caveVictoryCount <= 3) {
+                    numCaveGoblins = 1;
+                    numCaveBoars = caveVictoryCount;
+                } else if (caveVictoryCount <= 5) {
+                    numCaveGoblins = caveVictoryCount - 2; // 2 puis 3 gobelins !
+                    numCaveBoars = 3;
+                } else {
+                    numCaveGoblins = 3;
+                    numCaveBoars = caveVictoryCount - 2; // 4, 5, 6... sangliers royaux !
+                }
+                currentCaveWaveGoldReward = Math.min(450, 180 + numCaveBoars * 80 + (numCaveGoblins - 1) * 90);
+                currentCaveWaveWoodReward = Math.min(15, 5 + caveVictoryCount * 2);
             }
+
+            ensureCaveGoblinPoolSize(numCaveGoblins);
+            ensureCaveBoarPoolSize(numCaveBoars);
+
+            caveGoblins.forEach((gb, idx) => {
+                if (idx < numCaveGoblins) {
+                    gb.activeInWave = true;
+                    gb.alive = true;
+                    gb.hp = gb.maxHp;
+                    gb.burnTicksRemaining = 0;
+                    gb.state = 'idle';
+                    const gx = numCaveGoblins === 1
+                        ? (hasLightAxeEquipped ? -5.8 : (numCaveBoars > 0 ? -4.2 : 0))
+                        : (-6.5 + (idx / Math.max(1, numCaveGoblins - 1)) * 13.0);
+                    const gz = hasLightAxeEquipped ? -15.5 : (-16.5 - (idx % 2) * 2.5);
+                    gb.group.position.set(gx, 0, gz);
+                    gb.group.rotation.set(0, 0, 0);
+                    gb.mesh.rightArm.rotation.x = 0;
+                    gb.mesh.leftArm.rotation.x = 0;
+                    if (gb.mesh.hpBarGroup) gb.mesh.hpBarGroup.visible = false;
+                    updateGoblinFloatingHpBar(gb);
+                    gb.group.visible = true;
+                } else {
+                    gb.activeInWave = false;
+                    gb.alive = false;
+                    gb.group.visible = false;
+                    if (gb.mesh && gb.mesh.hpBarGroup) gb.mesh.hpBarGroup.visible = false;
+                }
+            });
+
+            caveBoars.forEach((cb, idx) => {
+                if (idx < numCaveBoars) {
+                    cb.activeInWave = true;
+                    cb.alive = true;
+                    configureBoarVariant(cb, 'royal');
+                    cb.state = 'idle';
+                    cb.stateTimer = 0.7 + (idx % 3) * 0.25;
+                    const spreadX = numCaveBoars === 1 ? 4.5 : (-7.5 + (idx / Math.max(1, numCaveBoars - 1)) * 15.0);
+                    const spreadZ = hasLightAxeEquipped ? (-12.5 - (idx % 2) * 2.6) : (-13.0 - (idx % 3) * 3.0);
+                    cb.group.position.set(spreadX, 0, spreadZ);
+                    cb.group.rotation.set(0, 0, 0);
+                    cb.group.visible = true;
+                } else {
+                    cb.activeInWave = false;
+                    cb.alive = false;
+                    cb.group.visible = false;
+                    if (cb.mesh && cb.mesh.hpBarGroup) cb.mesh.hpBarGroup.visible = false;
+                }
+            });
 
             // Entrée au début du couloir de la grotte (Z = +21.5), tourné vers la salle du fond (-Z)
             player.group.position.set(0, 0, 21.5);
@@ -8884,13 +9071,14 @@
             returnToChestMainMenu();
         });
 
-        // Déposer / Retirer l'Or et le Bois dans le Coffre Personnel (pour les protéger de la mort)
+        // Déposer / Retirer les Écus et le Bois dans le Coffre Personnel (sauvegarde aussi la progression de la Grotte !)
         document.getElementById('btn-chest-deposit-loot').addEventListener('click', () => {
             if (playerEcus <= 0 && besaceWood <= 0) return;
             chestSafeEcus += playerEcus;
             chestSafeWood += besaceWood;
             playerEcus = 0;
             besaceWood = 0;
+            savedCaveVictoryCount = caveVictoryCount;
             updateGoldUI();
             updateBesaceUI();
         });
@@ -9099,7 +9287,7 @@
 
         function formatCostLabel(gold, wood) {
             const parts = [];
-            if (gold > 0) parts.push(`${gold} Or 🪙`);
+            if (gold > 0) parts.push(`${gold} Écus 🪙`);
             if (wood > 0) parts.push(`${wood} Bois 🪵`);
             return parts.length > 0 ? parts.join(' & ') : 'Gratuit';
         }
@@ -9124,20 +9312,20 @@
                 arrowCard.className = 'craft-card';
                 arrowCard.innerHTML = `<div class="craft-info">
                     <h4>➶ Lot de 10 Flèches <span style="font-size:0.84rem; color:#ffd166;">(Munitions d'Arc)</span></h4>
-                    <p>Taille 10 flèches pour votre carquois (Réserve coffre : <strong>${chestArrows}</strong>) &nbsp;|&nbsp; Coût : <strong>1 Bois 🪵</strong></p>
+                    <p>Taille 10 flèches pour votre carquois (Réserve coffre : <strong>${chestArrows}</strong>) &nbsp;|&nbsp; Coût : <strong>2 Bois 🪵</strong></p>
                 </div>`;
                 const btnArr = document.createElement('button');
                 btnArr.className = 'action-btn';
                 btnArr.style.padding = '6px 14px';
                 btnArr.style.fontSize = '0.84rem';
-                btnArr.textContent = "Fabriquer (1 Bois 🪵)";
+                btnArr.textContent = "Fabriquer (2 Bois 🪵)";
                 btnArr.addEventListener('click', () => {
-                    if (besaceWood < 1) {
+                    if (besaceWood < 2) {
                         atelierStatusEl.style.color = '#e63946';
-                        atelierStatusEl.textContent = "Il vous faut au moins 1 Bois dans votre besace pour tailler 10 flèches !";
+                        atelierStatusEl.textContent = "Il vous faut au moins 2 Bois dans votre besace pour tailler 10 flèches !";
                         return;
                     }
-                    besaceWood -= 1;
+                    besaceWood -= 2;
                     if (isQuiverEquipped && besaceArrows < quiverCapacity) {
                         const addNow = Math.min(10, quiverCapacity - besaceArrows);
                         besaceArrows += addNow;
@@ -9204,7 +9392,7 @@
                     btn.addEventListener('click', () => {
                         if (playerEcus < item.costGold || besaceWood < item.costWood) {
                             atelierStatusEl.style.color = '#e63946';
-                            atelierStatusEl.textContent = `Ressources insuffisantes ! Il faut ${costStr} (vous avez ${playerEcus} Or et ${besaceWood} Bois).`;
+                            atelierStatusEl.textContent = `Ressources insuffisantes ! Il faut ${costStr} (vous avez ${playerEcus} Écus et ${besaceWood} Bois).`;
                             return;
                         }
                         playerEcus -= item.costGold;
@@ -9771,13 +9959,13 @@
             openGolbuteBetMenu();
         });
 
-        // Étape 1 : Tour de Golbute (il pousse sa bière entre 70% et 90% max du bar)
+        // Étape 1 : Tour de Golbute (il pousse sa bière entre 65% et 90% max du bar)
         function startServerTurn() {
             beerGameState = 'server_throw';
             verticalAimPanel.style.display = 'none';
             beerResultBox.style.display = 'none';
 
-            serverSlideTarget = Math.round((70 + Math.random() * 20) * 10) / 10;
+            serverSlideTarget = Math.round((65 + Math.random() * 25) * 10) / 10;
             serverCurrentSlide = 0;
 
             // Animation du bras de Golbute qui pousse la chope
@@ -9847,7 +10035,7 @@
                     } else if (gain === 1) {
                         beerResultBanner.textContent = `Vous avez battu Golbute le tavernier (+1 écu)`;
                     } else {
-                        beerResultBanner.textContent = `Vous avez battu Golbute ! (Misez des écus pour remporter de l'or)`;
+                        beerResultBanner.textContent = `Vous avez battu Golbute ! (Misez des écus pour remporter des écus)`;
                     }
                 }
             } else {
@@ -10167,6 +10355,17 @@
             ensureBgMusicStarted();
         }
         document.getElementById('btn-start-game-intro').addEventListener('click', dismissIntroStoryOverlay);
+        const btnOpenSynopsisEl = document.getElementById('btn-open-synopsis');
+        if (btnOpenSynopsisEl) {
+            btnOpenSynopsisEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                isIntroStoryOpen = true;
+                const introEl = document.getElementById('intro-story-overlay');
+                const startBtn = document.getElementById('btn-start-game-intro');
+                if (startBtn) startBtn.textContent = "⚔️ Reprendre l'aventure";
+                if (introEl) introEl.style.display = 'flex';
+            });
+        }
 
         // ==========================================
         // 12-TER. COURSE SUR MOUTON AVEC LE BERGER (ZIG-ZAG EN BORD DE MAP DU CÔTÉ CHÂTEAU VERS CASCADE ET RETOUR AU BERGER !)
@@ -10469,30 +10668,29 @@
         });
 
         function openGolbuteBetMenu() {
-            isDialogueOpen = true;
-            dialogueSpeaker.textContent = "Golbute le Tavernier — Curling de Golbute";
-            dialogueText.textContent = `« Bienvenue au Curling de Golbute ! Combien veux-tu engager sur cette manche ? (Ton butin : ${playerEcus} écu${playerEcus > 1 ? 's' : ''}) »`;
-            dialogueActionsEl.style.display = 'none';
             hideAllGolbuteSubPanels();
+            dialogueActionsEl.style.display = 'none';
             dialogueBetActionsEl.style.display = 'flex';
-            dialogueCloseEl.style.display = 'block';
+            dialogueSpeaker.textContent = "Golbute le Tavernier";
+            dialogueText.textContent = `« Choisis ta mise pour le Curling de Golbute ! (Tu as actuellement ${playerEcus} écu${playerEcus > 1 ? 's' : ''}.) »`;
+            isDialogueOpen = true;
             dialogueBox.style.display = 'block';
             promptEl.style.display = 'none';
         }
 
-        document.getElementById('btn-bet-back').addEventListener('click', () => {
-            hideAllGolbuteSubPanels();
-            dialogueActionsEl.style.display = 'flex';
-            dialogueSpeaker.textContent = "Golbute le Tavernier";
-            dialogueText.textContent = "« Que puis-je faire d'autre pour toi, brave Froutraque le Truculent ? »";
-        });
-
         document.getElementById('btn-drink-beer').addEventListener('click', () => {
+            closeDialogue();
             startDrinkingBeerAnimation();
         });
 
         document.getElementById('btn-play-beer').addEventListener('click', () => {
             openGolbuteBetMenu();
+        });
+
+        document.getElementById('btn-bet-back').addEventListener('click', () => {
+            hideAllGolbuteSubPanels();
+            dialogueActionsEl.style.display = 'flex';
+            dialogueText.textContent = "« Que puis-je pour toi, mon ami ? »";
         });
 
         document.getElementById('btn-tab-sell').addEventListener('click', () => {
@@ -10523,11 +10721,16 @@
         let duckHitStreak = 0;
         let isDuckStreakQuestCompleted = false;
 
+        let killedAnyBoarsCount = 0;
+        let is50BoarsQuestCompleted = false;
+
         let killedRedBoarsCount = 0;
         let isRedBoarsQuestCompleted = false;
+        let is50RedBoarsQuestCompleted = false;
 
         let killedRoyalBoarsCount = 0;
         let isRoyalBoarsQuestCompleted = false;
+        let is20RoyalBoarsQuestCompleted = false;
 
         let isNineGrimoiresQuestCompleted = false;
         let isMagicRabbitQuestCompleted = false;
@@ -10550,17 +10753,35 @@
         }
 
         function checkBoarKillQuests() {
+            if (!is50BoarsQuestCompleted && killedAnyBoarsCount >= 50) {
+                is50BoarsQuestCompleted = true;
+                playerEcus += 70;
+                updateGoldUI();
+                showQuestToast("🏆 Quête terminée : Tuer 50 sangliers ! +70 Écus 🪙", 4800);
+            }
             if (!isRedBoarsQuestCompleted && killedRedBoarsCount >= 10) {
                 isRedBoarsQuestCompleted = true;
                 playerEcus += 40;
                 updateGoldUI();
                 showQuestToast("🏆 Quête terminée : 10 sangliers énervés vaincus ! +40 Écus 🪙", 4600);
             }
+            if (!is50RedBoarsQuestCompleted && killedRedBoarsCount >= 50) {
+                is50RedBoarsQuestCompleted = true;
+                playerEcus += 120;
+                updateGoldUI();
+                showQuestToast("🏆 Quête terminée : Tuer 50 sangliers énervés ! +120 Écus 🪙", 4800);
+            }
             if (!isRoyalBoarsQuestCompleted && killedRoyalBoarsCount >= 3) {
                 isRoyalBoarsQuestCompleted = true;
                 playerEcus += 60;
                 updateGoldUI();
                 showQuestToast("🏆 Quête terminée : 3 sangliers royaux vaincus ! +60 Écus 🪙", 4600);
+            }
+            if (!is20RoyalBoarsQuestCompleted && killedRoyalBoarsCount >= 20) {
+                is20RoyalBoarsQuestCompleted = true;
+                playerEcus += 150;
+                updateGoldUI();
+                showQuestToast("🏆 Quête terminée : Tuer 20 sangliers royaux ! +150 Écus 🪙", 4800);
             }
         }
 
@@ -10602,6 +10823,24 @@
                     progress: `${Math.min(3, killedRoyalBoarsCount)} / 3`
                 },
                 {
+                    title: "🐗 Tuer 50 sangliers",
+                    reward: "+70 Écus",
+                    done: is50BoarsQuestCompleted,
+                    progress: `${Math.min(50, killedAnyBoarsCount)} / 50`
+                },
+                {
+                    title: "🐗 Tuer 50 sangliers énervés",
+                    reward: "+120 Écus",
+                    done: is50RedBoarsQuestCompleted,
+                    progress: `${Math.min(50, killedRedBoarsCount)} / 50`
+                },
+                {
+                    title: "👑 Tuer 20 sangliers royaux",
+                    reward: "+150 Écus",
+                    done: is20RoyalBoarsQuestCompleted,
+                    progress: `${Math.min(20, killedRoyalBoarsCount)} / 20`
+                },
+                {
                     title: `${BROWN_GRIMOIRE_SVG_SM}Collecter neuf des dix grimoires`,
                     reward: "+20 Bois",
                     done: isNineGrimoiresQuestCompleted,
@@ -10638,7 +10877,7 @@
                     progress: isGoldenDuckQuestCompleted ? "1 / 1" : "0 / 1"
                 },
                 {
-                    title: "🐟 Pêcher 5 poissons",
+                    title: "🐠 Pêcher 5 poissons",
                     reward: "+5 Bois",
                     done: isFishQuestCompleted,
                     progress: `${Math.min(5, caughtFishCount)} / 5`
@@ -10763,6 +11002,7 @@
             "« Ne bois surtout pas plus de 9 bières d'un coup, à la 10e tu meurs ! »",
             "« Si tu bats Golbute au curling 5 fois d'affilée, la légende raconte qu'il t'offre son gourdin ! »",
             "« Méfie-toi de Golbute au curling, c'est un roublard ! »",
+            "« Vends la viande que tu as chassée à Golbute, il te récompensera ! »",
             "« Envie d'une quête héroïque ou d'un nouvel air à la mandoline, Froutraque le Truculent ? »"
         ];
 
@@ -10885,7 +11125,7 @@
             updateGwendolineMusicButtonLabel();
         });
 
-        // VENTE À L'UNITÉ (VENDRE x1) AUPRÈS DE GOLBUTE POUR LES 4 VIANDES DISPONIBLES (PRIX DU CANARD SELON LE NIVEAU) !
+        // VENTE À L'UNITÉ (VENDRE x1) AUPRÈS DE GOLBUTE POUR LES PRISES DE CHASSE ET DE PÊCHE (EN ÉCUS !)
         document.getElementById('btn-sell-duck-1').addEventListener('click', () => {
             if (besaceDucks <= 0) {
                 dialogueText.textContent = "« Tu n'as plus de canard dans ta besace ! Va chasser au Stand de Tir avec ton arc. »";
@@ -10896,7 +11136,7 @@
             playerEcus += duckPrice;
             updateBesaceUI();
             updateGoldUI();
-            dialogueText.textContent = `« +${duckPrice} Or 🪙 pour 1 Canard (Niveau ${playerLevel}) ! (Il t'en reste ${besaceDucks} dans ta besace.) »`;
+            dialogueText.textContent = `« +${duckPrice} ${duckPrice > 1 ? 'Écus' : 'Écu'} 🪙 pour 1 Canard (Niveau ${playerLevel}) ! (Il t'en reste ${besaceDucks} dans ta besace.) »`;
         });
 
         document.getElementById('btn-sell-fish-1').addEventListener('click', () => {
@@ -10904,11 +11144,12 @@
                 dialogueText.textContent = "« Tu n'as plus de poisson dans ta besace ! Pêche dans la rivière avec ton arc. »";
                 return;
             }
+            const fishPrice = getFishPrice();
             besaceFish -= 1;
-            playerEcus += 10;
+            playerEcus += fishPrice;
             updateBesaceUI();
             updateGoldUI();
-            dialogueText.textContent = `« +10 Or 🪙 pour 1 Poisson frais ! (Il t'en reste ${besaceFish} dans ta besace.) »`;
+            dialogueText.textContent = `« +${fishPrice} Écus 🪙 pour 1 Poisson frais ! (Il t'en reste ${besaceFish} dans ta besace.) »`;
         });
 
         document.getElementById('btn-sell-boar-1').addEventListener('click', () => {
@@ -10920,7 +11161,7 @@
             playerEcus += 10;
             updateBesaceUI();
             updateGoldUI();
-            dialogueText.textContent = `« +10 Or 🪙 pour 1 Sanglier ! (Il t'en reste ${besaceMeat} dans ta besace.) »`;
+            dialogueText.textContent = `« +10 Écus 🪙 pour 1 Sanglier ! (Il t'en reste ${besaceMeat} dans ta besace.) »`;
         });
 
         document.getElementById('btn-sell-redboar-1').addEventListener('click', () => {
@@ -10932,7 +11173,7 @@
             playerEcus += 30;
             updateBesaceUI();
             updateGoldUI();
-            dialogueText.textContent = `« Belle bête ! +30 Or 🪙 pour 1 Sanglier énervé ! (Il t'en reste ${besaceRedMeat} dans ta besace.) »`;
+            dialogueText.textContent = `« Belle bête ! +30 Écus 🪙 pour 1 Sanglier énervé ! (Il t'en reste ${besaceRedMeat} dans ta besace.) »`;
         });
 
         document.getElementById('btn-sell-royalboar-1').addEventListener('click', () => {
@@ -10944,7 +11185,7 @@
             playerEcus += 80;
             updateBesaceUI();
             updateGoldUI();
-            dialogueText.textContent = `« Par tous les saints, un Sanglier royal ! Voici +80 Or 🪙 ! (Il t'en reste ${besaceRoyalMeat} dans ta besace.) »`;
+            dialogueText.textContent = `« Par tous les saints, un Sanglier royal ! Voici +80 Écus 🪙 ! (Il t'en reste ${besaceRoyalMeat} dans ta besace.) »`;
         });
 
         document.querySelectorAll('.bet-start-btn').forEach(btn => {
@@ -11033,7 +11274,7 @@
                 z: 6.8,
                 radius: 2.1,
                 dialogues: [
-                    "Avis du Bailli : « Le Pont-Levis du Château de Clairval ne s'ouvre qu'aux habitants ayant atteint au moins le Niveau 2. »"
+                    "Avis du Bailli : « Le Pont-Levis du Château de Clairval ne s'ouvre qu'aux habitants ayant atteint au moins le Niveau 9. »"
                 ],
                 index: 0
             },
@@ -11139,8 +11380,8 @@
             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
             if (hudTitleSpan) {
                 hudTitleSpan.textContent = boar.variant === 'royal'
-                    ? "👑 Sanglier royal (80 or)"
-                    : (boar.variant === 'enerve' ? "🐗 Sanglier énervé (30 or)" : "🐗 Sanglier (10 or)");
+                    ? "👑 Sanglier royal (80 écus)"
+                    : (boar.variant === 'enerve' ? "🐗 Sanglier énervé (30 écus)" : "🐗 Sanglier (10 écus)");
             }
             document.getElementById('boar-hp-text').textContent = `${boar.hp} / ${boar.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
@@ -11159,66 +11400,66 @@
                 boar.state = 'dying';
                 boar.dyingTimer = 0;
 
+                killedAnyBoarsCount += 1;
                 if (boar.variant === 'royal') {
-                    besaceRoyalMeat += 1; // Sanglier royal : vaut 80 or !
+                    besaceRoyalMeat += 1; // Sanglier royal : vaut 80 écus !
                     killedRoyalBoarsCount += 1;
-                    checkBoarKillQuests();
                 } else if (boar.variant === 'enerve') {
-                    besaceRedMeat += 1;   // Sanglier énervé : vaut 30 or !
+                    besaceRedMeat += 1;   // Sanglier énervé : vaut 30 écus !
                     killedRedBoarsCount += 1;
-                    checkBoarKillQuests();
                 } else {
-                    besaceMeat += 1;      // Sanglier : vaut 10 or !
+                    besaceMeat += 1;      // Sanglier : vaut 10 écus !
                 }
+                checkBoarKillQuests();
                 updateBesaceUI();
                 playRandomHahaSound();
             }
         }
 
-        // Fonction commune pour infliger des dégâts au Gobelin de la Grotte (200 PV, 100 dégâts, coffre 180 écus) !
-        function applyDamageToGoblin(dmg, fromX, fromZ, burnTicks = 0, burnDamage = 0) {
-            if (!goblinBoss || !goblinBoss.alive) return;
-            goblinBoss.hp = Math.max(0, goblinBoss.hp - dmg);
-            goblinBoss.hitFlash = 0.28;
+        // Fonction commune pour infliger des dégâts à un Gobelin de la Grotte !
+        function applyDamageToGoblin(dmg, fromX, fromZ, burnTicks = 0, burnDamage = 0, targetGoblin = goblinBoss) {
+            if (!targetGoblin || !targetGoblin.activeInWave || !targetGoblin.alive) return;
+            targetGoblin.hp = Math.max(0, targetGoblin.hp - dmg);
+            targetGoblin.hitFlash = 0.28;
             impactCameraShake = 0.28;
             treeHudTimer = 4.5;
 
             if (burnTicks > 0) {
-                goblinBoss.burnTicksRemaining = burnTicks;
-                goblinBoss.burnDamage = burnDamage || 5;
-                goblinBoss.burnTickTimer = 0.85;
+                targetGoblin.burnTicksRemaining = burnTicks;
+                targetGoblin.burnDamage = burnDamage || 5;
+                targetGoblin.burnTickTimer = 0.85;
             }
 
-            if (goblinBoss.mesh && goblinBoss.mesh.hpBarGroup) {
-                goblinBoss.mesh.hpBarGroup.visible = true;
-                updateGoblinFloatingHpBar();
+            if (targetGoblin.mesh && targetGoblin.mesh.hpBarGroup) {
+                targetGoblin.mesh.hpBarGroup.visible = true;
+                updateGoblinFloatingHpBar(targetGoblin);
             }
 
             if (fromX !== null && fromZ !== null) {
-                const pushAngle = Math.atan2(goblinBoss.group.position.x - fromX, goblinBoss.group.position.z - fromZ);
-                const nx = goblinBoss.group.position.x + Math.sin(pushAngle) * 0.85;
-                const nz = goblinBoss.group.position.z + Math.cos(pushAngle) * 0.85;
+                const pushAngle = Math.atan2(targetGoblin.group.position.x - fromX, targetGoblin.group.position.z - fromZ);
+                const nx = targetGoblin.group.position.x + Math.sin(pushAngle) * 0.85;
+                const nz = targetGoblin.group.position.z + Math.cos(pushAngle) * 0.85;
                 if (Math.abs(nx) < 11.5 && nz > -25.5 && nz < 5.0) {
-                    goblinBoss.group.position.x = nx;
-                    goblinBoss.group.position.z = nz;
+                    targetGoblin.group.position.x = nx;
+                    targetGoblin.group.position.z = nz;
                 }
             }
 
             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
             if (hudTitleSpan) {
-                hudTitleSpan.textContent = "👺 Gobelin de la Grotte (180 or)";
+                hudTitleSpan.textContent = "👺 Gobelin de la Grotte (180 écus)";
             }
-            document.getElementById('boar-hp-text').textContent = `${goblinBoss.hp} / ${goblinBoss.maxHp} PV`;
+            document.getElementById('boar-hp-text').textContent = `${targetGoblin.hp} / ${targetGoblin.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
             hpBarEl.style.background = 'linear-gradient(90deg, #2d6a4f, #80ed99)';
-            hpBarEl.style.width = `${(goblinBoss.hp / goblinBoss.maxHp) * 100}%`;
+            hpBarEl.style.width = `${(targetGoblin.hp / targetGoblin.maxHp) * 100}%`;
             document.getElementById('boar-hud').style.display = 'block';
 
-            if (goblinBoss.hp <= 0) {
-                goblinBoss.alive = false;
-                goblinBoss.burnTicksRemaining = 0;
-                goblinBoss.state = 'dying';
-                goblinBoss.dyingTimer = 0;
+            if (targetGoblin.hp <= 0) {
+                targetGoblin.alive = false;
+                targetGoblin.burnTicksRemaining = 0;
+                targetGoblin.state = 'dying';
+                targetGoblin.dyingTimer = 0;
                 playRandomHahaSound();
                 checkAndSpawnCaveRewardChest();
             }
@@ -11255,7 +11496,7 @@
 
             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
             if (hudTitleSpan) {
-                hudTitleSpan.textContent = "👑 Sanglier royal de la Grotte (80 or)";
+                hudTitleSpan.textContent = "👑 Sanglier royal de la Grotte (80 écus)";
             }
             document.getElementById('boar-hp-text').textContent = `${targetBoar.hp} / ${targetBoar.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
@@ -11268,6 +11509,7 @@
                 targetBoar.burnTicksRemaining = 0;
                 targetBoar.state = 'dying';
                 targetBoar.dyingTimer = 0;
+                killedAnyBoarsCount += 1;
                 killedRoyalBoarsCount += 1;
                 checkBoarKillQuests();
                 playRandomHahaSound();
@@ -11306,7 +11548,7 @@
 
             const hudTitleSpan = document.querySelector('#boar-hud .boar-hud-title span:first-child');
             if (hudTitleSpan) {
-                hudTitleSpan.textContent = "👹 Troll de la Grotte (250 or)";
+                hudTitleSpan.textContent = "👹 Troll de la Grotte (250 écus)";
             }
             document.getElementById('boar-hp-text').textContent = `${caveTrollBoss.hp} / ${caveTrollBoss.maxHp} PV`;
             const hpBarEl = document.getElementById('boar-hp-bar');
@@ -11446,12 +11688,19 @@
                         return;
                     }
                 }
-                if (goblinBoss && goblinBoss.alive) {
-                    const dGob = Math.hypot(goblinBoss.group.position.x - px, goblinBoss.group.position.z - pz);
-                    if (dGob < 3.6) {
-                        applyDamageToGoblin(playerDamage, px, pz);
-                        return;
+                let closestCaveGoblin = null;
+                let minCaveGobDist = 3.6;
+                for (const gb of caveGoblins) {
+                    if (!gb || !gb.activeInWave || !gb.alive) continue;
+                    const dGob = Math.hypot(gb.group.position.x - px, gb.group.position.z - pz);
+                    if (dGob < minCaveGobDist) {
+                        minCaveGobDist = dGob;
+                        closestCaveGoblin = gb;
                     }
+                }
+                if (closestCaveGoblin) {
+                    applyDamageToGoblin(playerDamage, px, pz, 0, 0, closestCaveGoblin);
+                    return;
                 }
                 let closestCaveBoar = null;
                 let minCaveBoarDist = 3.8;
@@ -11682,7 +11931,7 @@
 
         window.addEventListener('mousedown', (e) => {
             ensureBgMusicStarted();
-            if (isIntroStoryOpen || isSheepRaceActive || e.target.closest('#intro-story-overlay') || e.target.closest('#sheep-race-hud') || e.target.closest('#besace-box') || e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#countess-quiz-modal') || e.target.closest('#victory-screen-overlay') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#death-screen-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
+            if (isIntroStoryOpen || isSheepRaceActive || e.target.closest('#btn-open-synopsis') || e.target.closest('#intro-story-overlay') || e.target.closest('#sheep-race-hud') || e.target.closest('#besace-box') || e.target.closest('#chest-modal') || e.target.closest('#open-grimoire-book-modal') || e.target.closest('#countess-quiz-modal') || e.target.closest('#victory-screen-overlay') || e.target.closest('#atelier-modal') || e.target.closest('#grimoire-study-overlay') || e.target.closest('#death-screen-overlay') || e.target.closest('#vertical-aim-panel') || e.target.closest('#beer-result-banner') || e.target.closest('.duck-top-bar')) {
                 return;
             }
             if ((isDuckHuntOpen || isFieldBowAiming) && e.button === 0) {
@@ -11867,7 +12116,7 @@
                     if (equippedWeapon !== 'bow' || !isQuiverEquipped || besaceArrows <= 0) {
                         isDialogueOpen = true;
                         dialogueSpeaker.textContent = "Stand de Tir de Clairval";
-                        dialogueText.textContent = "« Pour tirer les canards, vous devez d'abord fabriquer l'Arc (10 bois), le Carquois (2 bois) et des Flèches (1 bois) à l'Atelier, puis aller dans votre Coffre Personnel > Armes pour vous équiper de l'Arc, du Carquois (capacité 15) et charger vos flèches ! »";
+                        dialogueText.textContent = "« Pour tirer les canards, vous devez d'abord fabriquer l'Arc (10 bois), le Carquois (2 bois) et des Flèches (2 bois) à l'Atelier, puis aller dans votre Coffre Personnel > Armes pour vous équiper de l'Arc, du Carquois (capacité 15) et charger vos flèches ! »";
                         dialogueActionsEl.style.display = 'none';
                         hideAllGolbuteSubPanels();
                         dialogueCloseEl.style.display = 'block';
@@ -11879,7 +12128,7 @@
                 } else if (activeInteractable.type === "shepherd") {
                     openShepherdBetDialogue();
                 } else if (activeInteractable.type === "castle_drawbridge") {
-                    if (!isDrawbridgeOpen && playerLevel >= 2) {
+                    if (!isDrawbridgeOpen && playerLevel >= 9) {
                         isDrawbridgeOpen = true;
                         drawbridgeTargetAngle = -Math.PI / 2;
                         isDialogueOpen = true;
@@ -11900,7 +12149,7 @@
                         dialogueCloseEl.style.display = 'block';
                         dialogueBox.style.display = 'block';
                         promptEl.style.display = 'none';
-                        dialogueText.textContent = `« Halte-là ! Tu n'es que Niveau ${playerLevel}. Seuls les guerriers de Niveau 2 ou plus peuvent faire abaisser le pont-levis du Château. »`;
+                        dialogueText.textContent = `« Halte-là ! Tu n'es que Niveau ${playerLevel}. Seuls les guerriers de Niveau 9 ou plus peuvent faire abaisser le pont-levis du Château. »`;
                     }
                 } else if (activeInteractable.type === "innkeeper") {
                     isDialogueOpen = true;
@@ -11911,7 +12160,8 @@
                         const golbuteGreetings = [
                             "« Bonjour mon ami ! »",
                             "« Pour passer au niveau supérieur, améliore ton arme »",
-                            "« As-tu commencé à réviser ton grimoire pour te préparer à rencontrer la comtesse ? »"
+                            "« As-tu commencé à réviser ton grimoire pour te préparer à rencontrer la comtesse ? »",
+                            "« Vas voir Gwendoline, elle te donnera des quêtes »"
                         ];
                         dialogueText.textContent = golbuteGreetings[golbuteDialogueIdx % golbuteGreetings.length];
                         golbuteDialogueIdx += 1;
@@ -11953,6 +12203,13 @@
             isDialogueOpen = false;
             dialogueBox.style.display = 'none';
             hideAllGolbuteSubPanels();
+        }
+        const btnCloseDialogueEl = document.getElementById('btn-close-dialogue');
+        if (btnCloseDialogueEl) {
+            btnCloseDialogueEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeDialogue();
+            });
         }
 
         // ==========================================
@@ -12362,6 +12619,18 @@
                 }
             }
 
+            // Émanations de poison vert vif autour de la "Hache Ish"
+            if (equippedWeaponId === 'hache_ich' && playerEquippedClub.visible && hacheIshPoisonOrbs.length > 0) {
+                for (const po of hacheIshPoisonOrbs) {
+                    const a = po.ang + elapsed * 2.4;
+                    po.mesh.position.x = Math.cos(a) * 0.22;
+                    po.mesh.position.y = po.baseY + Math.sin(elapsed * 3.5 + po.phase) * 0.16;
+                    po.mesh.position.z = Math.sin(a) * po.radZ;
+                    const s = 0.75 + Math.sin(elapsed * 5.2 + po.phase) * 0.35;
+                    po.mesh.scale.set(s, s, s);
+                }
+            }
+
             // Repousse automatique des arbres abattus au bout de 10 minutes (600 secondes) !
             for (const tree of choppableTrees) {
                 if (tree.chopped) {
@@ -12621,11 +12890,11 @@
                     }
                 }
 
-                // 2. Collision flèche -> canard en vol (hitbox +15% = 1.90, dont Canards en Or 1.5x plus rapides et qui valent 5x plus !)
+                // 2. Collision flèche -> canard en vol (hitbox +10% supplémentaire = 2.09, dont Canards en Or 1.5x plus rapides et qui valent 5x plus !)
                 let hitDuck = false;
                 for (const duck of flyingDucks) {
                     if (!duck.alive) continue;
-                    if (arr.mesh.position.distanceTo(duck.mesh.position) < 1.90) {
+                    if (arr.mesh.position.distanceTo(duck.mesh.position) < 2.09) {
                         duck.alive = false;
                         duck.fallVy = -2.0;
                         hitDuck = true;
@@ -12669,19 +12938,24 @@
                     }
                 }
 
-                // 2-TER. Collision flèche -> Poissons dans le cours d'eau (pêchables UNIQUEMENT à l'arc en 1 coup, 10 or, réapparaissent en 100s = 4x sangliers !)
+                // 2-TER. Collision flèche -> Poissons dans le cours d'eau (pêchables UNIQUEMENT à l'arc en 1 coup, animation saut + éclaboussures, 5/10/15 écus, réapparaissent en 100s)
                 let hitFish = false;
                 if (currentZone === 'forest' && !hitDuck && !hitDistantBullseye && !hitMillHighChest) {
                     for (const fish of riverFishes) {
-                        if (!fish.alive) continue;
+                        if (!fish.alive || fish.state !== 'swimming') continue;
                         if (arr.mesh.position.distanceTo(fish.group.position) < 1.35) {
                             hitFish = true;
                             fish.alive = false;
-                            fish.group.visible = false;
+                            fish.state = 'caught_anim';
+                            fish.catchAnimTimer = 0;
+                            fish.catchX = fish.group.position.x;
+                            fish.catchZ = fish.group.position.z;
                             fish.respawnTimer = 100.0; // 4x plus long que les sangliers (25s * 4 = 100s) !
+                            spawnFishCatchSplash(fish.catchX, fish.catchZ);
                             besaceFish += 1;
                             caughtFishCount += 1;
                             updateBesaceUI();
+                            const fPrice = getFishPrice();
                             if (!isFishQuestCompleted && caughtFishCount >= 5) {
                                 isFishQuestCompleted = true;
                                 besaceWood += 5;
@@ -12689,7 +12963,7 @@
                                 playRandomHahaSound();
                                 showQuestToast("🏆 Quête terminée : Pêcher 5 poissons ! +5 Bois 🪵", 5000);
                             } else {
-                                showQuestToast("🐟 Poisson pêché ! (+1 dans votre besace, vaut 10 or)", 2800);
+                                showQuestToast(`🐠 Poisson pêché ! (+1 dans votre besace, vaut ${fPrice} écus)`, 2800);
                             }
                             break;
                         }
@@ -12720,11 +12994,15 @@
                             applyDamageToCaveTroll(arr.damage || 5, player.group.position.x, player.group.position.z, arr.burnTicks || 0, arr.burnDamage || 0);
                         }
                     }
-                    if (!hitGoblin && goblinBoss && goblinBoss.alive) {
-                        const gobCenter = new THREE.Vector3(goblinBoss.group.position.x, goblinBoss.group.position.y + 1.15, goblinBoss.group.position.z);
-                        if (arr.mesh.position.distanceTo(gobCenter) < 1.95) {
-                            hitGoblin = true;
-                            applyDamageToGoblin(arr.damage || 5, player.group.position.x, player.group.position.z, arr.burnTicks || 0, arr.burnDamage || 0);
+                    if (!hitGoblin) {
+                        for (const gb of caveGoblins) {
+                            if (!gb || !gb.activeInWave || !gb.alive) continue;
+                            const gobCenter = new THREE.Vector3(gb.group.position.x, gb.group.position.y + 1.15, gb.group.position.z);
+                            if (arr.mesh.position.distanceTo(gobCenter) < 1.95) {
+                                hitGoblin = true;
+                                applyDamageToGoblin(arr.damage || 5, player.group.position.x, player.group.position.z, arr.burnTicks || 0, arr.burnDamage || 0, gb);
+                                break;
+                            }
                         }
                     }
                     if (!hitGoblin) {
@@ -12867,113 +13145,115 @@
                 const px = player.group.position.x;
                 const pz = player.group.position.z;
 
-                // 1. GOBELIN (Vitesse augmentée à 6.3 m/s !)
-                if (goblinBoss.mesh && goblinBoss.mesh.hpBarGroup && goblinBoss.mesh.hpBarGroup.visible) {
-                    goblinBoss.mesh.hpBarGroup.lookAt(camera.position);
-                }
-
-                if (!goblinBoss.alive) {
-                    if (goblinBoss.state === 'dying') {
-                        goblinBoss.dyingTimer += dt;
-                        const fallT = Math.min(1.0, goblinBoss.dyingTimer / 0.7);
-                        goblinBoss.group.rotation.x = -fallT * (Math.PI / 2);
-                        goblinBoss.group.position.y = fallT * 0.22;
-                        if (goblinBoss.dyingTimer >= 2.2) {
-                            goblinBoss.state = 'dead';
-                            goblinBoss.group.visible = false;
-                            goblinBoss.group.rotation.x = 0;
-                            goblinBoss.group.position.y = 0;
-                            if (goblinBoss.mesh && goblinBoss.mesh.hpBarGroup) goblinBoss.mesh.hpBarGroup.visible = false;
-                            document.getElementById('boar-hud').style.display = 'none';
-                        }
-                    }
-                } else {
-                    if (goblinBoss.burnTicksRemaining > 0) {
-                        goblinBoss.burnTickTimer -= dt;
-                        if (goblinBoss.burnTickTimer <= 0) {
-                            goblinBoss.burnTicksRemaining -= 1;
-                            goblinBoss.burnTickTimer = 0.85;
-                            applyDamageToGoblin(goblinBoss.burnDamage || 5, null, null);
-                        }
+                // 1. GOBELINS DE LA GROTTE (Vitesse augmentée de +5% : 6.615 m/s !)
+                for (const gb of caveGoblins) {
+                    if (!gb || !gb.activeInWave) continue;
+                    if (gb.mesh && gb.mesh.hpBarGroup && gb.mesh.hpBarGroup.visible) {
+                        gb.mesh.hpBarGroup.lookAt(camera.position);
                     }
 
-                    if (goblinBoss.alive) {
-                        const gx = goblinBoss.group.position.x;
-                        const gz = goblinBoss.group.position.z;
-                        const distToPlayer = Math.hypot(px - gx, pz - gz);
-                        const angleToPlayer = Math.atan2(px - gx, pz - gz);
-
-                        if (goblinBoss.state === 'idle') {
-                            goblinBoss.cycle += dt * 3;
-                            goblinBoss.mesh.rightArm.rotation.x = Math.sin(goblinBoss.cycle) * 0.12;
-                            if (distToPlayer < 24.0 || pz < 6.0) {
-                                goblinBoss.state = 'chase';
+                    if (!gb.alive) {
+                        if (gb.state === 'dying') {
+                            gb.dyingTimer += dt;
+                            const fallT = Math.min(1.0, gb.dyingTimer / 0.7);
+                            gb.group.rotation.x = -fallT * (Math.PI / 2);
+                            gb.group.position.y = fallT * 0.22;
+                            if (gb.dyingTimer >= 2.2) {
+                                gb.state = 'dead';
+                                gb.group.visible = false;
+                                gb.group.rotation.x = 0;
+                                gb.group.position.y = 0;
+                                if (gb.mesh && gb.mesh.hpBarGroup) gb.mesh.hpBarGroup.visible = false;
                             }
-                        } else if (goblinBoss.state === 'chase') {
-                            goblinBoss.group.rotation.y = angleToPlayer;
-                            if (distToPlayer > 2.35) {
-                                const gobSpeed = 6.3; // Gobelin plus rapide !
-                                const nx = gx + Math.sin(angleToPlayer) * gobSpeed * dt;
-                                const nz = gz + Math.cos(angleToPlayer) * gobSpeed * dt;
-                                if ((nz < 5.5 && Math.abs(nx) < 11.6 && nz > -25.8) || (nz >= 5.5 && Math.abs(nx) < 3.1 && nz < 18.0)) {
-                                    goblinBoss.group.position.x = nx;
-                                    goblinBoss.group.position.z = nz;
+                        }
+                    } else {
+                        if (gb.burnTicksRemaining > 0) {
+                            gb.burnTickTimer -= dt;
+                            if (gb.burnTickTimer <= 0) {
+                                gb.burnTicksRemaining -= 1;
+                                gb.burnTickTimer = 0.85;
+                                applyDamageToGoblin(gb.burnDamage || 5, null, null, 0, 0, gb);
+                            }
+                        }
+
+                        if (gb.alive) {
+                            const gx = gb.group.position.x;
+                            const gz = gb.group.position.z;
+                            const distToPlayer = Math.hypot(px - gx, pz - gz);
+                            const angleToPlayer = Math.atan2(px - gx, pz - gz);
+
+                            if (gb.state === 'idle') {
+                                gb.cycle += dt * 3;
+                                gb.mesh.rightArm.rotation.x = Math.sin(gb.cycle) * 0.12;
+                                if (distToPlayer < 24.0 || pz < 6.0) {
+                                    gb.state = 'chase';
                                 }
-                                goblinBoss.cycle += dt * 14;
-                                const sw = Math.sin(goblinBoss.cycle) * 0.62;
-                                goblinBoss.mesh.leftLeg.rotation.x = sw;
-                                goblinBoss.mesh.rightLeg.rotation.x = -sw;
-                                goblinBoss.mesh.leftArm.rotation.x = -sw * 0.7;
-                                goblinBoss.mesh.rightArm.rotation.x = sw * 0.7;
-                            } else {
-                                goblinBoss.state = 'windup';
-                                goblinBoss.stateTimer = 0.71; // Vitesse de frappe +20% !
-                                goblinBoss.hasDealtDamage = false;
-                            }
-                        } else if (goblinBoss.state === 'windup') {
-                            goblinBoss.stateTimer -= dt;
-                            goblinBoss.group.rotation.y = angleToPlayer;
-                            const raiseT = 1.0 - Math.max(0, goblinBoss.stateTimer / 0.71);
-                            goblinBoss.mesh.rightArm.rotation.x = -raiseT * 2.55;
-                            goblinBoss.mesh.leftLeg.rotation.x *= 0.85;
-                            goblinBoss.mesh.rightLeg.rotation.x *= 0.85;
+                            } else if (gb.state === 'chase') {
+                                gb.group.rotation.y = angleToPlayer;
+                                if (distToPlayer > 2.35) {
+                                    const gobSpeed = 6.615; // Gobelin +5% plus rapide (6.3 * 1.05) !
+                                    const nx = gx + Math.sin(angleToPlayer) * gobSpeed * dt;
+                                    const nz = gz + Math.cos(angleToPlayer) * gobSpeed * dt;
+                                    if ((nz < 5.5 && Math.abs(nx) < 11.6 && nz > -25.8) || (nz >= 5.5 && Math.abs(nx) < 3.1 && nz < 18.0)) {
+                                        gb.group.position.x = nx;
+                                        gb.group.position.z = nz;
+                                    }
+                                    gb.cycle += dt * 14.7;
+                                    const sw = Math.sin(gb.cycle) * 0.62;
+                                    gb.mesh.leftLeg.rotation.x = sw;
+                                    gb.mesh.rightLeg.rotation.x = -sw;
+                                    gb.mesh.leftArm.rotation.x = -sw * 0.7;
+                                    gb.mesh.rightArm.rotation.x = sw * 0.7;
+                                } else {
+                                    gb.state = 'windup';
+                                    gb.stateTimer = 0.71; // Vitesse de frappe +20% !
+                                    gb.hasDealtDamage = false;
+                                }
+                            } else if (gb.state === 'windup') {
+                                gb.stateTimer -= dt;
+                                gb.group.rotation.y = angleToPlayer;
+                                const raiseT = 1.0 - Math.max(0, gb.stateTimer / 0.71);
+                                gb.mesh.rightArm.rotation.x = -raiseT * 2.55;
+                                gb.mesh.leftLeg.rotation.x *= 0.85;
+                                gb.mesh.rightLeg.rotation.x *= 0.85;
 
-                            if (goblinBoss.stateTimer <= 0) {
-                                goblinBoss.state = 'attack';
-                                goblinBoss.stateTimer = 0.27;
-                            }
-                        } else if (goblinBoss.state === 'attack') {
-                            goblinBoss.stateTimer -= dt;
-                            goblinBoss.mesh.rightArm.rotation.x = 0.65;
+                                if (gb.stateTimer <= 0) {
+                                    gb.state = 'attack';
+                                    gb.stateTimer = 0.27;
+                                }
+                            } else if (gb.state === 'attack') {
+                                gb.stateTimer -= dt;
+                                gb.mesh.rightArm.rotation.x = 0.65;
 
-                            if (!goblinBoss.hasDealtDamage) {
-                                goblinBoss.hasDealtDamage = true;
-                                if (distToPlayer < 2.85) {
-                                    playerHp = Math.max(0, playerHp - goblinBoss.damage);
-                                    updateHpUI();
-                                    flashDamageScreen();
-                                    impactCameraShake = 0.45;
-                                    if (playerHp <= 0) {
-                                        handlePlayerDeath();
+                                if (!gb.hasDealtDamage) {
+                                    gb.hasDealtDamage = true;
+                                    if (distToPlayer < 2.85) {
+                                        playerHp = Math.max(0, playerHp - gb.damage);
+                                        updateHpUI();
+                                        flashDamageScreen();
+                                        impactCameraShake = 0.45;
+                                        if (playerHp <= 0) {
+                                            handlePlayerDeath();
+                                        }
                                     }
                                 }
-                            }
 
-                            if (goblinBoss.stateTimer <= 0) {
-                                goblinBoss.state = 'cooldown';
-                                goblinBoss.stateTimer = 1.12;
-                            }
-                        } else if (goblinBoss.state === 'cooldown') {
-                            goblinBoss.stateTimer -= dt;
-                            goblinBoss.mesh.rightArm.rotation.x *= 0.88;
-                            if (goblinBoss.stateTimer <= 0) {
-                                goblinBoss.state = 'chase';
+                                if (gb.stateTimer <= 0) {
+                                    gb.state = 'cooldown';
+                                    gb.stateTimer = 1.12;
+                                }
+                            } else if (gb.state === 'cooldown') {
+                                gb.stateTimer -= dt;
+                                gb.mesh.rightArm.rotation.x *= 0.88;
+                                if (gb.stateTimer <= 0) {
+                                    gb.state = 'chase';
+                                }
                             }
                         }
                     }
                 }
 
-                // 2. SANGLIERS ROYAUX DE LA GROTTE (autant que de victoires précédentes dans la grotte tant qu'on n'a pas la Hache de lumière !)
+                // 2. SANGLIERS ROYAUX DE LA GROTTE (déclenchement +10% plus rapide, 20% déclenchement 1.5x, 10% charge 2x plus rapide !)
                 for (const cb of caveBoars) {
                     if (!cb || !cb.activeInWave) continue;
                     if (cb.mesh && cb.mesh.hpBarGroup && cb.mesh.hpBarGroup.visible) {
@@ -13012,7 +13292,8 @@
                             if (cb.state === 'idle') {
                                 if (distToP < 24.0 || pz < 6.0) {
                                     cb.state = 'windup';
-                                    cb.stateTimer = (Math.random() < 0.20) ? (1.05 / 1.5) : 1.05; // 20% de chance : charge 1.5x plus vite !
+                                    const baseRoyalWindup = 1.05 / 1.10; // Sanglier royal : déclenchement +10% plus rapide !
+                                    cb.stateTimer = (Math.random() < 0.20) ? (baseRoyalWindup / 1.5) : baseRoyalWindup;
                                     const dx = px - bx;
                                     const dz = pz - bz;
                                     const len = Math.hypot(dx, dz) || 1;
@@ -13027,13 +13308,14 @@
                                 cb.legs[1].rotation.x = -Math.sin(cb.cycle) * 0.6;
                                 if (cb.stateTimer <= 0) {
                                     cb.state = 'charging';
-                                    cb.stateTimer = 0.88;
+                                    cb.fastDash = (Math.random() < 0.10); // 10% de chance : charge 2x plus rapide !
+                                    cb.stateTimer = cb.fastDash ? 0.56 : 0.88;
                                     cb.hasDealtDamageThisCharge = false;
                                     maybePlayBoarChargeSound();
                                 }
                             } else if (cb.state === 'charging') {
                                 cb.stateTimer -= dt;
-                                const chargeSpeed = 15.5;
+                                const chargeSpeed = cb.fastDash ? 31.0 : 15.5;
                                 const nx = bx + cb.chargeDirX * chargeSpeed * dt;
                                 const nz = bz + cb.chargeDirZ * chargeSpeed * dt;
                                 if (Math.abs(nx) < 11.4 && nz > -25.8 && nz < 5.0) {
@@ -13567,12 +13849,48 @@
                 applyForestDayTwilightLighting(getTwilightFactor(outdoorDayCycleTime));
 
                 if (!isSheepRaceActive) {
+                    // Gouttelettes d'éclaboussures lorsqu'un poisson est pêché à l'arc
+                    for (let si = fishSplashDrops.length - 1; si >= 0; si--) {
+                        const sd = fishSplashDrops[si];
+                        sd.life -= dt;
+                        sd.vy -= 11.5 * dt;
+                        sd.mesh.position.x += sd.vx * dt;
+                        sd.mesh.position.y += sd.vy * dt;
+                        sd.mesh.position.z += sd.vz * dt;
+                        if (sd.life <= 0 || sd.mesh.position.y < -0.35) {
+                            forestGroup.remove(sd.mesh);
+                            fishSplashDrops.splice(si, 1);
+                        }
+                    }
+
                     for (const fish of riverFishes) {
+                        if (fish.state === 'caught_anim') {
+                            // Animation bien visible : le poisson bondit hors de l'eau en tournoyant avant de disparaître !
+                            fish.catchAnimTimer += dt;
+                            const ct = Math.min(1, fish.catchAnimTimer / 0.92);
+                            const jumpArc = Math.sin(ct * Math.PI) * 2.1;
+                            fish.group.position.set(fish.catchX, -0.15 + jumpArc, fish.catchZ);
+                            fish.group.rotation.z = ct * Math.PI * 4.5;
+                            fish.group.rotation.x = Math.sin(ct * Math.PI) * 0.9;
+                            fish.tailPivot.rotation.y = Math.sin(elapsed * 32) * 0.85;
+                            const sc = 1.0 - Math.max(0, (ct - 0.65) / 0.35);
+                            fish.group.scale.set(sc, sc, sc);
+                            if (ct >= 1) {
+                                fish.state = 'respawning';
+                                fish.group.visible = false;
+                                fish.group.rotation.set(0, 0, 0);
+                                fish.group.scale.set(1, 1, 1);
+                            }
+                            continue;
+                        }
                         if (!fish.alive) {
                             fish.respawnTimer -= dt;
                             if (fish.respawnTimer <= 0) {
                                 fish.alive = true;
+                                fish.state = 'swimming';
                                 fish.z = fish.homeZ;
+                                fish.group.rotation.set(0, 0, 0);
+                                fish.group.scale.set(1, 1, 1);
                                 fish.group.visible = true;
                             }
                             continue;
@@ -13652,8 +13970,8 @@
                             if (boar.respawnTimer <= 0) {
                                 boar.alive = true;
                                 boar.state = 'idle';
-                                // Tirage selon le tableau : Sanglier (25 PV), Sanglier énervé (20%, 50 PV), Sanglier royal (5%, 100 PV) !
-                                configureBoarVariant(boar);
+                                // Sanglier énervé dès le Niveau 2, Sanglier royal dès le Niveau 4 !
+                                configureBoarVariant(boar, null, playerLevel);
                                 boar.group.position.set(boar.homeX, getTerrainHeight(boar.homeX, boar.homeZ), boar.homeZ);
                                 boar.group.visible = true;
                             }
@@ -13684,7 +14002,8 @@
                         // Les sangliers nous détectent de plus loin (< 36m), sauf quand on parle au Vieux du Puy du Fou ou pendant la Course sur Mouton !
                         if (distToPlayer < 36.0 && !isDuckHuntOpen && !isNearPuyDuFou && !isSheepRaceActive) {
                             boar.state = 'windup';
-                            boar.stateTimer = (Math.random() < 0.20) ? (1.05 / 1.5) : 1.05; // 20% de chance : charge déclenchée 1.5x plus vite !
+                            const baseBoarWindup = (boar.variant === 'royal') ? (1.05 / 1.10) : 1.05; // Sanglier royal : déclenchement +10% plus rapide !
+                            boar.stateTimer = (Math.random() < 0.20) ? (baseBoarWindup / 1.5) : baseBoarWindup; // 20% de chance : déclenchement 1.5x plus vite !
                             const dx = px - bx;
                             const dz = pz - bz;
                             const len = Math.hypot(dx, dz) || 1;
@@ -13727,14 +14046,16 @@
 
                         if (boar.stateTimer <= 0) {
                             boar.state = 'charging';
-                            boar.stateTimer = 0.92; // Salve de charge ultra rapide en ligne droite !
+                            // 10% de chance : les sangliers énervés et royaux chargent 2x plus vite !
+                            boar.fastDash = (boar.variant === 'enerve' || boar.variant === 'royal') && (Math.random() < 0.10);
+                            boar.stateTimer = boar.fastDash ? 0.58 : 0.92;
                             boar.hasDealtDamageThisCharge = false;
                             maybePlayBoarChargeSound();
                         }
                     } else if (boar.state === 'charging') {
-                        // Charge rectiligne à grande vitesse (16.5 m/s) !
+                        // Charge rectiligne à grande vitesse (16.5 m/s, ou 33 m/s lors d'un rush éclair 2x !)
                         boar.stateTimer -= dt;
-                        const chargeSpeed = 16.5;
+                        const chargeSpeed = boar.fastDash ? 33.0 : 16.5;
                         const nx = bx + boar.chargeDirX * chargeSpeed * dt;
                         const nz = bz + boar.chargeDirZ * chargeSpeed * dt;
 
@@ -14450,9 +14771,7 @@
                     activeInteractable = {
                         type: 'shooting_stand',
                         name: 'Stand de Tir',
-                        prompt: (equippedWeapon === 'bow' && isQuiverEquipped && besaceArrows > 0)
-                            ? 'Jouer à la Chasse au Canard (Arc en POV)'
-                            : 'Inspecter le Stand de Tir (Arc + Carquois équipés au Coffre requis)'
+                        prompt: 'Essayer le tir aux canards'
                     };
                 } else if (!hasBarnGrimoire && Math.hypot(px - (-41.7), pz - 15.5) < 3.2) {
                     activeInteractable = {
@@ -14516,7 +14835,7 @@
                         name: 'Pont-Levis du Château',
                         prompt: isDrawbridgeOpen
                             ? (hasDefeatedComte ? 'Rentrer dans le château' : 'Rentrer dans le château et affronter le Comte')
-                            : `Abaisser le Pont-Levis du Château (Niveau 2 requis — Votre niveau : ${playerLevel})`
+                            : `Abaisser le Pont-Levis du Château (Niveau 9 requis — Votre niveau : ${playerLevel})`
                     };
                 }
             }
