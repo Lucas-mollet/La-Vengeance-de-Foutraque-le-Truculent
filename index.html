@@ -1535,20 +1535,25 @@
 
             <!-- Onglets principaux du menu de Golbute -->
             <div id="dialogue-actions" class="golbute-tabs">
-                <button class="action-btn" id="btn-drink-beer">🍺 Boire une bière (+30 PV)</button>
-                <button class="action-btn" id="btn-play-beer">🎲 Curling de Golbute</button>
+                <button class="action-btn" id="btn-drink-beer">🍺 Boire une bière</button>
+                <button class="action-btn" id="btn-play-beer">Curling de Golbute</button>
                 <button class="action-btn" id="btn-tab-sell">💰 Vendre</button>
             </div>
 
-            <!-- Boutons Quêtes & Changement de Musique quand on parle à Gwendoline -->
+            <!-- Boutons Quêtes & Musique quand on parle à Gwendoline -->
             <div id="gwendoline-actions" class="golbute-tabs" style="display:none;">
                 <button class="action-btn" id="btn-gwendoline-quests">📜 Quêtes</button>
-                <button class="action-btn" id="btn-gwendoline-music">🎵 Changer la musique</button>
+                <button class="action-btn" id="btn-gwendoline-music">🎵 Arrête de jouer jeune donzelle s'il te plait</button>
+            </div>
+
+            <!-- Dialogue interactif avant d'affronter le Comte -->
+            <div id="comte-dialogue-actions" class="golbute-tabs" style="display:none;">
+                <button class="action-btn" id="btn-comte-fight">⚔️ « J'ai longuement attendu ce jour, ta mort soulagera mon ressentiment »</button>
             </div>
 
             <!-- Dialogue interactif d'entrée auprès de la Comtesse myope -->
             <div id="countess-dialogue-actions" class="golbute-tabs" style="display:none;">
-                <button class="action-btn" id="btn-countess-heu">💬 « Heu oui oui »</button>
+                <button class="action-btn" id="btn-countess-heu">💬 « Heu non non »</button>
                 <button class="action-btn" id="btn-countess-start-quiz" style="display:none;">❤️ Commencer le test (15 sans faute)</button>
             </div>
 
@@ -2093,7 +2098,7 @@
         <div id="beer-result-banner">
             <div id="beer-result-title">Vous avez battu Golbute le tavernier</div>
             <div class="result-actions">
-                <button class="action-btn" id="btn-replay-beer">🎲 Rejouer</button>
+                <button class="action-btn" id="btn-replay-beer">Rejouer</button>
                 <button class="close-btn" id="close-beer-game-btn">Quitter le bar [Échap]</button>
             </div>
         </div>
@@ -3014,10 +3019,11 @@
 
         // Épaulettes dorées 3D pour "Armure" et "Habits de comte"
         const playerShoulderPads = new THREE.Group();
+        const matArmureGold = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.72, roughness: 0.22, emissive: 0x3d2800, emissiveIntensity: 0.65 });
         for (let sx of [-0.38, 0.38]) {
             const pad = new THREE.Mesh(
                 new THREE.BoxGeometry(0.26, 0.16, 0.42),
-                new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.85, roughness: 0.2 })
+                matArmureGold
             );
             pad.position.set(sx, 0.34, 0);
             playerShoulderPads.add(pad);
@@ -3025,9 +3031,9 @@
         playerShoulderPads.visible = false;
         player.torso.add(playerShoulderPads);
 
-        // Cuirasse large dorée avec bande noire 3D pour "Armure armurée"
+        // Cuirasse large en or éclatant avec bande noire 3D pour "Armure armurée"
         const playerHeavyGoldArmor = new THREE.Group();
-        const matHeavyGoldPlate = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.92, roughness: 0.16 });
+        const matHeavyGoldPlate = new THREE.MeshStandardMaterial({ color: 0xffe042, metalness: 0.52, roughness: 0.18, emissive: 0x855e00, emissiveIntensity: 0.85 });
         const matHeavyBlackBand = new THREE.MeshStandardMaterial({ color: 0x141418, metalness: 0.45, roughness: 0.35 });
         const heavyCuirass = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.80, 0.44), matHeavyGoldPlate);
         heavyCuirass.castShadow = true;
@@ -4754,23 +4760,36 @@
         const CASTLE_X = 22;
         const CASTLE_Z = 195;
         const castleGroup = new THREE.Group();
-        const castleY = getTerrainHeight(CASTLE_X, CASTLE_Z);
-        castleGroup.position.set(CASTLE_X, castleY + 2, CASTLE_Z);
+        // Ancrer le château à la hauteur exacte du sol devant le pont-levis (+ fondations profondes pour qu'aucun mur/tour ne lévite jamais sur la pente !)
+        const castleFrontY = getTerrainHeight(CASTLE_X, CASTLE_Z - 25);
+        const castleCenterY = getTerrainHeight(CASTLE_X, CASTLE_Z);
+        const castleY = Math.max(castleFrontY, castleCenterY);
+        castleGroup.position.set(CASTLE_X, castleY, CASTLE_Z);
 
         const matCastleStone = new THREE.MeshStandardMaterial({ color: 0x8d8980, roughness: 0.85 });
+        const matCastleFoundation = new THREE.MeshStandardMaterial({ color: 0x6c6860, roughness: 0.92 });
         const matSlateRoof = new THREE.MeshStandardMaterial({ color: 0x263b54, roughness: 0.7 });
 
-        // Douves en eau autour du rempart avant
+        // Soubassement massif en pierre enfoui profondément dans la colline (empêche toute lévitation même sur l'herbe en pente !)
+        const castleFoundationPlinth = new THREE.Mesh(new THREE.BoxGeometry(74, 14, 48), matCastleFoundation);
+        castleFoundationPlinth.position.set(0, -6.9, -2);
+        castleFoundationPlinth.receiveShadow = true;
+        castleGroup.add(castleFoundationPlinth);
+
+        // Douves en eau posées au ras du sol devant le rempart avant (avec margelle en pierre enfouie)
+        const moatBasin = new THREE.Mesh(new THREE.BoxGeometry(66, 8, 12), matCastleFoundation);
+        moatBasin.position.set(0, -4.3, -28);
+        castleGroup.add(moatBasin);
         const moatMesh = new THREE.Mesh(
             new THREE.BoxGeometry(64, 0.4, 10),
             new THREE.MeshStandardMaterial({ color: 0x1d6896, roughness: 0.2, metalness: 0.3 })
         );
-        moatMesh.position.set(0, -1.6, -28);
+        moatMesh.position.set(0, -0.15, -28);
         castleGroup.add(moatMesh);
 
-        // Grand Donjon central
-        const keep = new THREE.Mesh(new THREE.BoxGeometry(22, 34, 22), matCastleStone);
-        keep.position.y = 17;
+        // Grand Donjon central (descend dans le soubassement)
+        const keep = new THREE.Mesh(new THREE.BoxGeometry(22, 42, 22), matCastleStone);
+        keep.position.y = 13;
         keep.castShadow = true;
         castleGroup.add(keep);
 
@@ -4779,11 +4798,11 @@
         keepRoof.rotation.y = Math.PI / 4;
         castleGroup.add(keepRoof);
 
-        // Remparts avant gauche et droite encadrant la grande porte à Pont-Levis
-        const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(22, 17, 4), matCastleStone);
-        wallLeft.position.set(-17, 8.5, -22);
-        const wallRight = new THREE.Mesh(new THREE.BoxGeometry(22, 17, 4), matCastleStone);
-        wallRight.position.set(17, 8.5, -22);
+        // Remparts avant gauche et droite encadrant la grande porte à Pont-Levis (prolongés dans le sol)
+        const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(22, 25, 4), matCastleStone);
+        wallLeft.position.set(-17, 4.5, -22);
+        const wallRight = new THREE.Mesh(new THREE.BoxGeometry(22, 25, 4), matCastleStone);
+        wallRight.position.set(17, 4.5, -22);
         const wallTopGate = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 4.4), matCastleStone);
         wallTopGate.position.set(0, 14, -22);
         castleGroup.add(wallLeft, wallRight, wallTopGate);
@@ -4824,8 +4843,8 @@
 
         const towerCoords = [[-28, -22], [28, -22], [-34, 12], [34, 12]];
         towerCoords.forEach(([tx, tz]) => {
-            const tower = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.2, 28, 14), matCastleStone);
-            tower.position.set(tx, 14, tz);
+            const tower = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.5, 38, 14), matCastleStone);
+            tower.position.set(tx, 9, tz);
             tower.castShadow = true;
             const tRoof = new THREE.Mesh(new THREE.ConeGeometry(7.2, 12, 14), matSlateRoof);
             tRoof.position.set(tx, 34, tz);
@@ -5633,6 +5652,29 @@
         comteMeshObj.group.position.set(0, 0, -18);
         castleInteriorGroup.add(comteMeshObj.group);
 
+        // Aura lumineuse rouge & cercle d'avertissement au sol pour le coup circulaire 360° fatal du Comte (3s de charge immobile) !
+        const comteChargeGlowLight = new THREE.PointLight(0xff1e2d, 0, 12);
+        comteChargeGlowLight.position.set(0, 1.8, 0);
+        comteMeshObj.group.add(comteChargeGlowLight);
+
+        const COMTE_SPIN_RADIUS = 5.3;
+        const comteSpinRingGroup = new THREE.Group();
+        const comteSpinOuterRing = new THREE.Mesh(
+            new THREE.RingGeometry(COMTE_SPIN_RADIUS - 0.28, COMTE_SPIN_RADIUS, 44),
+            new THREE.MeshBasicMaterial({ color: 0xff1e2d, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+        );
+        comteSpinOuterRing.rotation.x = -Math.PI / 2;
+        const comteSpinChargeFill = new THREE.Mesh(
+            new THREE.CircleGeometry(COMTE_SPIN_RADIUS, 44),
+            new THREE.MeshBasicMaterial({ color: 0xff0022, side: THREE.DoubleSide, transparent: true, opacity: 0.30 })
+        );
+        comteSpinChargeFill.rotation.x = -Math.PI / 2;
+        comteSpinChargeFill.position.y = 0.01;
+        comteSpinRingGroup.add(comteSpinOuterRing, comteSpinChargeFill);
+        comteSpinRingGroup.position.set(0, 0.09, -18);
+        comteSpinRingGroup.visible = false;
+        castleInteriorGroup.add(comteSpinRingGroup);
+
         const comteBoss = {
             mesh: comteMeshObj,
             group: comteMeshObj.group,
@@ -5644,8 +5686,13 @@
             burnTicksRemaining: 0,
             burnTickTimer: 0,
             alive: true,
-            state: 'idle',
+            combatStarted: false,
+            state: 'waiting_dialogue',
             stateTimer: 0,
+            specialCooldown: 4.5,
+            chargeDirX: 0,
+            chargeDirZ: 1,
+            spinStartYaw: 0,
             dyingTimer: 0,
             cycle: 0,
             hitFlash: 0
@@ -7719,6 +7766,8 @@
                 playerComteNobleFront.visible = false;
                 player.matTunic.metalness = 0.0;
                 player.matTunic.roughness = 0.85;
+                player.matTunic.emissive.setHex(0x000000);
+                player.matTunic.emissiveIntensity = 1.0;
                 if (wasComte && item.id !== 'habits_comte') {
                     playerSpeedMult = 1.0 + ((EQUIPMENT_CATALOG[equippedPantsId] && EQUIPMENT_CATALOG[equippedPantsId].speedBonus) || 0);
                     if (equippedPantsId === 'pantalon_normal') {
@@ -7738,14 +7787,18 @@
                 } else if (item.id === 'armure') {
                     // L'armure prend l'ancien skin doré avec épaulettes de l'armure armurée !
                     player.matTunic.color.setHex(0xffd166);
-                    player.matTunic.metalness = 0.9;
-                    player.matTunic.roughness = 0.18;
+                    player.matTunic.metalness = 0.72;
+                    player.matTunic.roughness = 0.22;
+                    player.matTunic.emissive.setHex(0x3d2800);
+                    player.matTunic.emissiveIntensity = 0.65;
                     playerShoulderPads.visible = true;
                 } else if (item.id === 'armure_armuree') {
-                    // L'armure armurée est plus large, dorée et barrée d'une bande noire !
-                    player.matTunic.color.setHex(0xffd166);
-                    player.matTunic.metalness = 0.92;
-                    player.matTunic.roughness = 0.16;
+                    // L'armure armurée est plus large, en or éclatant (encore plus dorée que le casque) et barrée d'une bande noire !
+                    player.matTunic.color.setHex(0xffe042);
+                    player.matTunic.metalness = 0.52;
+                    player.matTunic.roughness = 0.18;
+                    player.matTunic.emissive.setHex(0x855e00);
+                    player.matTunic.emissiveIntensity = 0.85;
                     playerHeavyGoldArmor.visible = true;
                 } else if (item.id === 'habits_comte') {
                     // TRANSFORMATION INTÉGRALE EN COMTE : plus de hache, plus d'arc, plus de carquois, plus de heaume ni de jambières de combat !
@@ -8339,8 +8392,11 @@
             document.getElementById('boar-hud').style.display = 'none';
 
             // Une fois le Comte vaincu une première fois, on n'a plus jamais à le ré-affronter !
+            comteSpinRingGroup.visible = false;
+            comteChargeGlowLight.intensity = 0;
             if (hasDefeatedComte) {
                 comteBoss.alive = false;
+                comteBoss.combatStarted = false;
                 comteBoss.state = 'dead';
                 comteBoss.group.visible = false;
                 if (comteBoss.mesh.hpBarGroup) comteBoss.mesh.hpBarGroup.visible = false;
@@ -8360,13 +8416,15 @@
                 chamberDoorInCastleGroup.visible = false;
 
                 comteBoss.alive = true;
+                comteBoss.combatStarted = false;
                 comteBoss.hp = comteBoss.maxHp;
                 comteBoss.burnTicksRemaining = 0;
-                comteBoss.state = 'idle';
+                comteBoss.state = 'waiting_dialogue';
+                comteBoss.specialCooldown = 4.5;
                 comteBoss.group.position.set(0, 0, -18);
                 comteBoss.group.rotation.set(0, 0, 0);
-                comteBoss.mesh.rightArm.rotation.x = 0;
-                comteBoss.mesh.leftArm.rotation.x = 0;
+                comteBoss.mesh.rightArm.rotation.set(0, 0, 0);
+                comteBoss.mesh.leftArm.rotation.set(0, 0, 0);
                 if (comteBoss.mesh.hpBarGroup) comteBoss.mesh.hpBarGroup.visible = false;
                 updateComteFloatingHpBar();
                 comteBoss.group.visible = true;
@@ -9000,7 +9058,7 @@
         const crosshairRingEl = document.getElementById('crosshair-ring');
 
         function spawnFlyingDuck() {
-            // 8% de chance d'apparition d'un Canard en Or (2x plus rapide, vaut 5x plus !)
+            // 8% de chance d'apparition d'un Canard en Or (1.5x plus rapide, vaut 5x plus !)
             const isGolden = Math.random() < 0.08;
             const duckObj = createDuck3DMesh(isGolden);
             const fromLeft = Math.random() < 0.5;
@@ -9009,7 +9067,7 @@
             const startZ = STAND_Z + 18 + Math.random() * 18;
             const startY = getTerrainHeight(STAND_X, STAND_Z) + 6.5 + Math.random() * 5.0;
             const baseSpeed = 4.2 + Math.random() * 2.0;
-            const speed = isGolden ? (baseSpeed * 2.0) : baseSpeed;
+            const speed = isGolden ? (baseSpeed * 1.5) : baseSpeed;
 
             duckObj.group.position.set(startX, startY, startZ);
             duckObj.group.rotation.y = fromLeft ? 0 : Math.PI;
@@ -9554,6 +9612,8 @@
         // ==========================================
         const dialogueActionsEl = document.getElementById('dialogue-actions');
         const gwendolineActionsEl = document.getElementById('gwendoline-actions');
+        const comteDialogueActionsEl = document.getElementById('comte-dialogue-actions');
+        const btnComteFightEl = document.getElementById('btn-comte-fight');
         const countessDialogueActionsEl = document.getElementById('countess-dialogue-actions');
         const shepherdDialogueActionsEl = document.getElementById('shepherd-dialogue-actions');
         const btnCountessHeuEl = document.getElementById('btn-countess-heu');
@@ -9567,8 +9627,37 @@
             golbuteSellPanelEl.style.display = 'none';
             if (questsPanelEl) questsPanelEl.style.display = 'none';
             if (gwendolineActionsEl) gwendolineActionsEl.style.display = 'none';
+            if (comteDialogueActionsEl) comteDialogueActionsEl.style.display = 'none';
             if (countessDialogueActionsEl) countessDialogueActionsEl.style.display = 'none';
             if (shepherdDialogueActionsEl) shepherdDialogueActionsEl.style.display = 'none';
+        }
+
+        function openComteIntroDialogue() {
+            if (!comteBoss || !comteBoss.alive || comteBoss.combatStarted) return;
+            isDialogueOpen = true;
+            dialogueSpeaker.textContent = "Le Comte du Château";
+            dialogueText.textContent = "« Que fais-tu ici paysan ? La correction que je t'ai infligée l'autre jour ne t'a pas suffi ? »";
+            dialogueActionsEl.style.display = 'none';
+            hideAllGolbuteSubPanels();
+            if (comteDialogueActionsEl) comteDialogueActionsEl.style.display = 'flex';
+            dialogueCloseEl.style.display = 'block';
+            dialogueBox.style.display = 'block';
+            promptEl.style.display = 'none';
+        }
+
+        if (btnComteFightEl) {
+            btnComteFightEl.addEventListener('click', () => {
+                closeDialogue();
+                if (comteBoss && comteBoss.alive && !comteBoss.combatStarted) {
+                    comteBoss.combatStarted = true;
+                    comteBoss.state = 'chase';
+                    comteBoss.specialCooldown = 4.0;
+                    if (comteBoss.mesh && comteBoss.mesh.hpBarGroup) {
+                        comteBoss.mesh.hpBarGroup.visible = true;
+                        updateComteFloatingHpBar();
+                    }
+                }
+            });
         }
 
         // ==========================================
@@ -9602,10 +9691,11 @@
 
             isDialogueOpen = true;
             dialogueSpeaker.textContent = "La Comtesse";
-            dialogueText.textContent = "« Ah c'est vous M. le Comte ? »";
+            dialogueText.textContent = "« Mon défunt mari est décédé, je cherche un nouveau prétendant pour refaire ma vie. Je suis myope, votre visage m'est inconnu et vous dégagez une odeur bestiale... Rassurez-moi, vous n'êtes pas un paysan déguisé en noble ? »";
             dialogueActionsEl.style.display = 'none';
             hideAllGolbuteSubPanels();
             countessDialogueActionsEl.style.display = 'flex';
+            btnCountessHeuEl.textContent = "💬 « Heu non non »";
             btnCountessHeuEl.style.display = 'inline-block';
             btnCountessStartQuizEl.textContent = "❤️ Commencer le test (15 sans faute)";
             btnCountessStartQuizEl.style.display = 'none';
@@ -9615,8 +9705,8 @@
         }
 
         btnCountessHeuEl.addEventListener('click', () => {
-            dialogueSpeaker.textContent = "La Comtesse (plissant les yeux)";
-            dialogueText.textContent = "« Je suis myope, permettez-moi de vous soumettre à un test pour vérifier que ça n'est pas un gueux qui se fait passer pour mon mari ! »";
+            dialogueSpeaker.textContent = "La Comtesse";
+            dialogueText.textContent = "« Très bien, prouvez-moi que vous êtes digne de mes faveurs et que vous êtes un homme lettré ! »";
             btnCountessHeuEl.style.display = 'none';
             btnCountessStartQuizEl.style.display = 'inline-block';
         });
@@ -10147,9 +10237,9 @@
             }, durationMs);
         }
 
-        // QUÊTES DE GWENDOLINE (5 quêtes avec suivi automatique et récompenses immédiates !)
+        // QUÊTES DE GWENDOLINE (suivi automatique et récompenses immédiates !)
         let boarTauntCount = 0;
-        const BOAR_TAUNT_TARGET = 3;
+        const BOAR_TAUNT_TARGET = 5;
         let isBoarTauntQuestCompleted = false;
 
         let duckHitStreak = 0;
@@ -10296,9 +10386,7 @@
                     isBoarTauntQuestCompleted = true;
                     playerEcus += 25;
                     updateGoldUI();
-                    showQuestToast(`🏆 Quête terminée : Narguer un sanglier (3/3) ! +25 Écus 🪙`, 4500);
-                } else {
-                    showQuestToast(`🗣️ Sanglier nargué ! (${boarTauntCount} / ${BOAR_TAUNT_TARGET})`, 2500);
+                    showQuestToast(`🏆 Quête accomplie : Narguer un sanglier ! +25 Écus 🪙`, 4800);
                 }
             }
         }
@@ -10429,20 +10517,33 @@
         ];
         let currentMusicTrackIdx = 0;
         let hasStartedBgMusicOnce = false;
+        let isGwendolineMusicPaused = false;
         const bgMusicAudio = new Audio();
         bgMusicAudio.loop = false; // Enchaîne automatiquement les 5 pistes l'une après l'autre !
         bgMusicAudio.volume = 0.45;
 
+        function updateGwendolineMusicButtonLabel() {
+            const btn = document.getElementById('btn-gwendoline-music');
+            if (!btn) return;
+            btn.textContent = isGwendolineMusicPaused
+                ? "🎵 Joue Gwendoline !"
+                : "🎵 Arrête de jouer jeune donzelle s'il te plait";
+        }
+
         bgMusicAudio.addEventListener('ended', () => {
             // Si la musique n'est pas coupée, on passe automatiquement à la piste suivante parmi les 5 musiques !
-            if (gwendolineTracks[currentMusicTrackIdx] && gwendolineTracks[currentMusicTrackIdx].src) {
+            if (!isGwendolineMusicPaused && gwendolineTracks[currentMusicTrackIdx] && gwendolineTracks[currentMusicTrackIdx].src) {
                 currentMusicTrackIdx = (currentMusicTrackIdx + 1) % 5;
                 playCurrentGwendolineTrack();
             }
         });
 
         function playCurrentGwendolineTrack() {
-            const track = gwendolineTracks[currentMusicTrackIdx];
+            if (isGwendolineMusicPaused) {
+                bgMusicAudio.pause();
+                return;
+            }
+            const track = gwendolineTracks[currentMusicTrackIdx % 5];
             if (track && track.src) {
                 bgMusicAudio.src = track.src;
                 bgMusicAudio.play().catch(() => {});
@@ -10454,7 +10555,9 @@
         function ensureBgMusicStarted() {
             if (!hasStartedBgMusicOnce) {
                 hasStartedBgMusicOnce = true;
-                playCurrentGwendolineTrack();
+                if (!isGwendolineMusicPaused) {
+                    playCurrentGwendolineTrack();
+                }
             } else {
                 resumeBgMusicIfNeeded();
             }
@@ -10463,9 +10566,9 @@
         // Reprise automatique de la musique si le son de l'ordinateur ou le périphérique audio est coupé puis remis !
         let musicKeepAliveTimer = 0;
         function resumeBgMusicIfNeeded() {
-            if (!hasStartedBgMusicOnce) return;
-            const track = gwendolineTracks[currentMusicTrackIdx];
-            if (!track || !track.src) return; // L'utilisateur a volontairement coupé la musique chez Gwendoline
+            if (!hasStartedBgMusicOnce || isGwendolineMusicPaused) return;
+            const track = gwendolineTracks[currentMusicTrackIdx % 5];
+            if (!track || !track.src) return;
             if (typeof beerAudioCtx !== 'undefined' && beerAudioCtx && beerAudioCtx.state === 'suspended') {
                 beerAudioCtx.resume().catch(() => {});
             }
@@ -10486,14 +10589,14 @@
 
         document.getElementById('btn-gwendoline-music').addEventListener('click', () => {
             hasStartedBgMusicOnce = true;
-            currentMusicTrackIdx = (currentMusicTrackIdx + 1) % gwendolineTracks.length;
-            const track = gwendolineTracks[currentMusicTrackIdx];
-            playCurrentGwendolineTrack();
-            if (track.src) {
-                dialogueText.textContent = `« 🎵 Je change d'air sur ma mandoline : "${track.name}" ! (Les 5 musiques s'enchaînent automatiquement.) »`;
+            isGwendolineMusicPaused = !isGwendolineMusicPaused;
+            if (isGwendolineMusicPaused) {
+                bgMusicAudio.pause();
             } else {
-                dialogueText.textContent = `« 🔇 Je pose les doigts sur les cordes de ma mandoline (Musique coupée). »`;
+                currentMusicTrackIdx = (currentMusicTrackIdx + 1) % 5;
+                playCurrentGwendolineTrack();
             }
+            updateGwendolineMusicButtonLabel();
         });
 
         // VENTE À L'UNITÉ (VENDRE x1) AUPRÈS DE GOLBUTE POUR LES 4 VIANDES DISPONIBLES (PRIX DU CANARD SELON LE NIVEAU) !
@@ -10948,9 +11051,9 @@
             }
         }
 
-        // Fonction pour infliger des dégâts au Comte du Château (1 000 PV, 200 dégâts -> Coffre avec 2 Grimoires + Habits de Comte) !
+        // Fonction pour infliger des dégâts au Comte du Château (1 500 PV, 200 dégâts -> Coffre avec 2 Grimoires + Habits de Comte) !
         function applyDamageToComte(dmg, fromX, fromZ, burnTicks = 0, burnDamage = 0) {
-            if (!comteBoss || !comteBoss.alive) return;
+            if (!comteBoss || !comteBoss.alive || !comteBoss.combatStarted) return;
             comteBoss.hp = Math.max(0, comteBoss.hp - dmg);
             comteBoss.hitFlash = 0.28;
             impactCameraShake = 0.32;
@@ -10967,7 +11070,7 @@
                 updateComteFloatingHpBar();
             }
 
-            if (fromX !== null && fromZ !== null) {
+            if (fromX !== null && fromZ !== null && comteBoss.state !== 'spin_charge' && comteBoss.state !== 'spin_attack') {
                 const pushAngle = Math.atan2(comteBoss.group.position.x - fromX, comteBoss.group.position.z - fromZ);
                 const nx = comteBoss.group.position.x + Math.sin(pushAngle) * 0.65;
                 const nz = comteBoss.group.position.z + Math.cos(pushAngle) * 0.65;
@@ -10992,6 +11095,8 @@
                 comteBoss.burnTicksRemaining = 0;
                 comteBoss.state = 'dying';
                 comteBoss.dyingTimer = 0;
+                comteSpinRingGroup.visible = false;
+                comteChargeGlowLight.intensity = 0;
                 hasDefeatedComte = true;
                 playRandomHahaSound();
 
@@ -11005,6 +11110,16 @@
                 castleRewardChestLidTargetAngle = 0;
                 castleRewardChestLidPivot.rotation.x = 0;
                 castleRewardChestGroup.visible = true;
+
+                // Message de félicitations dès que le Comte est vaincu !
+                isDialogueOpen = true;
+                dialogueSpeaker.textContent = "Vengeance accomplie !";
+                dialogueText.textContent = "« Félicitations, vous vous êtes vengé du Comte ! »";
+                dialogueActionsEl.style.display = 'none';
+                hideAllGolbuteSubPanels();
+                dialogueCloseEl.style.display = 'block';
+                dialogueBox.style.display = 'block';
+                promptEl.style.display = 'none';
             }
         }
 
@@ -11402,6 +11517,7 @@
                     dialogueText.textContent = rndLine;
                     dialogueActionsEl.style.display = 'none';
                     hideAllGolbuteSubPanels();
+                    updateGwendolineMusicButtonLabel();
                     gwendolineActionsEl.style.display = 'flex';
                     dialogueCloseEl.style.display = 'block';
                     dialogueBox.style.display = 'block';
@@ -11437,6 +11553,8 @@
                     exitCastleToForest();
                 } else if (activeInteractable.type === "castle_reward_chest") {
                     openCastleRewardChest();
+                } else if (activeInteractable.type === "talk_comte") {
+                    openComteIntroDialogue();
                 } else if (activeInteractable.type === "enter_countess_chamber") {
                     // Pour entrer dans la chambre de la Comtesse, il faut obligatoirement porter les Habits de Comte !
                     if (equippedVestId !== 'habits_comte') {
@@ -12217,11 +12335,11 @@
                     }
                 }
 
-                // 2. Collision flèche -> canard en vol (dont Canards en Or 2x plus rapides et qui valent 5x plus !)
+                // 2. Collision flèche -> canard en vol (hitbox +15% = 1.90, dont Canards en Or 1.5x plus rapides et qui valent 5x plus !)
                 let hitDuck = false;
                 for (const duck of flyingDucks) {
                     if (!duck.alive) continue;
-                    if (arr.mesh.position.distanceTo(duck.mesh.position) < 1.65) {
+                    if (arr.mesh.position.distanceTo(duck.mesh.position) < 1.90) {
                         duck.alive = false;
                         duck.fallVy = -2.0;
                         hitDuck = true;
@@ -12701,17 +12819,17 @@
                                     caveTrollBoss.mesh.rightArm.rotation.x = sw * 0.6;
                                 } else {
                                     caveTrollBoss.state = 'windup';
-                                    caveTrollBoss.stateTimer = 0.71; // Vitesse de frappe diminuée de 20% !
+                                    caveTrollBoss.stateTimer = 0.65; // Vitesse de frappe augmentée de 10% !
                                     caveTrollBoss.hasDealtDamage = false;
                                 }
                             } else if (caveTrollBoss.state === 'windup') {
                                 caveTrollBoss.stateTimer -= dt;
                                 caveTrollBoss.group.rotation.y = angleToP;
-                                const raiseT = 1.0 - Math.max(0, caveTrollBoss.stateTimer / 0.71);
+                                const raiseT = 1.0 - Math.max(0, caveTrollBoss.stateTimer / 0.65);
                                 caveTrollBoss.mesh.rightArm.rotation.x = -raiseT * 2.65;
                                 if (caveTrollBoss.stateTimer <= 0) {
                                     caveTrollBoss.state = 'attack';
-                                    caveTrollBoss.stateTimer = 0.28;
+                                    caveTrollBoss.stateTimer = 0.25;
                                 }
                             } else if (caveTrollBoss.state === 'attack') {
                                 caveTrollBoss.stateTimer -= dt;
@@ -12730,7 +12848,7 @@
                                 }
                                 if (caveTrollBoss.stateTimer <= 0) {
                                     caveTrollBoss.state = 'cooldown';
-                                    caveTrollBoss.stateTimer = 1.20;
+                                    caveTrollBoss.stateTimer = 1.09;
                                 }
                             } else if (caveTrollBoss.state === 'cooldown') {
                                 caveTrollBoss.stateTimer -= dt;
@@ -12797,46 +12915,177 @@
                         const distToP = Math.hypot(px - cx, pz - cz);
                         const angleToP = Math.atan2(px - cx, pz - cz);
 
-                        if (comteBoss.state === 'idle') {
+                        if (comteBoss.state === 'waiting_dialogue' || !comteBoss.combatStarted) {
+                            comteSpinRingGroup.visible = false;
+                            comteChargeGlowLight.intensity = 0;
+                            comteBoss.cycle += dt * 2.2;
+                            comteBoss.group.rotation.y = angleToP;
+                            comteBoss.mesh.rightArm.rotation.set(Math.sin(comteBoss.cycle) * 0.08, 0, 0);
+                            comteBoss.mesh.leftArm.rotation.set(-0.2, 0, 0);
+                            comteBoss.mesh.leftLeg.rotation.x *= 0.85;
+                            comteBoss.mesh.rightLeg.rotation.x *= 0.85;
+                        } else if (comteBoss.state === 'idle') {
                             comteBoss.cycle += dt * 2.5;
                             comteBoss.mesh.rightArm.rotation.x = Math.sin(comteBoss.cycle) * 0.1;
                             if (distToP < 25.0 || pz < 6.0) {
                                 comteBoss.state = 'chase';
                             }
                         } else if (comteBoss.state === 'chase') {
+                            comteSpinRingGroup.visible = false;
+                            comteChargeGlowLight.intensity = 0;
                             comteBoss.group.rotation.y = angleToP;
-                            if (distToP > 2.65) {
-                                const comteSpeed = 7.0; // Vitesse de déplacement du Comte +25% !
-                                const nx = cx + Math.sin(angleToP) * comteSpeed * dt;
-                                const nz = cz + Math.cos(angleToP) * comteSpeed * dt;
-                                // Le Comte peut maintenant nous poursuivre partout, y compris dans tout le hall d'entrée !
-                                if ((nz < 5.5 && Math.abs(nx) < 11.4 && nz > -25.8) || (nz >= 5.5 && Math.abs(nx) < 3.1 && nz < 22.8)) {
-                                    comteBoss.group.position.x = nx;
-                                    comteBoss.group.position.z = nz;
+                            comteBoss.specialCooldown = Math.max(0, (comteBoss.specialCooldown || 0) - dt);
+
+                            // Attaques spéciales périodiques du Comte : charge rapide façon sanglier OU coup circulaire 360° fatal (3s de charge immobile) !
+                            if (comteBoss.specialCooldown <= 0 && !isDialogueOpen && distToP < 18.0) {
+                                if (distToP > 5.0 && Math.random() < 0.52) {
+                                    comteBoss.state = 'charge_windup';
+                                    comteBoss.stateTimer = 0.72;
+                                    const dLen = distToP || 1;
+                                    comteBoss.chargeDirX = (px - cx) / dLen;
+                                    comteBoss.chargeDirZ = (pz - cz) / dLen;
+                                    comteBoss.group.rotation.y = Math.atan2(comteBoss.chargeDirX, comteBoss.chargeDirZ);
+                                    comteBoss.hasDealtDamage = false;
+                                } else if (distToP < 12.5) {
+                                    comteBoss.state = 'spin_charge';
+                                    comteBoss.stateTimer = 3.0;
+                                    comteBoss.spinStartYaw = comteBoss.group.rotation.y;
+                                    comteBoss.hasDealtDamage = false;
+                                    comteSpinRingGroup.position.set(cx, 0.09, cz);
+                                    comteSpinChargeFill.scale.set(0.05, 0.05, 1);
+                                    comteSpinRingGroup.visible = true;
+                                    showQuestToast("⚠️ Le Comte charge son coup circulaire 360° fatal (3s) — Éloignez-vous !", 2900);
                                 }
-                                comteBoss.cycle += dt * 12;
-                                const sw = Math.sin(comteBoss.cycle) * 0.56;
-                                comteBoss.mesh.leftLeg.rotation.x = sw;
-                                comteBoss.mesh.rightLeg.rotation.x = -sw;
-                                comteBoss.mesh.leftArm.rotation.x = -0.35;
-                                comteBoss.mesh.rightArm.rotation.x = sw * 0.65;
-                            } else {
-                                comteBoss.state = 'windup';
-                                comteBoss.stateTimer = 0.94; // Vitesse de frappe diminuée de 20% !
+                            }
+
+                            if (comteBoss.state === 'chase') {
+                                if (distToP > 2.65) {
+                                    const comteSpeed = 8.05; // Vitesse de déplacement du Comte +15% (7.0 * 1.15) !
+                                    const nx = cx + Math.sin(angleToP) * comteSpeed * dt;
+                                    const nz = cz + Math.cos(angleToP) * comteSpeed * dt;
+                                    // Le Comte peut nous poursuivre partout, y compris dans tout le hall d'entrée !
+                                    if ((nz < 5.5 && Math.abs(nx) < 11.4 && nz > -25.8) || (nz >= 5.5 && Math.abs(nx) < 3.1 && nz < 22.8)) {
+                                        comteBoss.group.position.x = nx;
+                                        comteBoss.group.position.z = nz;
+                                    }
+                                    comteBoss.cycle += dt * 13.5;
+                                    const sw = Math.sin(comteBoss.cycle) * 0.56;
+                                    comteBoss.mesh.leftLeg.rotation.x = sw;
+                                    comteBoss.mesh.rightLeg.rotation.x = -sw;
+                                    comteBoss.mesh.leftArm.rotation.x = -0.35;
+                                    comteBoss.mesh.rightArm.rotation.set(sw * 0.65, 0, 0);
+                                } else {
+                                    comteBoss.state = 'windup';
+                                    comteBoss.stateTimer = 0.85; // Vitesse d'attaque augmentée de 10% !
+                                    comteBoss.hasDealtDamage = false;
+                                }
+                            }
+                        } else if (comteBoss.state === 'charge_windup') {
+                            // Préparation de la charge rapide façon sanglier !
+                            comteBoss.stateTimer -= dt;
+                            comteChargeGlowLight.intensity = 2.4;
+                            comteBoss.cycle += dt * 26;
+                            comteBoss.mesh.leftLeg.rotation.x = Math.sin(comteBoss.cycle) * 0.6;
+                            comteBoss.mesh.rightLeg.rotation.x = -Math.sin(comteBoss.cycle) * 0.6;
+                            comteBoss.mesh.rightArm.rotation.set(-1.35, 0, 0);
+                            if (comteBoss.stateTimer <= 0) {
+                                comteBoss.state = 'charge_dash';
+                                comteBoss.stateTimer = 0.78;
                                 comteBoss.hasDealtDamage = false;
+                            }
+                        } else if (comteBoss.state === 'charge_dash') {
+                            // Charge ultra rapide en ligne droite !
+                            comteBoss.stateTimer -= dt;
+                            comteChargeGlowLight.intensity = 3.2;
+                            const dashSpeed = 19.5;
+                            const nx = cx + comteBoss.chargeDirX * dashSpeed * dt;
+                            const nz = cz + comteBoss.chargeDirZ * dashSpeed * dt;
+                            if ((nz < 5.5 && Math.abs(nx) < 11.4 && nz > -25.8) || (nz >= 5.5 && Math.abs(nx) < 3.1 && nz < 22.8)) {
+                                comteBoss.group.position.x = nx;
+                                comteBoss.group.position.z = nz;
+                            }
+                            comteBoss.cycle += dt * 24;
+                            const sw = Math.sin(comteBoss.cycle) * 0.85;
+                            comteBoss.mesh.leftLeg.rotation.x = sw;
+                            comteBoss.mesh.rightLeg.rotation.x = -sw;
+                            comteBoss.mesh.rightArm.rotation.set(-1.55, 0, 0);
+
+                            if (!comteBoss.hasDealtDamage && Math.hypot(px - comteBoss.group.position.x, pz - comteBoss.group.position.z) < 2.25) {
+                                comteBoss.hasDealtDamage = true;
+                                playerHp = Math.max(0, playerHp - comteBoss.damage);
+                                updateHpUI();
+                                flashDamageScreen();
+                                impactCameraShake = 0.65;
+                                if (playerHp <= 0) {
+                                    handlePlayerDeath("La charge fulgurante du Comte vous a terrassé ! ⚔️");
+                                }
+                            }
+                            if (comteBoss.stateTimer <= 0) {
+                                comteChargeGlowLight.intensity = 0;
+                                comteBoss.state = 'cooldown';
+                                comteBoss.stateTimer = 1.15;
+                                comteBoss.specialCooldown = 4.5 + Math.random() * 2.8;
+                            }
+                        } else if (comteBoss.state === 'spin_charge') {
+                            // 3 secondes d'armement IMMOBILE avant le grand coup circulaire 360° fatal !
+                            comteBoss.stateTimer -= dt;
+                            const chargeProg = Math.max(0, Math.min(1, 1.0 - (comteBoss.stateTimer / 3.0)));
+                            comteChargeGlowLight.intensity = 1.2 + chargeProg * 3.8 + Math.sin(elapsed * 22) * 0.5;
+                            comteSpinRingGroup.visible = true;
+                            comteSpinRingGroup.position.set(cx, 0.09, cz);
+                            const fillScale = Math.max(0.05, chargeProg);
+                            comteSpinChargeFill.scale.set(fillScale, fillScale, 1);
+
+                            // Position d'armement immobile : jambes campées, épée armée à l'horizontale sur le côté
+                            comteBoss.mesh.leftLeg.rotation.x = 0.2;
+                            comteBoss.mesh.rightLeg.rotation.x = -0.2;
+                            comteBoss.mesh.rightArm.rotation.set(-1.45, 0, -1.25 - chargeProg * 0.25);
+                            comteBoss.mesh.leftArm.rotation.set(-0.7, 0, 0.35);
+
+                            if (comteBoss.stateTimer <= 0) {
+                                comteBoss.state = 'spin_attack';
+                                comteBoss.stateTimer = 0.45;
+                                comteBoss.spinStartYaw = comteBoss.group.rotation.y;
+                                comteBoss.hasDealtDamage = false;
+                                playSound(sfx.attack);
+                            }
+                        } else if (comteBoss.state === 'spin_attack') {
+                            // Grand coup circulaire 360° FATAL autour du Comte !
+                            comteBoss.stateTimer -= dt;
+                            const spinProg = Math.max(0, Math.min(1, 1.0 - (comteBoss.stateTimer / 0.45)));
+                            comteBoss.group.rotation.y = comteBoss.spinStartYaw + spinProg * Math.PI * 2;
+                            comteBoss.mesh.rightArm.rotation.set(-1.55, 0, -1.45);
+                            comteChargeGlowLight.intensity = 5.0;
+                            comteSpinChargeFill.scale.set(1, 1, 1);
+
+                            if (!comteBoss.hasDealtDamage && distToP < COMTE_SPIN_RADIUS + 0.15) {
+                                comteBoss.hasDealtDamage = true;
+                                playerHp = 0;
+                                updateHpUI();
+                                flashDamageScreen();
+                                impactCameraShake = 0.9;
+                                handlePlayerDeath("Le grand coup d'épée circulaire à 360° du Comte vous a tranché net ! ⚔️💀");
+                            }
+                            if (comteBoss.stateTimer <= 0) {
+                                comteSpinRingGroup.visible = false;
+                                comteChargeGlowLight.intensity = 0;
+                                comteBoss.mesh.rightArm.rotation.set(0, 0, 0);
+                                comteBoss.state = 'cooldown';
+                                comteBoss.stateTimer = 1.5;
+                                comteBoss.specialCooldown = 6.5 + Math.random() * 3.0;
                             }
                         } else if (comteBoss.state === 'windup') {
                             comteBoss.stateTimer -= dt;
                             comteBoss.group.rotation.y = angleToP;
-                            const raiseT = 1.0 - Math.max(0, comteBoss.stateTimer / 0.94);
-                            comteBoss.mesh.rightArm.rotation.x = -raiseT * 2.6;
+                            const raiseT = 1.0 - Math.max(0, comteBoss.stateTimer / 0.85);
+                            comteBoss.mesh.rightArm.rotation.set(-raiseT * 2.6, 0, 0);
                             if (comteBoss.stateTimer <= 0) {
                                 comteBoss.state = 'attack';
-                                comteBoss.stateTimer = 0.36;
+                                comteBoss.stateTimer = 0.33;
                             }
                         } else if (comteBoss.state === 'attack') {
                             comteBoss.stateTimer -= dt;
-                            comteBoss.mesh.rightArm.rotation.x = 0.7;
+                            comteBoss.mesh.rightArm.rotation.set(0.7, 0, 0);
                             if (!comteBoss.hasDealtDamage) {
                                 comteBoss.hasDealtDamage = true;
                                 if (distToP < 3.15) {
@@ -12851,11 +13100,12 @@
                             }
                             if (comteBoss.stateTimer <= 0) {
                                 comteBoss.state = 'cooldown';
-                                comteBoss.stateTimer = 1.51;
+                                comteBoss.stateTimer = 1.37;
                             }
                         } else if (comteBoss.state === 'cooldown') {
                             comteBoss.stateTimer -= dt;
                             comteBoss.mesh.rightArm.rotation.x *= 0.88;
+                            comteBoss.mesh.rightArm.rotation.z *= 0.85;
                             if (comteBoss.stateTimer <= 0) {
                                 comteBoss.state = 'chase';
                             }
@@ -13256,8 +13506,8 @@
                     } else {
                         let rrSpeed = 4.6;
                         if (rDist < 34.0 && !isSheepRaceActive) {
-                            // Sans les Habits de Comte, il file à 15.8 m/s (impossible à attraper !) ; en tenue de Comte (+50% = 14.92 m/s), il fuit à 14.15 m/s en nous attirant au milieu des sangliers !
-                            rrSpeed = hasComteSpeed ? 14.15 : 15.8;
+                            // Lapin Arc-en-Ciel 5% plus lent : 13.44 m/s en tenue de Comte (+50% = 14.92 m/s), 15.01 m/s sans !
+                            rrSpeed = hasComteSpeed ? 13.44 : 15.01;
 
                             // Direction de fuite : s'éloigner de Froutraque ET foncer vers les sangliers vivants (zone Est autour du Moulin) !
                             const fleeLen = rDist || 1;
@@ -13783,7 +14033,13 @@
             } else if (currentZone === 'castle' && !isFieldBowAiming) {
                 const px = player.group.position.x;
                 const pz = player.group.position.z;
-                if (isCastleRewardChestSpawned && !isCastleRewardChestOpened && Math.hypot(px - CASTLE_CHEST_X, pz - CASTLE_CHEST_Z) < 3.5) {
+                if (comteBoss && comteBoss.alive && !comteBoss.combatStarted && Math.hypot(px - comteBoss.group.position.x, pz - comteBoss.group.position.z) < 5.5) {
+                    activeInteractable = {
+                        type: 'talk_comte',
+                        name: 'Le Comte du Château',
+                        prompt: 'Parler au Comte'
+                    };
+                } else if (isCastleRewardChestSpawned && !isCastleRewardChestOpened && Math.hypot(px - CASTLE_CHEST_X, pz - CASTLE_CHEST_Z) < 3.5) {
                     activeInteractable = {
                         type: 'castle_reward_chest',
                         name: 'Coffre Royal du Comte',
