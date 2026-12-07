@@ -1289,12 +1289,14 @@
         }
 
         .intro-story-card {
-            max-width: 720px;
-            width: 94%;
+            max-width: 980px;
+            width: 95%;
+            max-height: 92vh;
+            overflow-y: auto;
             background: linear-gradient(180deg, rgba(38, 23, 12, 0.98), rgba(20, 12, 6, 0.98));
             border: 3px solid #c59b27;
             border-radius: 14px;
-            padding: 30px 36px;
+            padding: 34px 46px;
             text-align: center;
             box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92), inset 0 0 40px rgba(197, 155, 39, 0.14);
         }
@@ -1302,17 +1304,17 @@
         .intro-story-card h2 {
             font-family: 'Cinzel', serif;
             color: #ffd166;
-            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-size: clamp(1.85rem, 3.4vw, 2.55rem);
             letter-spacing: 2px;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
             text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
         }
 
         .intro-story-text {
             color: #f4e6c9;
-            font-size: 1.1rem;
-            line-height: 1.68;
-            margin-bottom: 24px;
+            font-size: 1.28rem;
+            line-height: 1.72;
+            margin-bottom: 26px;
             white-space: pre-line;
         }
 
@@ -1510,6 +1512,10 @@
                     <span class="besace-count" id="duck-count">0</span>
                 </div>
                 <div class="meat-detail-row">
+                    <span>🐟 Poisson (10 🪙)</span>
+                    <span class="besace-count" id="fish-count">0</span>
+                </div>
+                <div class="meat-detail-row">
                     <span>🐗 Sanglier (10 🪙)</span>
                     <span class="besace-count" id="meat-count">0</span>
                 </div>
@@ -1559,8 +1565,8 @@
 
             <!-- Boutons Pari en Bois & Course sur Mouton quand on parle au Berger -->
             <div id="shepherd-dialogue-actions" class="golbute-tabs" style="display:none;">
-                <button class="action-btn shepherd-bet-btn" data-wood-bet="2">🪵 Parier 2 Bois (Gain ×2)</button>
-                <button class="action-btn shepherd-bet-btn" data-wood-bet="5">🪵 Parier 5 Bois (Gain ×2)</button>
+                <button class="action-btn shepherd-bet-btn" data-wood-bet="2">🪵 Parier 2 Bois</button>
+                <button class="action-btn shepherd-bet-btn" data-wood-bet="5">🪵 Parier 5 Bois</button>
                 <button class="action-btn shepherd-bet-btn" data-wood-bet="0" style="border-color:#8a7256; color:#e6d5b8;">🐑 Course libre (0 Bois)</button>
             </div>
 
@@ -1573,11 +1579,15 @@
                 <button class="action-btn" id="btn-bet-back" style="border-color:#8a7256; color:#e6d5b8;">⬅ Retour</button>
             </div>
 
-            <!-- Sous-menu : VENDRE À L'UNITÉ (Les 4 viandes différentes avec leur bouton Vendre x1 en face) -->
+            <!-- Sous-menu : VENDRE À L'UNITÉ (Les prises de chasse & pêche avec leur bouton Vendre x1 en face) -->
             <div id="golbute-sell-panel" class="golbute-panel" style="flex-direction: column; gap: 2px;">
                 <div class="trade-row">
                     <span>🦆 Canard (<strong id="sell-duck-price-label">1 or</strong>) — En besace : <strong id="sell-count-duck" style="color:#ffd166;">0</strong></span>
                     <button class="action-btn" id="btn-sell-duck-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+1 or)</button>
+                </div>
+                <div class="trade-row">
+                    <span>🐟 Poisson (<strong>10 or</strong>) — En besace : <strong id="sell-count-fish" style="color:#7bdff2;">0</strong></span>
+                    <button class="action-btn" id="btn-sell-fish-1" style="padding:5px 12px; font-size:0.84rem;">Vendre x1 (+10 or)</button>
                 </div>
                 <div class="trade-row">
                     <span>🐗 Sanglier (<strong>10 or</strong>) — En besace : <strong id="sell-count-boar" style="color:#ffd166;">0</strong></span>
@@ -1934,48 +1944,37 @@
             </div>
         </div>
 
-        <!-- ÉPREUVE DE LA COMTESSE MYOPE : SÉDUIRE LA COMTESSE (AFFICHAGE AGRANDI + DÉLAI DE 20S PAR QUESTION) -->
+        <!-- ÉPREUVE DE LA COMTESSE : UNIQUEMENT LE CHRONO, LA QUESTION ET LES 4 PROPOSITIONS -->
         <div id="countess-quiz-modal">
             <div class="countess-quiz-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255, 209, 102, 0.35); padding-bottom:12px; margin-bottom:16px;">
-                    <span style="font-family:'Cinzel',serif; font-size:1.42rem; font-weight:800; color:#ffd166;">👑 Séduire la Comtesse — Test du Mari</span>
-                    <button class="close-btn" id="btn-close-countess-quiz">Abandonner [Échap]</button>
+                <!-- Éléments de progression gardés masqués pour la logique interne -->
+                <div style="display:none;">
+                    <span id="quiz-progress-label">0 / 15</span>
+                    <span id="quiz-question-num">1 / 15</span>
+                    <div id="quiz-progress-bar"></div>
                 </div>
 
-                <!-- Barre de progression 0 / 15 sans faute + Chronomètre de 20 secondes par question -->
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px; margin-bottom:18px;">
-                    <div>
-                        <div style="display:flex; justify-content:space-between; font-family:'Cinzel',serif; font-size:0.96rem; color:#ffccd5; margin-bottom:6px;">
-                            <span id="quiz-progress-label">❤️ Série sans faute : 0 / 15</span>
-                            <span id="quiz-question-num" style="color:#ffd166;">Question 1 / 15</span>
-                        </div>
-                        <div class="bar-bg" style="height:13px; border-color:#c59b27;">
-                            <div class="bar-fill" id="quiz-progress-bar" style="width:0%; background:linear-gradient(90deg, #ff4d6d, #ffd166); transition:width 0.25s ease;"></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div style="display:flex; justify-content:space-between; font-family:'Cinzel',serif; font-size:0.96rem; color:#ffd166; margin-bottom:6px;">
-                            <span>⏱️ Délai de réponse :</span>
+                <!-- Chronomètre de 20 secondes + bouton fermer discret -->
+                <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+                    <div style="flex:1;">
+                        <div style="display:flex; justify-content:flex-end; font-family:'Cinzel',serif; font-size:1.05rem; color:#ffd166; margin-bottom:6px;">
                             <strong id="quiz-timer-label">20.0 s</strong>
                         </div>
                         <div class="bar-bg" style="height:13px; border-color:#c59b27;">
                             <div class="bar-fill" id="quiz-timer-bar" style="width:100%; background:linear-gradient(90deg, #52b788, #ffd166); transition:none;"></div>
                         </div>
                     </div>
+                    <button class="close-btn" id="btn-close-countess-quiz" style="padding:6px 12px;">✕</button>
                 </div>
 
-                <!-- Zone principale de la définition posée par la Comtesse (agrandie) -->
+                <!-- Question (définition) & 4 propositions de réponses -->
                 <div id="quiz-active-panel">
-                    <div style="font-size:1.08rem; color:#f4d58d; margin-bottom:10px; font-style:italic;">
-                        La Comtesse plisse les yeux derrière son face-à-main : « Mon cher époux, quel mot correspond à cette définition ? »
-                    </div>
                     <div style="background:linear-gradient(180deg, #f5e8cf, #ead7b7); border:2px solid #8a6421; border-radius:11px; padding:22px 26px; color:#2c180a; font-size:1.34rem; line-height:1.55; box-shadow:inset 0 0 18px rgba(82,45,16,0.2);">
-                        « <strong id="quiz-definition-text">...</strong> »
+                        <strong id="quiz-definition-text">...</strong>
                     </div>
 
                     <div class="quiz-choices-grid" id="quiz-choices-grid"></div>
-                    <div id="quiz-step-feedback" style="min-height:28px; margin-top:14px; text-align:center; font-family:'Cinzel',serif; font-weight:700; font-size:1.08rem; color:#80ed99;"></div>
+                    <div id="quiz-step-feedback" style="display:none;"></div>
                 </div>
 
                 <!-- Panneau d'échec si le joueur fait la moindre faute ou dépasse les 20s -->
@@ -2042,7 +2041,8 @@
             Vous planifiez alors votre vengeance : tuer monsieur, et culbuter madame.
             
             Tuer le compte : forgez vous des armes pour le défier en duel 
-            Bourrer la comptesse : malheureusement vous avez trois mots de vocabulaire, et pour cette tâche, il va falloir ruser : 
+            Bourrer la comptesse : Une fois le compte défunt, la comptesse cherchera un nouveau prétendant. Malheureusement, vous avez trois mots de vocabulaire, et aligner deux phrases est déjà un défi poour vous. 
+            Pour cette tâche donc, il va falloir ruser : 
             récupérez les Grimoires que vous trouverez pour noter de nouveaux mots dans le votre. Il vous faudra les connaître pour espérer la séduire.
 
             En attendant d'assouvir votre vengeance, vous logez chez votre ami Golbute, qui tient une taverne.
@@ -2118,11 +2118,11 @@
         scene.fog = new THREE.FogExp2(0x160c05, 0.028);
 
         const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 650);
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.outputEncoding = THREE.sRGBEncoding;
         container.appendChild(renderer.domElement);
 
@@ -3800,12 +3800,18 @@
         const WATERFALL_Z = -182;
 
         // Le cours d'eau prend sa source à la Grande Cascade derrière l'auberge (X = 0, Z = -182),
-        // contourne harmonieusement l'auberge par l'Est (X ≈ 38 dès Z = -110) puis serpente vers le Nord !
+        // contourne harmonieusement l'auberge par l'Est (X ≈ 38 dès Z = -110) puis rejoint pile le Pont-Levis du Château (X = 22) !
         function getRiverCenterX(z) {
             if (z <= WATERFALL_Z) return WATERFALL_X;
             const u = Math.min(1, Math.max(0, (z - WATERFALL_Z) / 68));
             const s = u * u * (3 - 2 * u);
-            return 38 * s + Math.sin(z * 0.025) * 6 * s;
+            const baseX = 38 * s + Math.sin(z * 0.025) * 6 * s;
+            if (z > 105) {
+                const cU = Math.min(1, Math.max(0, (z - 105) / 58));
+                const cS = cU * cU * (3 - 2 * cU);
+                return baseX + (22 - baseX) * cS;
+            }
+            return baseX;
         }
 
         function getTerrainHeight(x, z) {
@@ -3870,14 +3876,14 @@
         terrainMesh.receiveShadow = true;
         forestGroup.add(terrainMesh);
 
-        // Cours d'eau scintillant à faible dénivelé qui prend sa source au pied de la Grande Cascade (z = -182) derrière l'auberge et coule vers le Nord (+Z)
-        const waterGeo = new THREE.PlaneGeometry(115, 420, 30, 95);
+        // Cours d'eau scintillant qui prend sa source au pied de la Grande Cascade (z = -182) et se jette directement dans les douves du Château devant le Pont-Levis (z = 168) !
+        const waterGeo = new THREE.PlaneGeometry(115, 350, 26, 84);
         waterGeo.rotateX(-Math.PI / 2);
         const wPos = waterGeo.attributes.position;
         for (let i = 0; i < wPos.count; i++) {
             const lx = wPos.getX(i);
-            const rawZ = wPos.getZ(i); // de -210 à +210
-            const vz = rawZ + 28;      // de -182 (pied de la cascade derrière l'auberge) à +238 (Nord)
+            const rawZ = wPos.getZ(i); // de -175 à +175
+            const vz = rawZ - 7;       // de -182 (pied de la cascade) à +168 (pile dans les douves du Pont-Levis !)
             wPos.setZ(i, vz);
             wPos.setX(i, getRiverCenterX(vz) + lx * 0.13);
             wPos.setY(i, -0.14);
@@ -3894,6 +3900,55 @@
             })
         );
         forestGroup.add(riverWaterMesh);
+
+        // Poissons colorés nageant dans le cours d'eau (pêchables UNIQUEMENT à l'arc en 1 coup, 10 or, réapparaissent 4x plus lentement que les sangliers = 100s) !
+        const riverFishes = [];
+        function createRiverFishMesh(bodyHex, finHex) {
+            const fg = new THREE.Group();
+            const matBody = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.35, metalness: 0.25, emissive: bodyHex, emissiveIntensity: 0.12 });
+            const matFin = new THREE.MeshStandardMaterial({ color: finHex, roughness: 0.5 });
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.85), matBody);
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 6), matBody);
+            nose.rotation.x = Math.PI / 2;
+            nose.position.z = 0.54;
+            const dorsal = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.38), matFin);
+            dorsal.position.set(0, 0.16, -0.05);
+            const tailPivot = new THREE.Group();
+            tailPivot.position.set(0, 0, -0.44);
+            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.36, 4), matFin);
+            tail.rotation.x = Math.PI / 2;
+            tail.position.z = -0.16;
+            tailPivot.add(tail);
+            fg.add(body, nose, dorsal, tailPivot);
+            return { group: fg, tailPivot };
+        }
+        const fishZonesZ = [-152, -122, -92, -62, -32, 8, 38, 68, 98, 128];
+        const fishPalettes = [
+            [0xff8c42, 0xffd166],
+            [0x4cc9f0, 0x90e0ef],
+            [0xe0e1dd, 0xff9f1c],
+            [0xf77f00, 0xfcbf49]
+        ];
+        fishZonesZ.forEach((fz, idx) => {
+            const pal = fishPalettes[idx % fishPalettes.length];
+            const fm = createRiverFishMesh(pal[0], pal[1]);
+            const lat = ((idx % 3) - 1) * 1.9;
+            const fx = getRiverCenterX(fz) + lat;
+            fm.group.position.set(fx, -0.22, fz);
+            forestGroup.add(fm.group);
+            riverFishes.push({
+                group: fm.group,
+                tailPivot: fm.tailPivot,
+                homeZ: fz,
+                z: fz,
+                lateralOffset: lat,
+                dir: idx % 2 === 0 ? 1 : -1,
+                speed: 1.6 + (idx % 3) * 0.45,
+                phase: idx * 1.7,
+                alive: true,
+                respawnTimer: 0
+            });
+        });
 
         // Pont en bois au-dessus du cours d'eau à z = -15 (hauteur douce adaptée au faible dénivelé des berges)
         const bridgeX = getRiverCenterX(-15);
@@ -3948,8 +4003,8 @@
         const sunLight = new THREE.DirectionalLight(0xffe6a3, 1.35);
         sunLight.position.set(90, 120, 80);
         sunLight.castShadow = true;
-        sunLight.shadow.mapSize.width = 2048;
-        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.mapSize.width = 1024;
+        sunLight.shadow.mapSize.height = 1024;
         sunLight.shadow.camera.left = -140;
         sunLight.shadow.camera.right = 140;
         sunLight.shadow.camera.top = 140;
@@ -4444,15 +4499,19 @@
 
         const targetLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 3.0, 8), matDarkWood);
         targetLeg.position.y = 1.5;
-        const targetDisc1 = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.16, 22), new THREE.MeshStandardMaterial({ color: 0xf4ebd0 }));
+        // Matériaux mats sans aucun reflet ni éclat lumineux sur la cible !
+        const matTargetCream = new THREE.MeshLambertMaterial({ color: 0xf4ebd0 });
+        const matTargetRed = new THREE.MeshLambertMaterial({ color: 0xb21e28 });
+        const matTargetCenter = new THREE.MeshLambertMaterial({ color: 0xd9a72e });
+        const targetDisc1 = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.14, 22), matTargetCream);
         targetDisc1.rotation.x = Math.PI / 2;
-        targetDisc1.position.y = 2.8;
-        const targetDisc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.18, 22), matRedFabric);
+        targetDisc1.position.set(0, 2.8, 0.02);
+        const targetDisc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.14, 22), matTargetRed);
         targetDisc2.rotation.x = Math.PI / 2;
-        targetDisc2.position.y = 2.8;
-        const targetBullseyeDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.21, 22), matGold);
+        targetDisc2.position.set(0, 2.8, -0.02);
+        const targetBullseyeDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 22), matTargetCenter);
         targetBullseyeDisc.rotation.x = Math.PI / 2;
-        targetBullseyeDisc.position.y = 2.8;
+        targetBullseyeDisc.position.set(0, 2.8, -0.06);
         distantTargetStand.add(targetLeg, targetDisc1, targetDisc2, targetBullseyeDisc);
         forestGroup.add(distantTargetStand);
 
@@ -4519,7 +4578,8 @@
 
         // VIEUX COFFRE DANS LA GRANGE CONTENANT UN GRIMOIRE COLLECTABLE ! (x local = 4.3, z local = 3.5 -> monde x = -41.7, z = 15.5)
         const barnChestGroup = new THREE.Group();
-        barnChestGroup.position.set(4.3, 0, 3.5);
+        const barnChestLocalY = Math.max(0, getTerrainHeight(-46 + 4.3, 12 + 3.5) - barnY) + 0.28;
+        barnChestGroup.position.set(4.3, barnChestLocalY, 3.5);
         barnChestGroup.rotation.y = -Math.PI / 2;
 
         const matOldChestWood = new THREE.MeshStandardMaterial({ color: 0x4a2e16, roughness: 0.9, emissive: 0x1a0d04 });
@@ -4770,21 +4830,21 @@
         const matCastleFoundation = new THREE.MeshStandardMaterial({ color: 0x6c6860, roughness: 0.92 });
         const matSlateRoof = new THREE.MeshStandardMaterial({ color: 0x263b54, roughness: 0.7 });
 
-        // Soubassement massif en pierre enfoui profondément dans la colline (empêche toute lévitation même sur l'herbe en pente !)
-        const castleFoundationPlinth = new THREE.Mesh(new THREE.BoxGeometry(74, 14, 48), matCastleFoundation);
-        castleFoundationPlinth.position.set(0, -6.9, -2);
+        // Soubassement massif en pierre enfoui profondément dans la colline (s'arrête exactement sous le rempart avant z=-23.5 pour laisser les douves 100% libres !)
+        const castleFoundationPlinth = new THREE.Mesh(new THREE.BoxGeometry(74, 14, 44), matCastleFoundation);
+        castleFoundationPlinth.position.set(0, -7.05, -1.5);
         castleFoundationPlinth.receiveShadow = true;
         castleGroup.add(castleFoundationPlinth);
 
-        // Douves en eau posées au ras du sol devant le rempart avant (avec margelle en pierre enfouie)
-        const moatBasin = new THREE.Mesh(new THREE.BoxGeometry(66, 8, 12), matCastleFoundation);
-        moatBasin.position.set(0, -4.3, -28);
+        // Douves en eau parfaitement alignées sous le pont-levis (de z = -23.8 au pied de la porte jusqu'à z = -34.2 sur la rive) !
+        const moatBasin = new THREE.Mesh(new THREE.BoxGeometry(66, 8, 11.4), matCastleFoundation);
+        moatBasin.position.set(0, -4.4, -29.0);
         castleGroup.add(moatBasin);
         const moatMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(64, 0.4, 10),
+            new THREE.BoxGeometry(64, 0.4, 10.4),
             new THREE.MeshStandardMaterial({ color: 0x1d6896, roughness: 0.2, metalness: 0.3 })
         );
-        moatMesh.position.set(0, -0.15, -28);
+        moatMesh.position.set(0, -0.18, -29.0);
         castleGroup.add(moatMesh);
 
         // Grand Donjon central (descend dans le soubassement)
@@ -4815,9 +4875,9 @@
         gateInterior.position.set(0, 5.5, -21.5);
         castleGroup.add(gateInterior);
 
-        // LE PONT-LEVIS EN BOIS FERMÉ (avec pivot en bas pour s'abaisser quand on aura le niveau requis !)
+        // LE PONT-LEVIS EN BOIS FERMÉ (avec pivot aligné juste au-dessus des douves en eau !)
         const drawbridgePivot = new THREE.Group();
-        drawbridgePivot.position.set(0, 0.2, -23.8);
+        drawbridgePivot.position.set(0, 0.12, -23.8);
         let drawbridgeTargetAngle = 0; // 0 = relevé (fermé), -Math.PI/2 = abaissé (ouvert)
         let isDrawbridgeOpen = false;
         const CASTLE_REQUIRED_LEVEL = 5;
@@ -5014,7 +5074,7 @@
             if (variant === 'royal') {
                 boar.maxHp = 150;
                 boar.hp = 150;
-                boar.damage = 50;
+                boar.damage = 70; // +20 dégâts (50 -> 70)
                 boar.mesh.matFur.color.setHex(0x800f2f);
                 boar.mesh.matDarkFur.color.setHex(0xd4a238);
                 boar.mesh.crown.visible = true;
@@ -5023,7 +5083,7 @@
             } else if (variant === 'enerve') {
                 boar.maxHp = 75;
                 boar.hp = 75;
-                boar.damage = 30;
+                boar.damage = 45; // +15 dégâts (30 -> 45)
                 boar.mesh.matFur.color.setHex(0xb21e28);
                 boar.mesh.matDarkFur.color.setHex(0x640d14);
                 boar.mesh.crown.visible = false;
@@ -5032,7 +5092,7 @@
             } else {
                 boar.maxHp = 38;
                 boar.hp = 38;
-                boar.damage = 20;
+                boar.damage = 30; // +10 dégâts (20 -> 30)
                 boar.mesh.matFur.color.setHex(0x3b2416);
                 boar.mesh.matDarkFur.color.setHex(0x24150c);
                 boar.mesh.crown.visible = false;
@@ -5507,8 +5567,9 @@
         );
         castleInteriorGroup.add(chamberDoorInCastleGroup);
 
-        // 2 lumières principales dans le château (1 dans la galerie + 1 dans la salle du trône)
+        // 2 lumières principales dans le château (1 dans la galerie + 1 dans la salle du trône) + Grand Lustre, Bougies & Tapis Royaux !
         const castleLights = [];
+        const castleCandleFlames = [];
         const castleCorridorLight = new THREE.PointLight(0xffe099, 1.5, 34);
         castleCorridorLight.position.set(0, 4.8, 15);
         castleInteriorGroup.add(castleCorridorLight);
@@ -5518,6 +5579,77 @@
         castleThroneRoomLight.position.set(0, 7.8, -12);
         castleInteriorGroup.add(castleThroneRoomLight);
         castleLights.push({ light: castleThroneRoomLight, baseInt: 2.0 });
+
+        // Grand tapis d'apparat central bordé d'or dans la salle du trône
+        const throneGrandCarpetTrim = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.025, 16.4), matGold);
+        throneGrandCarpetTrim.position.set(0, 0.012, -11);
+        const throneGrandCarpetMain = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.036, 15.8), matRoyalCarpet);
+        throneGrandCarpetMain.position.set(0, 0.02, -11);
+        castleInteriorGroup.add(throneGrandCarpetTrim, throneGrandCarpetMain);
+
+        // Grand Lustre Royal en fer forgé & or avec 12 bougies vacillantes suspendu au plafond de la salle du trône !
+        const matCandleWax = new THREE.MeshStandardMaterial({ color: 0xfff8e7, roughness: 0.65 });
+        const matCandleFlame = new THREE.MeshBasicMaterial({ color: 0xffb703 });
+        const castleChandelierGroup = new THREE.Group();
+        castleChandelierGroup.position.set(0, 7.1, -11);
+        const chandChain = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), matIron);
+        chandChain.position.y = 1.3;
+        const chandOuterRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.11, 10, 28), matGold);
+        chandOuterRing.rotation.x = Math.PI / 2;
+        const chandInnerRing = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.08, 8, 22), matGold);
+        chandInnerRing.rotation.x = Math.PI / 2;
+        chandInnerRing.position.y = 0.45;
+        castleChandelierGroup.add(chandChain, chandOuterRing, chandInnerRing);
+        for (let s = 0; s < 4; s++) {
+            const spoke = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.08, 0.09), matGold);
+            spoke.rotation.y = (s * Math.PI) / 4;
+            castleChandelierGroup.add(spoke);
+        }
+        for (let c = 0; c < 12; c++) {
+            const ang = (c / 12) * Math.PI * 2;
+            const cx = Math.cos(ang) * 2.65;
+            const cz = Math.sin(ang) * 2.65;
+            const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.08, 8), matGold);
+            holder.position.set(cx, 0.08, cz);
+            const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.075, 0.36, 8), matCandleWax);
+            wax.position.set(cx, 0.28, cz);
+            const fl = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.22, 6), matCandleFlame);
+            fl.position.set(cx, 0.54, cz);
+            castleChandelierGroup.add(holder, wax, fl);
+            castleCandleFlames.push({ mesh: fl, phase: c * 0.9 });
+        }
+        const chandelierWarmLight = new THREE.PointLight(0xffa94d, 1.85, 36);
+        chandelierWarmLight.position.set(0, -0.35, 0);
+        castleChandelierGroup.add(chandelierWarmLight);
+        castleLights.push({ light: chandelierWarmLight, baseInt: 1.85 });
+        castleInteriorGroup.add(castleChandelierGroup);
+
+        // Candélabres à bougies chaleureux le long des colonnes et de la galerie
+        const candelabraSpots = [
+            [-10.1, 1], [10.1, 1], [-10.1, -7], [10.1, -7],
+            [-10.1, -15], [10.1, -15], [-10.1, -23], [10.1, -23],
+            [-3.4, 18], [3.4, 18], [-3.4, 11], [3.4, 11]
+        ];
+        candelabraSpots.forEach(([lx, lz], idx) => {
+            const stand = new THREE.Group();
+            stand.position.set(lx, 0, lz);
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.16, 10), matGold);
+            base.position.y = 0.08;
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.55, 8), matGold);
+            pole.position.y = 0.88;
+            const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.08, 10), matGold);
+            tray.position.y = 1.66;
+            stand.add(base, pole, tray);
+            for (let offset of [-0.11, 0, 0.11]) {
+                const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.34 + (offset === 0 ? 0.1 : 0), 7), matCandleWax);
+                wax.position.set(offset, 1.84 + (offset === 0 ? 0.05 : 0), offset * 0.4);
+                const fl = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.16, 6), matCandleFlame);
+                fl.position.set(offset, 2.08 + (offset === 0 ? 0.1 : 0), offset * 0.4);
+                stand.add(wax, fl);
+                castleCandleFlames.push({ mesh: fl, phase: idx * 1.3 + offset * 7 });
+            }
+            castleInteriorGroup.add(stand);
+        });
 
         // MODÉLISATION 3D DU COMTE DU CHÂTEAU (1 000 PV, 200 DÉGÂTS)
         function createComteMesh() {
@@ -5657,7 +5789,7 @@
         comteChargeGlowLight.position.set(0, 1.8, 0);
         comteMeshObj.group.add(comteChargeGlowLight);
 
-        const COMTE_SPIN_RADIUS = 5.3;
+        const COMTE_SPIN_RADIUS = 10.6; // Portée doublée (5.3 -> 10.6) !
         const comteSpinRingGroup = new THREE.Group();
         const comteSpinOuterRing = new THREE.Mesh(
             new THREE.RingGeometry(COMTE_SPIN_RADIUS - 0.28, COMTE_SPIN_RADIUS, 44),
@@ -5900,12 +6032,68 @@
         boudoirShelf.position.set(6.9, 1.7, 1.6);
         chamberGroup.add(boudoirShelf);
 
-        // Lumières chaleureuses et tamisées de la Chambre de la Comtesse
+        // CHEMINÉE CHALEUREUSE DANS LA CHAMBRE DE LA COMTESSE (comme à l'auberge !) sur le mur gauche (X = -7.35, Z = 2.6)
+        const chamberFireplaceFlames = [];
+        const chFireGroup = new THREE.Group();
+        chFireGroup.position.set(-CHAMBER_W / 2 + 0.65, 0, 2.6);
+        chFireGroup.rotation.y = Math.PI / 2;
+        const matChStone = new THREE.MeshStandardMaterial({ color: 0x7b716b, roughness: 0.88 });
+        const chBackStone = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.4, 0.55), matChStone);
+        chBackStone.position.set(0, 2.2, -0.35);
+        const chPillarL = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.35, 1.15), matChStone);
+        chPillarL.position.set(-1.25, 1.18, 0.12);
+        const chPillarR = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.35, 1.15), matChStone);
+        chPillarR.position.set(1.25, 1.18, 0.12);
+        const chMantel = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.34, 1.38), matDarkWood);
+        chMantel.position.set(0, 2.42, 0.16);
+        const chGoldTrim = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.1, 0.08), matGold);
+        chGoldTrim.position.set(0, 2.42, 0.84);
+        const chHood = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.4, 0.9), matChStone);
+        chHood.position.set(0, 3.7, -0.05);
+        const chHearthFloor = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 1.55), matRoyalDarkWall);
+        chHearthFloor.position.set(0, 0.08, 0.25);
+        const chFireboxBack = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.9, 0.12), new THREE.MeshBasicMaterial({ color: 0x1a0905 }));
+        chFireboxBack.position.set(0, 1.05, -0.04);
+        chFireGroup.add(chBackStone, chPillarL, chPillarR, chMantel, chGoldTrim, chHood, chHearthFloor, chFireboxBack);
+        // Bûches & braises dans le foyer
+        for (let lg of [-0.35, 0, 0.35]) {
+            const logM = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 1.35, 8), matDarkWood);
+            logM.rotation.z = Math.PI / 2 + lg * 0.25;
+            logM.position.set(0, 0.28 + Math.abs(lg) * 0.15, 0.28 + lg * 0.2);
+            chFireGroup.add(logM);
+        }
+        const chEmbers = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.14, 0.72), new THREE.MeshBasicMaterial({ color: 0xd62828 }));
+        chEmbers.position.set(0, 0.2, 0.28);
+        chFireGroup.add(chEmbers);
+        const chFlameCols = [0xff4500, 0xff7b00, 0xffbe0b];
+        for (let fi = 0; fi < 7; fi++) {
+            const flM = new THREE.Mesh(new THREE.ConeGeometry(0.16 + (fi % 2) * 0.05, 0.72 + (fi % 3) * 0.24, 7), new THREE.MeshBasicMaterial({ color: chFlameCols[fi % 3] }));
+            flM.position.set(-0.6 + fi * 0.2, 0.68, 0.28 + ((fi % 2) - 0.5) * 0.14);
+            chFireGroup.add(flM);
+            chamberFireplaceFlames.push({ mesh: flM, baseY: 0.68, phase: fi * 1.25 });
+        }
+        // Deux bougies sur le manteau de la cheminée
+        for (let cx of [-1.25, 1.25]) {
+            const cw = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.34, 8), matCandleWax);
+            cw.position.set(cx, 2.76, 0.45);
+            const cf = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.16, 6), matCandleFlame);
+            cf.position.set(cx, 3.01, 0.45);
+            chFireGroup.add(cw, cf);
+            chamberFireplaceFlames.push({ mesh: cf, baseY: 3.01, phase: cx * 3.1 });
+        }
+        chamberGroup.add(chFireGroup);
+
+        // Lumières chaleureuses et tamisées de la Chambre de la Comtesse (incluant la lueur dorée du feu de cheminée !)
         const chamberLights = [];
-        const chamberMainLight = new THREE.PointLight(0xffd6ba, 1.75, 30);
+        const chamberMainLight = new THREE.PointLight(0xffd6ba, 1.65, 30);
         chamberMainLight.position.set(0, 5.2, -0.5);
         chamberGroup.add(chamberMainLight);
-        chamberLights.push({ light: chamberMainLight, baseInt: 1.75 });
+        chamberLights.push({ light: chamberMainLight, baseInt: 1.65 });
+
+        const chamberFireLight = new THREE.PointLight(0xff7b29, 2.25, 18);
+        chamberFireLight.position.set(-5.8, 1.65, 2.6);
+        chamberGroup.add(chamberFireLight);
+        chamberLights.push({ light: chamberFireLight, baseInt: 2.25 });
 
         const chamberBedLight = new THREE.PointLight(0xffb3c1, 1.15, 20);
         chamberBedLight.position.set(-3.2, 3.4, -3.5);
@@ -7258,6 +7446,7 @@
         let besaceWood = 0;
         let besaceArrows = 0;    // Flèches dans le carquois équipé (max 10 ou 40)
         let besaceDucks = 0;     // Viande de canard (1 or)
+        let besaceFish = 0;      // Poissons pêchés à l'arc (10 or)
 
         // Réserve stockée à l'abri dans le Coffre Personnel (conservée si on meurt !)
         let chestArrows = 0;
@@ -7404,7 +7593,7 @@
         }
 
         function updateBesaceUI() {
-            const totalMeats = besaceDucks + besaceMeat + besaceRedMeat + besaceRoyalMeat;
+            const totalMeats = besaceDucks + besaceFish + besaceMeat + besaceRedMeat + besaceRoyalMeat;
             const totalMeatEl = document.getElementById('total-meat-count');
             if (totalMeatEl) totalMeatEl.textContent = totalMeats;
 
@@ -7419,6 +7608,8 @@
             const arrowCountEl = document.getElementById('arrow-count');
             if (arrowCountEl) arrowCountEl.textContent = `${besaceArrows} / ${quiverCapacity}`;
             document.getElementById('duck-count').textContent = besaceDucks;
+            const fishCountEl = document.getElementById('fish-count');
+            if (fishCountEl) fishCountEl.textContent = besaceFish;
 
             // Prix dynamique des canards selon le niveau débloqué (lvl 1 = 1 or, lvl 7 = 7 or...)
             const duckPrice = getDuckPrice();
@@ -7429,9 +7620,11 @@
             const btnSellDuckEl = document.getElementById('btn-sell-duck-1');
             if (btnSellDuckEl) btnSellDuckEl.textContent = `Vendre x1 (+${duckPrice} or)`;
 
-            // Compteurs en direct dans le menu Vendre à l'unité de Golbute (4 viandes uniquement)
+            // Compteurs en direct dans le menu Vendre à l'unité de Golbute
             const sellDuckEl = document.getElementById('sell-count-duck');
             if (sellDuckEl) sellDuckEl.textContent = besaceDucks;
+            const sellFishEl = document.getElementById('sell-count-fish');
+            if (sellFishEl) sellFishEl.textContent = besaceFish;
             const sellBoarEl = document.getElementById('sell-count-boar');
             if (sellBoarEl) sellBoarEl.textContent = besaceMeat;
             const sellRedBoarEl = document.getElementById('sell-count-redboar');
@@ -8102,6 +8295,7 @@
             besaceGoblin = 0;
             besaceWood = 0;
             besaceDucks = 0;
+            besaceFish = 0;
             besaceArrows = 0;
 
             playerHp = playerMaxHp;
@@ -8203,6 +8397,57 @@
             ]);
         }
 
+        // Cycle Soleil (8 min) / Crépuscule coucher de soleil chaud (4 min) pour la Vallée Paisible (transition progressive !)
+        let outdoorDayCycleTime = 0; // En secondes (cycle complet = 720s = 12 min : 8 min de soleil + 4 min de coucher de soleil chaud)
+        let lastAppliedTwilightFactor = -1;
+        const DAY_SKY_COL = new THREE.Color(0x8dc6e8);
+        const DUSK_SKY_COL = new THREE.Color(0xf08c54);   // Ciel orangé-doré lumineux de coucher de soleil (jamais nocturne !)
+        const DAY_FOG_COL = new THREE.Color(0xc8dff0);
+        const DUSK_FOG_COL = new THREE.Color(0xf6b076);   // Brume dorée chaude de fin d'après-midi
+        const DAY_AMB_COL = new THREE.Color(0xfff0c8);
+        const DUSK_AMB_COL = new THREE.Color(0xffcd8a);   // Lumière ambiante chaude et lumineuse
+        const DAY_SUN_COL = new THREE.Color(0xffe6a3);
+        const DUSK_SUN_COL = new THREE.Color(0xff9238);   // Soleil couchant doré-cuivré
+        const DAY_HEMI_COL = new THREE.Color(0xfff1c5);
+        const DUSK_HEMI_COL = new THREE.Color(0xffb366);
+        const DAY_SUN_DISC_COL = new THREE.Color(0xfff3b0);
+        const DUSK_SUN_DISC_COL = new THREE.Color(0xff7b29);
+
+        function getTwilightFactor(cycleSec) {
+            const t = ((cycleSec % 720) + 720) % 720;
+            // 0..450s : plein soleil | 450..510s : transition soleil -> coucher de soleil | 510..660s : coucher de soleil chaud | 660..720s : retour au soleil
+            if (t < 450) return 0;
+            if (t < 510) {
+                const u = (t - 450) / 60;
+                return u * u * (3 - 2 * u);
+            }
+            if (t < 660) return 1;
+            const u = (t - 660) / 60;
+            return 1 - (u * u * (3 - 2 * u));
+        }
+
+        function applyForestDayTwilightLighting(twilightFactor, force = false) {
+            if (!force && Math.abs(twilightFactor - lastAppliedTwilightFactor) < 0.0005) return;
+            lastAppliedTwilightFactor = twilightFactor;
+            scene.background.lerpColors(DAY_SKY_COL, DUSK_SKY_COL, twilightFactor);
+            scene.fog.color.lerpColors(DAY_FOG_COL, DUSK_FOG_COL, twilightFactor);
+            scene.fog.density = 0.0022 + twilightFactor * 0.0005;
+            ambientLight.color.lerpColors(DAY_AMB_COL, DUSK_AMB_COL, twilightFactor);
+            ambientLight.intensity = 0.85 - twilightFactor * 0.09; // Reste bien lumineux et chaleureux (0.76) !
+            forestHemiLight.color.lerpColors(DAY_HEMI_COL, DUSK_HEMI_COL, twilightFactor);
+            forestHemiLight.intensity = 0.75 - twilightFactor * 0.05;
+            sunLight.color.lerpColors(DAY_SUN_COL, DUSK_SUN_COL, twilightFactor);
+            sunLight.intensity = 1.35 - twilightFactor * 0.18;
+            sunLight.position.set(
+                90 + twilightFactor * 65,
+                120 - twilightFactor * 82,
+                80 + twilightFactor * 22
+            );
+            sunSphere.position.set(160 + twilightFactor * 35, 145 - twilightFactor * 102, 190);
+            sunSphere.material.color.lerpColors(DAY_SUN_DISC_COL, DUSK_SUN_DISC_COL, twilightFactor);
+            sunHalo.position.copy(sunSphere.position);
+        }
+
         // Transition entre la Taverne, la Vallée Paisible, la Grotte, le Château et la Chambre de la Comtesse
         function enterForestZone(customX = 0, customZ = -52.5, customRotY = 0, customCamYaw = Math.PI) {
             consecutiveBeersDrunk = 0;
@@ -8220,11 +8465,7 @@
             chamberGroup.visible = false;
             forestGroup.visible = true;
 
-            scene.background.setHex(0x8dc6e8);
-            scene.fog.color.setHex(0xc8dff0);
-            scene.fog.density = 0.0022;
-            ambientLight.color.setHex(0xfff0c8);
-            ambientLight.intensity = 0.85;
+            applyForestDayTwilightLighting(getTwilightFactor(outdoorDayCycleTime), true);
 
             document.getElementById('location-title').textContent = "La Vallée Paisible";
             document.getElementById('location-subtitle').textContent = "";
@@ -9230,9 +9471,22 @@
             ],
             hahas: [
                 new Audio('HAHA_1.mp3'),
-                new Audio('HAHA_2.mp3')
-            ]
+                new Audio('HAHA_2.mp3'),
+                new Audio('HAHA_3.mp3'),
+                new Audio('HAHA_4.mp3')
+            ],
+            boarCharge: new Audio('Sanglier_charge.mp3')
         };
+
+        let lastBoarChargeSoundMs = 0;
+        function maybePlayBoarChargeSound() {
+            const now = performance.now();
+            if (now - lastBoarChargeSoundMs < 2000) return; // Au moins 2s d'intervalle entre deux cris de charge de sanglier !
+            if (Math.random() < 0.5) { // Une fois sur deux !
+                lastBoarChargeSoundMs = now;
+                playSound(sfx.boarCharge);
+            }
+        }
 
         sfx.drinkBeer.volume = 1.0;
         sfx.drinkBeerLayer2.volume = 1.0;
@@ -9789,10 +10043,16 @@
 
             setTimeout(() => {
                 if (!isCountessQuizOpen) return;
-                document.getElementById('quiz-active-panel').style.display = 'none';
-                document.getElementById('quiz-fail-detail').innerHTML = `⏱️ <strong>Temps écoulé (20s) !</strong> Vous avez trop hésité à la question ${countessQuizStreak + 1} : la définition désignait <strong>« ${currentQuizQuestionObj.word} »</strong> !`;
-                document.getElementById('quiz-fail-panel').style.display = 'block';
-            }, 600);
+                closeCountessQuizModal();
+                isDialogueOpen = true;
+                dialogueSpeaker.textContent = "La Comtesse";
+                dialogueText.textContent = "« Désolé mais mon prétendant se doit d'être plus cultivé, il ne devrait pas se tromper sur des trivialités pareilles. »";
+                dialogueActionsEl.style.display = 'none';
+                hideAllGolbuteSubPanels();
+                dialogueCloseEl.style.display = 'block';
+                dialogueBox.style.display = 'block';
+                promptEl.style.display = 'none';
+            }, 500);
         }
 
         function renderNextCountessQuizQuestion() {
@@ -9872,10 +10132,16 @@
                 });
                 setTimeout(() => {
                     if (!isCountessQuizOpen) return;
-                    document.getElementById('quiz-active-panel').style.display = 'none';
-                    document.getElementById('quiz-fail-detail').innerHTML = `Vous avez répondu <strong>« ${selectedOpt.word} »</strong> après ${countessQuizStreak} bonne(s) réponse(s), alors que la définition désignait <strong>« ${currentQuizQuestionObj.word} »</strong> !`;
-                    document.getElementById('quiz-fail-panel').style.display = 'block';
-                }, 650);
+                    closeCountessQuizModal();
+                    isDialogueOpen = true;
+                    dialogueSpeaker.textContent = "La Comtesse";
+                    dialogueText.textContent = "« Désolé mais mon prétendant se doit d'être plus cultivé, il ne devrait pas se tromper sur des trivialités pareilles. »";
+                    dialogueActionsEl.style.display = 'none';
+                    hideAllGolbuteSubPanels();
+                    dialogueCloseEl.style.display = 'block';
+                    dialogueBox.style.display = 'block';
+                    promptEl.style.display = 'none';
+                }, 500);
             }
         }
 
@@ -9908,6 +10174,15 @@
         let isSheepRaceActive = false;
         let sheepRaceState = 'idle'; // 'idle' | 'countdown' | 'racing' | 'finished'
         let sheepRaceCountdownTimer = 0;
+        const _raceCamPos = new THREE.Vector3();
+        const _raceLookAt = new THREE.Vector3();
+        const _raceSmoothedLookAt = new THREE.Vector3();
+        let _raceCamInitialized = false;
+        const _sheepTimeUiEl = document.getElementById('sheep-race-time-ui');
+        const _sheepOffBadgeEl = document.getElementById('sheep-race-offroad-badge');
+        const _sheepCdEl = document.getElementById('sheep-race-countdown');
+        let _lastSheepTimeStr = '';
+        let _lastSheepOffRoad = false;
         let currentSheepWoodBet = 0;
         let playerStraightRunTime = 0;
         let playerSheepX = -56.2;
@@ -9983,6 +10258,9 @@
             if (isDuckHuntOpen) closeDuckHuntGame();
 
             isSheepRaceActive = true;
+            _raceCamInitialized = false;
+            _lastSheepTimeStr = '';
+            _lastSheepOffRoad = false;
             if (typeof syncDogCompanionToCurrentZone === 'function') syncDogCompanionToCurrentZone();
             sheepRaceState = 'countdown';
             sheepRaceCountdownTimer = 3.0;
@@ -10108,7 +10386,7 @@
 
                 shepherdRaceWinsCount += 1;
                 let secretBonusText = '';
-                if (shepherdRaceWinsCount >= 7 && !hasShepherdRaceGrimoire) {
+                if (shepherdRaceWinsCount >= 3 && !hasShepherdRaceGrimoire) {
                     hasShepherdRaceGrimoire = true;
                     addCollectedGrimoire('berger_race_grimoire', "Grimoire du Berger Champion");
                     secretBonusText = ' « Tenez jeune homme, cela faisait longtemps que je ne m\'étais pas autant amusé ! »';
@@ -10221,7 +10499,7 @@
             hideAllGolbuteSubPanels();
             updateBesaceUI();
             golbuteSellPanelEl.style.display = 'flex';
-            dialogueText.textContent = `« Voyons ce que tu as dans ta besace : ${besaceDucks} canard(s), ${besaceMeat} sanglier(s), ${besaceRedMeat} sanglier(s) énervé(s) et ${besaceRoyalMeat} sanglier(s) royal/royaux. Vends-moi tes prises à l'unité ! »`;
+            dialogueText.textContent = `« Voyons ce que tu as dans ta besace : ${besaceDucks} canard(s), ${besaceFish} poisson(s), ${besaceMeat} sanglier(s), ${besaceRedMeat} sanglier(s) énervé(s) et ${besaceRoyalMeat} sanglier(s) royal/royaux. Vends-moi tes prises à l'unité ! »`;
         });
 
         // NOTIFICATION FLOTTANTE (QUÊTES, SANGLIERS NARGUÉS, CHIENCHIEN)
@@ -10257,6 +10535,8 @@
         let isSub27SheepRaceQuestCompleted = false;
         let isSub26SheepRaceQuestCompleted = false;
         let isGoldenDuckQuestCompleted = false;
+        let caughtFishCount = 0;
+        let isFishQuestCompleted = false;
 
         function checkDuckStreakQuest() {
             if (isDuckStreakQuestCompleted) return;
@@ -10356,6 +10636,12 @@
                     reward: "+10 Bois",
                     done: isGoldenDuckQuestCompleted,
                     progress: isGoldenDuckQuestCompleted ? "1 / 1" : "0 / 1"
+                },
+                {
+                    title: "🐟 Pêcher 5 poissons",
+                    reward: "+5 Bois",
+                    done: isFishQuestCompleted,
+                    progress: `${Math.min(5, caughtFishCount)} / 5`
                 }
             ];
 
@@ -10613,6 +10899,18 @@
             dialogueText.textContent = `« +${duckPrice} Or 🪙 pour 1 Canard (Niveau ${playerLevel}) ! (Il t'en reste ${besaceDucks} dans ta besace.) »`;
         });
 
+        document.getElementById('btn-sell-fish-1').addEventListener('click', () => {
+            if (besaceFish <= 0) {
+                dialogueText.textContent = "« Tu n'as plus de poisson dans ta besace ! Pêche dans la rivière avec ton arc. »";
+                return;
+            }
+            besaceFish -= 1;
+            playerEcus += 10;
+            updateBesaceUI();
+            updateGoldUI();
+            dialogueText.textContent = `« +10 Or 🪙 pour 1 Poisson frais ! (Il t'en reste ${besaceFish} dans ta besace.) »`;
+        });
+
         document.getElementById('btn-sell-boar-1').addEventListener('click', () => {
             if (besaceMeat <= 0) {
                 dialogueText.textContent = "« Tu n'as plus de Sanglier normal dans ta besace ! »";
@@ -10736,18 +11034,6 @@
                 radius: 2.1,
                 dialogues: [
                     "Avis du Bailli : « Le Pont-Levis du Château de Clairval ne s'ouvre qu'aux habitants ayant atteint au moins le Niveau 2. »"
-                ],
-                index: 0
-            },
-            {
-                type: "npc",
-                name: "Le Grand Âtre de Pierre",
-                prompt: "Se réchauffer près de la cheminée",
-                x: -6.8,
-                z: 0,
-                radius: 2.6,
-                dialogues: [
-                    "Les bûches de chêne crépitent joyeusement dans l'âtre de pierre. Juste à côté se trouve votre Atelier de menuiserie."
                 ],
                 index: 0
             },
@@ -11560,7 +11846,7 @@
                     if (equippedVestId !== 'habits_comte') {
                         isDialogueOpen = true;
                         dialogueSpeaker.textContent = "Porte de la Chambre de la Comtesse";
-                        dialogueText.textContent = "« Impossible d'entrer ainsi vêtu ! La Comtesse ne recevra que son mari : vous devez impérativement porter les Habits de Comte (débloqués dans le coffre du Comte, puis à équiper dans votre Coffre Personnel > Vestes à la taverne) ! »";
+                        dialogueText.textContent = "« Impossible de rentrer dans la chambre de la comtesse, seuls les nobles y sont autorisés ici ! (Heureusement, vous avez récupéré une tenue du comte en fouillant dans son coffre personnel) »";
                         dialogueActionsEl.style.display = 'none';
                         hideAllGolbuteSubPanels();
                         dialogueCloseEl.style.display = 'block';
@@ -12383,9 +12669,36 @@
                     }
                 }
 
+                // 2-TER. Collision flèche -> Poissons dans le cours d'eau (pêchables UNIQUEMENT à l'arc en 1 coup, 10 or, réapparaissent en 100s = 4x sangliers !)
+                let hitFish = false;
+                if (currentZone === 'forest' && !hitDuck && !hitDistantBullseye && !hitMillHighChest) {
+                    for (const fish of riverFishes) {
+                        if (!fish.alive) continue;
+                        if (arr.mesh.position.distanceTo(fish.group.position) < 1.35) {
+                            hitFish = true;
+                            fish.alive = false;
+                            fish.group.visible = false;
+                            fish.respawnTimer = 100.0; // 4x plus long que les sangliers (25s * 4 = 100s) !
+                            besaceFish += 1;
+                            caughtFishCount += 1;
+                            updateBesaceUI();
+                            if (!isFishQuestCompleted && caughtFishCount >= 5) {
+                                isFishQuestCompleted = true;
+                                besaceWood += 5;
+                                updateBesaceUI();
+                                playRandomHahaSound();
+                                showQuestToast("🏆 Quête terminée : Pêcher 5 poissons ! +5 Bois 🪵", 5000);
+                            } else {
+                                showQuestToast("🐟 Poisson pêché ! (+1 dans votre besace, vaut 10 or)", 2800);
+                            }
+                            break;
+                        }
+                    }
+                }
+
                 // 3. Collision flèche -> Sanglier / Sanglier énervé / Sanglier royal (Dégâts de l'arc équipé + brûlures de l'Arc sacré !)
                 let hitBoar = false;
-                if (currentZone === 'forest' && !hitDuck && !hitDistantBullseye) {
+                if (currentZone === 'forest' && !hitDuck && !hitDistantBullseye && !hitFish) {
                     for (const boar of wildBoars) {
                         if (!boar.alive) continue;
                         const boarCenter = new THREE.Vector3(boar.group.position.x, boar.group.position.y + 0.65, boar.group.position.z);
@@ -12467,7 +12780,7 @@
                 }
 
                 const minGroundY = currentZone === 'forest' ? getTerrainHeight(arr.mesh.position.x, arr.mesh.position.z) : 0;
-                if (hitDistantBullseye || hitDuck || hitMillHighChest || hitBoar || hitGoblin || hitTree || arr.life <= 0 || arr.mesh.position.y < minGroundY) {
+                if (hitDistantBullseye || hitDuck || hitFish || hitMillHighChest || hitBoar || hitGoblin || hitTree || arr.life <= 0 || arr.mesh.position.y < minGroundY) {
                     // Si une flèche tirée au Stand de Tir (Chasse au Canard) ne touche pas un canard, la série retombe à 0 !
                     if (isDuckHuntOpen && !hitDuck && !hitDistantBullseye) {
                         duckHitStreak = 0;
@@ -12699,7 +13012,7 @@
                             if (cb.state === 'idle') {
                                 if (distToP < 24.0 || pz < 6.0) {
                                     cb.state = 'windup';
-                                    cb.stateTimer = 1.05;
+                                    cb.stateTimer = (Math.random() < 0.20) ? (1.05 / 1.5) : 1.05; // 20% de chance : charge 1.5x plus vite !
                                     const dx = px - bx;
                                     const dz = pz - bz;
                                     const len = Math.hypot(dx, dz) || 1;
@@ -12716,6 +13029,7 @@
                                     cb.state = 'charging';
                                     cb.stateTimer = 0.88;
                                     cb.hasDealtDamageThisCharge = false;
+                                    maybePlayBoarChargeSound();
                                 }
                             } else if (cb.state === 'charging') {
                                 cb.stateTimer -= dt;
@@ -12867,6 +13181,9 @@
                         cl.light.intensity = cl.baseInt + Math.sin(elapsed * 7 + idx * 1.5) * 0.14;
                     }
                 });
+                castleCandleFlames.forEach(cf => {
+                    cf.mesh.scale.y = 0.82 + Math.sin(elapsed * 13 + cf.phase) * 0.25;
+                });
 
                 castleRewardChestLidPivot.rotation.x += (castleRewardChestLidTargetAngle - castleRewardChestLidPivot.rotation.x) * Math.min(1, dt * 8);
                 throneGroup.position.x += (throneTargetX - throneGroup.position.x) * Math.min(1, dt * 3.5);
@@ -12936,9 +13253,18 @@
                             comteBoss.group.rotation.y = angleToP;
                             comteBoss.specialCooldown = Math.max(0, (comteBoss.specialCooldown || 0) - dt);
 
-                            // Attaques spéciales périodiques du Comte : charge rapide façon sanglier OU coup circulaire 360° fatal (3s de charge immobile) !
-                            if (comteBoss.specialCooldown <= 0 && !isDialogueOpen && distToP < 18.0) {
-                                if (distToP > 5.0 && Math.random() < 0.52) {
+                            // Attaques spéciales périodiques du Comte : coup circulaire 360° fatal (2s, portée doublée, plus fréquent) OU charge rapide façon sanglier !
+                            if (comteBoss.specialCooldown <= 0 && !isDialogueOpen && distToP < 18.5) {
+                                if (distToP < 16.0 && (distToP <= 5.5 || Math.random() < 0.72)) {
+                                    comteBoss.state = 'spin_charge';
+                                    comteBoss.stateTimer = 2.0;
+                                    comteBoss.spinStartYaw = comteBoss.group.rotation.y;
+                                    comteBoss.hasDealtDamage = false;
+                                    comteSpinRingGroup.position.set(cx, 0.09, cz);
+                                    comteSpinChargeFill.scale.set(0.05, 0.05, 1);
+                                    comteSpinRingGroup.visible = true;
+                                    showQuestToast("⚠️ Le Comte charge son coup circulaire 360° fatal (2s) — Éloignez-vous !", 2000);
+                                } else if (distToP > 5.0) {
                                     comteBoss.state = 'charge_windup';
                                     comteBoss.stateTimer = 0.72;
                                     const dLen = distToP || 1;
@@ -12946,15 +13272,6 @@
                                     comteBoss.chargeDirZ = (pz - cz) / dLen;
                                     comteBoss.group.rotation.y = Math.atan2(comteBoss.chargeDirX, comteBoss.chargeDirZ);
                                     comteBoss.hasDealtDamage = false;
-                                } else if (distToP < 12.5) {
-                                    comteBoss.state = 'spin_charge';
-                                    comteBoss.stateTimer = 3.0;
-                                    comteBoss.spinStartYaw = comteBoss.group.rotation.y;
-                                    comteBoss.hasDealtDamage = false;
-                                    comteSpinRingGroup.position.set(cx, 0.09, cz);
-                                    comteSpinChargeFill.scale.set(0.05, 0.05, 1);
-                                    comteSpinRingGroup.visible = true;
-                                    showQuestToast("⚠️ Le Comte charge son coup circulaire 360° fatal (3s) — Éloignez-vous !", 2900);
                                 }
                             }
 
@@ -13024,12 +13341,12 @@
                                 comteChargeGlowLight.intensity = 0;
                                 comteBoss.state = 'cooldown';
                                 comteBoss.stateTimer = 1.15;
-                                comteBoss.specialCooldown = 4.5 + Math.random() * 2.8;
+                                comteBoss.specialCooldown = 2.8 + Math.random() * 1.8;
                             }
                         } else if (comteBoss.state === 'spin_charge') {
-                            // 3 secondes d'armement IMMOBILE avant le grand coup circulaire 360° fatal !
+                            // 2 secondes d'armement IMMOBILE avant le grand coup circulaire 360° fatal !
                             comteBoss.stateTimer -= dt;
-                            const chargeProg = Math.max(0, Math.min(1, 1.0 - (comteBoss.stateTimer / 3.0)));
+                            const chargeProg = Math.max(0, Math.min(1, 1.0 - (comteBoss.stateTimer / 2.0)));
                             comteChargeGlowLight.intensity = 1.2 + chargeProg * 3.8 + Math.sin(elapsed * 22) * 0.5;
                             comteSpinRingGroup.visible = true;
                             comteSpinRingGroup.position.set(cx, 0.09, cz);
@@ -13071,8 +13388,8 @@
                                 comteChargeGlowLight.intensity = 0;
                                 comteBoss.mesh.rightArm.rotation.set(0, 0, 0);
                                 comteBoss.state = 'cooldown';
-                                comteBoss.stateTimer = 1.5;
-                                comteBoss.specialCooldown = 6.5 + Math.random() * 3.0;
+                                comteBoss.stateTimer = 1.35;
+                                comteBoss.specialCooldown = 3.6 + Math.random() * 2.0;
                             }
                         } else if (comteBoss.state === 'windup') {
                             comteBoss.stateTimer -= dt;
@@ -13116,8 +13433,12 @@
                 // DANS LA CHAMBRE DE LA COMTESSE : Lumières tamisées, battant de porte qui se referme après la victoire (15/15) & animation de la Comtesse myope
                 chamberLights.forEach((cl, idx) => {
                     if (cl && cl.light) {
-                        cl.light.intensity = cl.baseInt + Math.sin(elapsed * 5.5 + idx * 1.6) * 0.1;
+                        cl.light.intensity = cl.baseInt + Math.sin(elapsed * 5.5 + idx * 1.6) * 0.14;
                     }
+                });
+                chamberFireplaceFlames.forEach(cf => {
+                    cf.mesh.scale.y = 0.78 + Math.sin(elapsed * 14 + cf.phase) * 0.30;
+                    cf.mesh.position.y = cf.baseY + Math.sin(elapsed * 11 + cf.phase) * 0.04;
                 });
 
                 chamberInsideDoorPivot.rotation.y += (chamberInsideDoorTargetAngle - chamberInsideDoorPivot.rotation.y) * Math.min(1, dt * 4.5);
@@ -13241,7 +13562,34 @@
                     }
                 }
 
-                // 4. IA DES SANGLIERS SAUVAGES : Salves de charges rapides en ligne droite (20 PV de dégâts par charge)
+                // 4. CYCLE SOLEIL (8 MIN) / CRÉPUSCULE (4 MIN), POISSONS DANS LE COURS D'EAU & IA DES SANGLIERS SAUVAGES
+                outdoorDayCycleTime = (outdoorDayCycleTime + dt) % 720;
+                applyForestDayTwilightLighting(getTwilightFactor(outdoorDayCycleTime));
+
+                if (!isSheepRaceActive) {
+                    for (const fish of riverFishes) {
+                        if (!fish.alive) {
+                            fish.respawnTimer -= dt;
+                            if (fish.respawnTimer <= 0) {
+                                fish.alive = true;
+                                fish.z = fish.homeZ;
+                                fish.group.visible = true;
+                            }
+                            continue;
+                        }
+                        const prevZ = fish.z;
+                        fish.z += fish.dir * fish.speed * dt;
+                        if (fish.z > fish.homeZ + 18 || fish.z > 145) fish.dir = -1;
+                        if (fish.z < fish.homeZ - 18 || fish.z < -165) fish.dir = 1;
+                        const prevX = getRiverCenterX(prevZ) + fish.lateralOffset;
+                        const fx = getRiverCenterX(fish.z) + fish.lateralOffset + Math.sin(elapsed * 1.4 + fish.phase) * 0.45;
+                        const fy = -0.22 + Math.sin(elapsed * 2.6 + fish.phase) * 0.05;
+                        fish.group.position.set(fx, fy, fish.z);
+                        fish.group.rotation.y = Math.atan2(fx - prevX, fish.z - prevZ);
+                        fish.tailPivot.rotation.y = Math.sin(elapsed * 14 + fish.phase) * 0.48;
+                    }
+                }
+
                 const px = player.group.position.x;
                 const pz = player.group.position.z;
 
@@ -13249,9 +13597,10 @@
                 vieuxDuPuy.headGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.3;
                 shepherdNPC.headGroup.rotation.y = Math.cos(elapsed * 0.7) * 0.35;
 
-                // CHAQUE SECONDE PASSÉE DANS L'EAU NOUS ENLÈVE 10 PV !
+                // CHAQUE SECONDE PASSÉE DANS L'EAU NOUS ENLÈVE 10 PV (sauf sur le pont en bois ou le pont-levis abaissé !)
                 const onWoodenBridge = (Math.abs(pz - (-15)) < 2.8 && Math.abs(px - bridgeX) < 11.8);
-                const inRiverStream = (!onWoodenBridge && pz >= WATERFALL_Z - 2 && Math.abs(px - getRiverCenterX(pz)) < 6.5);
+                const onCastleDrawbridge = (isDrawbridgeOpen && Math.abs(px - CASTLE_X) < 5.5 && pz >= CASTLE_Z - 35.5 && pz <= CASTLE_Z - 22.0);
+                const inRiverStream = (!onWoodenBridge && !onCastleDrawbridge && pz >= WATERFALL_Z - 2 && pz <= CASTLE_Z - 26 && Math.abs(px - getRiverCenterX(pz)) < 6.5);
                 if (inRiverStream && !isDuckHuntOpen && !isSheepRaceActive) {
                     waterDamageTimer += dt;
                     if (waterDamageTimer >= 1.0) {
@@ -13335,7 +13684,7 @@
                         // Les sangliers nous détectent de plus loin (< 36m), sauf quand on parle au Vieux du Puy du Fou ou pendant la Course sur Mouton !
                         if (distToPlayer < 36.0 && !isDuckHuntOpen && !isNearPuyDuFou && !isSheepRaceActive) {
                             boar.state = 'windup';
-                            boar.stateTimer = 1.05; // Délai de charge légèrement allongé (1.05s au lieu de 0.6s) pour pouvoir mieux esquiver !
+                            boar.stateTimer = (Math.random() < 0.20) ? (1.05 / 1.5) : 1.05; // 20% de chance : charge déclenchée 1.5x plus vite !
                             const dx = px - bx;
                             const dz = pz - bz;
                             const len = Math.hypot(dx, dz) || 1;
@@ -13380,6 +13729,7 @@
                             boar.state = 'charging';
                             boar.stateTimer = 0.92; // Salve de charge ultra rapide en ligne droite !
                             boar.hasDealtDamageThisCharge = false;
+                            maybePlayBoarChargeSound();
                         }
                     } else if (boar.state === 'charging') {
                         // Charge rectiligne à grande vitesse (16.5 m/s) !
@@ -13613,16 +13963,21 @@
                             if (obs.cooldown > 0) obs.cooldown = Math.max(0, obs.cooldown - dt);
                         }
 
-                        // Chrono en direct pendant la course sur mouton !
+                        // Chrono en direct pendant la course sur mouton (sans réécrire le DOM si identique) !
                         sheepRaceElapsedTime += dt;
-                        const timeUi = document.getElementById('sheep-race-time-ui');
-                        if (timeUi) timeUi.textContent = `${sheepRaceElapsedTime.toFixed(2)} s`;
+                        const tStr = `${sheepRaceElapsedTime.toFixed(2)} s`;
+                        if (_sheepTimeUiEl && tStr !== _lastSheepTimeStr) {
+                            _lastSheepTimeStr = tStr;
+                            _sheepTimeUiEl.textContent = tStr;
+                        }
 
                         // A. Contrôles (Flèches + ZQSD + Manette PS4) & physique du mouton de Froutraque (accélération progressive en ligne droite + herbe très punitive !)
                         const distToTrack = getDistanceToRaceTrack(playerSheepX, playerSheepZ);
                         const isOffRoad = distToTrack > 3.35;
-                        const offBadge = document.getElementById('sheep-race-offroad-badge');
-                        if (offBadge) offBadge.style.display = isOffRoad ? 'block' : 'none';
+                        if (_sheepOffBadgeEl && isOffRoad !== _lastSheepOffRoad) {
+                            _lastSheepOffRoad = isOffRoad;
+                            _sheepOffBadgeEl.style.display = isOffRoad ? 'block' : 'none';
+                        }
 
                         const raceUp = Boolean(keys['arrowup'] || keys['z'] || gpInput.raceUp);
                         const raceDown = Boolean(keys['arrowdown'] || keys['s'] || gpInput.raceDown);
@@ -14067,9 +14422,7 @@
                     activeInteractable = {
                         type: 'talk_countess',
                         name: 'La Comtesse',
-                        prompt: hasSeducedCountess
-                            ? 'Parler à la Comtesse (Rejouer ❤️)'
-                            : 'Séduire la Comtesse (Épreuve des 15 définitions sans faute)'
+                        prompt: 'Parler à la Comtesse'
                     };
                 } else if (Math.hypot(px - 0, pz - 7.6) < 2.8) {
                     activeInteractable = {
@@ -14135,7 +14488,7 @@
                     activeInteractable = {
                         type: 'shepherd',
                         name: 'Le Berger de la Vallée Paisible',
-                        prompt: 'Parler au Berger (Course sur Mouton 🐑)',
+                        prompt: 'Parler au Berger',
                         dialogues: [
                             "« Salut à toi Froutraque le Truculent ! Mes deux meilleurs béliers sont sellés juste là ! Ça te dit une grande Course sur Mouton sur tout le bord droit de la vallée jusqu'à la cascade et retour, en slalomant entre les arbres et en sautant les obstacles (+50 Écus si tu me bats) ? »"
                         ],
@@ -14194,22 +14547,32 @@
                 const shakeX = impactCameraShake > 0 ? (Math.random() - 0.5) * impactCameraShake * 0.7 : 0;
                 const shakeY = impactCameraShake > 0 ? (Math.random() - 0.5) * impactCameraShake * 0.7 : 0;
                 const backDist = 6.8;
-                const camTargetX = playerSheepX - Math.sin(playerSheepYaw) * backDist;
-                const camTargetZ = playerSheepZ - Math.cos(playerSheepYaw) * backDist;
+                const sinYaw = Math.sin(playerSheepYaw);
+                const cosYaw = Math.cos(playerSheepYaw);
+                const camTargetX = playerSheepX - sinYaw * backDist;
+                const camTargetZ = playerSheepZ - cosYaw * backDist;
                 const camGroundY = getTerrainHeight(camTargetX, camTargetZ);
                 const sheepGroundY = getTerrainHeight(playerSheepX, playerSheepZ);
-                const raceCamPos = new THREE.Vector3(
+                _raceCamPos.set(
                     camTargetX + shakeX,
                     Math.max(camGroundY + 2.2, sheepGroundY + playerSheepJumpY + 3.85) + shakeY,
                     camTargetZ
                 );
-                const raceLookAt = new THREE.Vector3(
-                    playerSheepX + Math.sin(playerSheepYaw) * 7.5,
+                _raceLookAt.set(
+                    playerSheepX + sinYaw * 7.5,
                     sheepGroundY + playerSheepJumpY + 1.6,
-                    playerSheepZ + Math.cos(playerSheepYaw) * 7.5
+                    playerSheepZ + cosYaw * 7.5
                 );
-                camera.position.lerp(raceCamPos, Math.min(1, dt * 10));
-                camera.lookAt(raceLookAt);
+                // Lissage exponentiel indépendant du framerate pour supprimer les micro-saccades à pleine vitesse !
+                const smoothAlpha = 1 - Math.exp(-12 * dt);
+                camera.position.lerp(_raceCamPos, smoothAlpha);
+                if (!_raceCamInitialized) {
+                    _raceSmoothedLookAt.copy(_raceLookAt);
+                    _raceCamInitialized = true;
+                } else {
+                    _raceSmoothedLookAt.lerp(_raceLookAt, 1 - Math.exp(-16 * dt));
+                }
+                camera.lookAt(_raceSmoothedLookAt);
             } else if (isBeerGameOpen) {
                 const barCamPos = new THREE.Vector3(-4.2, 2.45, -5.2);
                 const barLookAt = new THREE.Vector3(2.2, 1.15, -5.2);
@@ -14224,7 +14587,7 @@
                 const shakeX = impactCameraShake > 0 ? (Math.random() - 0.5) * impactCameraShake * 0.7 : 0;
                 const shakeY = impactCameraShake > 0 ? (Math.random() - 0.5) * impactCameraShake * 0.7 : 0;
 
-                const targetPivot = new THREE.Vector3(
+                _raceLookAt.set(
                     player.group.position.x + shakeX,
                     player.group.position.y + 1.55 + shakeY,
                     player.group.position.z
@@ -14234,38 +14597,38 @@
                 const offsetY = Math.sin(camPitch) * camDistance;
                 const offsetZ = Math.cos(camYaw) * Math.cos(camPitch) * camDistance;
 
-                const desiredCamPos = new THREE.Vector3(
-                    targetPivot.x + offsetX,
-                    targetPivot.y + offsetY,
-                    targetPivot.z + offsetZ
+                _raceCamPos.set(
+                    _raceLookAt.x + offsetX,
+                    _raceLookAt.y + offsetY,
+                    _raceLookAt.z + offsetZ
                 );
 
                 if (currentZone === 'tavern') {
                     const wallPad = 0.55;
-                    desiredCamPos.x = Math.max(-ROOM_W / 2 + wallPad, Math.min(ROOM_W / 2 - wallPad, desiredCamPos.x));
-                    desiredCamPos.z = Math.max(-ROOM_D / 2 + wallPad, Math.min(ROOM_D / 2 - wallPad, desiredCamPos.z));
-                    desiredCamPos.y = Math.max(0.8, Math.min(ROOM_H - 0.5, desiredCamPos.y));
+                    _raceCamPos.x = Math.max(-ROOM_W / 2 + wallPad, Math.min(ROOM_W / 2 - wallPad, _raceCamPos.x));
+                    _raceCamPos.z = Math.max(-ROOM_D / 2 + wallPad, Math.min(ROOM_D / 2 - wallPad, _raceCamPos.z));
+                    _raceCamPos.y = Math.max(0.8, Math.min(ROOM_H - 0.5, _raceCamPos.y));
                 } else if (currentZone === 'cave' || currentZone === 'castle') {
                     // Limiter la caméra aux parois du couloir / galerie ou de la grande salle
-                    if (desiredCamPos.z >= 5.5) {
-                        desiredCamPos.x = Math.max(-3.5, Math.min(3.5, desiredCamPos.x));
-                        desiredCamPos.y = Math.max(0.9, Math.min(4.8, desiredCamPos.y));
+                    if (_raceCamPos.z >= 5.5) {
+                        _raceCamPos.x = Math.max(-3.5, Math.min(3.5, _raceCamPos.x));
+                        _raceCamPos.y = Math.max(0.9, Math.min(4.8, _raceCamPos.y));
                     } else {
-                        desiredCamPos.x = Math.max(-12.2, Math.min(12.2, desiredCamPos.x));
-                        desiredCamPos.y = Math.max(0.9, Math.min(7.8, desiredCamPos.y));
+                        _raceCamPos.x = Math.max(-12.2, Math.min(12.2, _raceCamPos.x));
+                        _raceCamPos.y = Math.max(0.9, Math.min(7.8, _raceCamPos.y));
                     }
-                    desiredCamPos.z = Math.max(-27.2, Math.min(23.8, desiredCamPos.z));
+                    _raceCamPos.z = Math.max(-27.2, Math.min(23.8, _raceCamPos.z));
                 } else if (currentZone === 'chamber') {
-                    desiredCamPos.x = Math.max(-7.3, Math.min(7.3, desiredCamPos.x));
-                    desiredCamPos.z = Math.max(-8.3, Math.min(8.3, desiredCamPos.z));
-                    desiredCamPos.y = Math.max(0.9, Math.min(5.7, desiredCamPos.y));
+                    _raceCamPos.x = Math.max(-7.3, Math.min(7.3, _raceCamPos.x));
+                    _raceCamPos.z = Math.max(-8.3, Math.min(8.3, _raceCamPos.z));
+                    _raceCamPos.y = Math.max(0.9, Math.min(5.7, _raceCamPos.y));
                 } else {
-                    const groundAtCam = getTerrainHeight(desiredCamPos.x, desiredCamPos.z);
-                    desiredCamPos.y = Math.max(groundAtCam + 1.15, desiredCamPos.y);
+                    const groundAtCam = getTerrainHeight(_raceCamPos.x, _raceCamPos.z);
+                    _raceCamPos.y = Math.max(groundAtCam + 1.15, _raceCamPos.y);
                 }
 
-                camera.position.lerp(desiredCamPos, Math.min(1, dt * 14));
-                camera.lookAt(targetPivot);
+                camera.position.lerp(_raceCamPos, 1 - Math.exp(-14 * dt));
+                camera.lookAt(_raceLookAt);
             }
 
             renderer.render(scene, camera);
