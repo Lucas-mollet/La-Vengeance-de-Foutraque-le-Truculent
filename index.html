@@ -1338,10 +1338,134 @@
 
         .intro-story-text {
             color: #f4e6c9;
-            font-size: 1.28rem;
-            line-height: 1.72;
-            margin-bottom: 26px;
+            font-size: 1.22rem;
+            line-height: 1.66;
+            margin-bottom: 20px;
             white-space: pre-line;
+        }
+
+        /* SÉLECTEUR DE SAUVEGARDES MULTI-JOUEURS (3 EMPLACEMENTS + EXPORT/IMPORT) */
+        .save-slots-panel {
+            background: rgba(16, 9, 4, 0.72);
+            border: 1px solid rgba(197, 155, 39, 0.55);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .save-slots-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .save-slots-title {
+            font-family: 'Cinzel', serif;
+            color: #ffd166;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        .save-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (max-width: 720px) {
+            .save-slots-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .save-slot-card {
+            background: linear-gradient(180deg, rgba(46, 29, 15, 0.92), rgba(24, 14, 7, 0.96));
+            border: 2px solid rgba(197, 155, 39, 0.4);
+            border-radius: 9px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: relative;
+        }
+
+        .save-slot-card:hover {
+            border-color: #ffd166;
+            transform: translateY(-1px);
+        }
+
+        .save-slot-card.active {
+            border-color: #ffd166;
+            box-shadow: 0 0 18px rgba(255, 209, 102, 0.35), inset 0 0 14px rgba(255, 209, 102, 0.12);
+        }
+
+        .save-slot-name {
+            font-family: 'Cinzel', serif;
+            color: #ffd166;
+            font-size: 0.94rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .save-slot-meta {
+            color: #e6d5b8;
+            font-size: 0.84rem;
+            line-height: 1.35;
+        }
+
+        .save-slot-date {
+            color: #a8906c;
+            font-size: 0.75rem;
+            font-style: italic;
+        }
+
+        .save-slot-delete-btn {
+            background: rgba(120, 24, 24, 0.8);
+            border: 1px solid rgba(230, 57, 70, 0.65);
+            color: #ffd6d9;
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-size: 0.74rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .save-slot-delete-btn:hover {
+            background: rgba(185, 32, 42, 0.95);
+        }
+
+        .save-tools-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .save-mini-btn {
+            background: rgba(58, 36, 18, 0.9);
+            border: 1px solid rgba(197, 155, 39, 0.65);
+            color: #f4e6c9;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .save-mini-btn:hover {
+            background: rgba(96, 60, 26, 0.95);
+            border-color: #ffd166;
         }
 
         /* ANIMATION VISUELLE D'OUVERTURE DE COFFRE (AFFICHE UNIQUEMENT LES OBJETS TROUVÉS, SANS TEXTE "VOUS AVEZ TROUVÉ...") */
@@ -2077,6 +2201,17 @@
             En attendant d'assouvir votre vengeance, vous logez chez votre ami Golbute, qui tient une taverne.
 
             (ce jeu est jouable avec une manette de play)
+                </div>
+                <div class="save-slots-panel" id="save-slots-panel">
+                    <div class="save-slots-header">
+                        <div class="save-slots-title">💾 Sauvegardes automatiques (choisissez votre partie)</div>
+                        <div class="save-tools-row">
+                            <button type="button" class="save-mini-btn" id="btn-export-save" title="Télécharger un fichier de sauvegarde de la partie sélectionnée">⬇️ Exporter</button>
+                            <button type="button" class="save-mini-btn" id="btn-import-save" title="Charger un fichier de sauvegarde (.json) dans l'emplacement sélectionné">⬆️ Importer</button>
+                            <input type="file" id="input-import-save" accept=".json,application/json" style="display:none;" />
+                        </div>
+                    </div>
+                    <div class="save-slots-grid" id="save-slots-grid"></div>
                 </div>
                 <button class="action-btn" id="btn-start-game-intro" style="padding:12px 32px; font-size:1.08rem;">⚔️ Commencer l'aventure</button>
             </div>
@@ -4170,46 +4305,6 @@
 
         forestGroup.add(extTavern);
         forestColliders.push({ x: 0, z: -68, r: 8.6 });
-
-        // ==========================================
-        // A-BIS. COFFRE DE TEST JUSTE DEVANT L'AUBERGE (+10 000 OR & +500 BOIS)
-        // ==========================================
-        const TEST_CHEST_X = 3.5;
-        const TEST_CHEST_Z = -54.8;
-        const testChestGroup = new THREE.Group();
-        testChestGroup.position.set(TEST_CHEST_X, getTerrainHeight(TEST_CHEST_X, TEST_CHEST_Z), TEST_CHEST_Z);
-        testChestGroup.rotation.y = -0.45;
-
-        const matTestChestWood = new THREE.MeshStandardMaterial({ color: 0x6b3e1e, roughness: 0.7, emissive: 0x331a05 });
-        const testChestBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.68, 0.95), matTestChestWood);
-        testChestBase.position.y = 0.34;
-        testChestBase.castShadow = true;
-        testChestGroup.add(testChestBase);
-
-        for (let bx of [-0.55, 0.55]) {
-            const band = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.7, 0.99), matGold);
-            band.position.set(bx, 0.35, 0);
-            testChestGroup.add(band);
-        }
-        const testChestLock = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.08), matGold);
-        testChestLock.position.set(0, 0.58, 0.48);
-        testChestGroup.add(testChestLock);
-
-        const testChestLidPivot = new THREE.Group();
-        testChestLidPivot.position.set(0, 0.68, -0.47);
-        let testChestLidTargetAngle = 0;
-        const testChestLidBox = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.32, 0.97), matTestChestWood);
-        testChestLidBox.position.set(0, 0.16, 0.47);
-        testChestLidBox.castShadow = true;
-        testChestLidPivot.add(testChestLidBox);
-        testChestGroup.add(testChestLidPivot);
-
-        const testChestLight = new THREE.PointLight(0xffd166, 1.4, 5.5);
-        testChestLight.position.set(0, 1.4, 0.2);
-        testChestGroup.add(testChestLight);
-
-        forestGroup.add(testChestGroup);
-        forestColliders.push({ x: TEST_CHEST_X, z: TEST_CHEST_Z, r: 1.05 });
 
         // ==========================================
         // A-TER. MODÉLISATION 3D DE LA GROTTE SOUS LA CASCADE (~3X LA TAILLE DE L'AUBERGE : COULOIR PUIS GRANDE SALLE DÉGAGÉE + GOBELIN)
@@ -7588,6 +7683,7 @@
             const atLvlEl = document.getElementById('atelier-level-count');
             if (atLvlEl) atLvlEl.textContent = playerLevel;
             updateBesaceUI();
+            if (typeof saveGameToSlot === 'function') saveGameToSlot();
         }
 
         function getBestOwnedQuiverCapacity() {
@@ -7848,6 +7944,7 @@
             if (typeof checkNineGrimoiresQuest === 'function') {
                 checkNineGrimoiresQuest();
             }
+            if (typeof saveGameToSlot === 'function') saveGameToSlot();
         }
 
         function pickupTavernWoodStash() {
@@ -8471,6 +8568,7 @@
             updateWeaponInventoryStatus();
 
             enterTavernZone();
+            if (typeof saveGameToSlot === 'function') saveGameToSlot();
 
             const reasonEl = document.getElementById('death-reason-text');
             if (reasonEl) {
@@ -8485,19 +8583,6 @@
         document.getElementById('btn-dismiss-death-screen').addEventListener('click', () => {
             document.getElementById('death-screen-overlay').style.display = 'none';
         });
-
-        // COFFRE DE TEST DEVANT L'AUBERGE (+10 000 OR & +500 BOIS)
-        function openTestChestFrontOfTavern() {
-            testChestLidTargetAngle = -Math.PI * 0.65;
-            playerEcus += 10000;
-            besaceWood += 500;
-            updateGoldUI();
-            updateBesaceUI();
-            showChestLootAnimation([
-                { icon: '🪙', label: '+10 000 Écus' },
-                { icon: '🪵', label: '+500 Bois' }
-            ]);
-        }
 
         // VÉRIFIER SI TOUTES LES CRÉATURES DE LA GROTTE SONT ÉLIMINÉES -> FAIRE APPARAÎTRE LE COFFRE DE BUTIN (+ MESSAGE PREMIER TROLL TUÉ !)
         function checkAndSpawnCaveRewardChest() {
@@ -8544,6 +8629,7 @@
                 lootItems.push({ icon: BROWN_GRIMOIRE_SVG_LG, label: 'Grimoire' });
             }
             showChestLootAnimation(lootItems);
+            if (typeof saveGameToSlot === 'function') saveGameToSlot();
         }
 
         function openCastleRewardChest() {
@@ -8561,6 +8647,7 @@
                 { icon: BROWN_GRIMOIRE_SVG_LG, label: '2 Grimoires' },
                 { icon: '👑', label: 'Habits de Comte' }
             ]);
+            if (typeof saveGameToSlot === 'function') saveGameToSlot();
         }
 
         // Cycle Soleil (8 min) / Crépuscule coucher de soleil chaud (4 min) pour la Vallée Paisible (transition progressive !)
@@ -8832,6 +8919,11 @@
                 throneTargetX = -6.2;
                 throneGroup.position.x = -6.2;
                 chamberDoorInCastleGroup.visible = true;
+
+                isCastleRewardChestSpawned = true;
+                castleRewardChestGroup.visible = true;
+                castleRewardChestLidTargetAngle = isCastleRewardChestOpened ? -Math.PI * 0.65 : 0;
+                castleRewardChestLidPivot.rotation.x = castleRewardChestLidTargetAngle;
             } else {
                 isCastleRewardChestSpawned = false;
                 isCastleRewardChestOpened = false;
@@ -9081,6 +9173,7 @@
             savedCaveVictoryCount = caveVictoryCount;
             updateGoldUI();
             updateBesaceUI();
+            if (typeof saveGameToSlot === 'function') saveGameToSlot();
         });
 
         document.getElementById('btn-chest-withdraw-loot').addEventListener('click', () => {
@@ -9091,6 +9184,7 @@
             chestSafeWood = 0;
             updateGoldUI();
             updateBesaceUI();
+            if (typeof saveGameToSlot === 'function') saveGameToSlot();
         });
 
         // ==========================================
@@ -10359,6 +10453,8 @@
         if (btnOpenSynopsisEl) {
             btnOpenSynopsisEl.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (typeof saveGameToSlot === 'function') saveGameToSlot();
+                if (typeof renderSaveSlotsUI === 'function') renderSaveSlotsUI();
                 isIntroStoryOpen = true;
                 const introEl = document.getElementById('intro-story-overlay');
                 const startBtn = document.getElementById('btn-start-game-intro');
@@ -12063,8 +12159,6 @@
                     openMillBackChestAndCollectGrimoire();
                 } else if (activeInteractable.type === "mill_high_chest_grimoire") {
                     openMillHighChestAndCollectGrimoire();
-                } else if (activeInteractable.type === "test_chest_outside") {
-                    openTestChestFrontOfTavern();
                 } else if (activeInteractable.type === "waterfall_cave") {
                     if (playerLevel < 5) {
                         isDialogueOpen = true;
@@ -12128,9 +12222,10 @@
                 } else if (activeInteractable.type === "shepherd") {
                     openShepherdBetDialogue();
                 } else if (activeInteractable.type === "castle_drawbridge") {
-                    if (!isDrawbridgeOpen && playerLevel >= 9) {
+                    if (!isDrawbridgeOpen && playerLevel >= 9 && hasKilledFirstTroll) {
                         isDrawbridgeOpen = true;
                         drawbridgeTargetAngle = -Math.PI / 2;
+                        if (typeof saveGameToSlot === 'function') saveGameToSlot();
                         isDialogueOpen = true;
                         dialogueSpeaker.textContent = "Garde du Pont-Levis Royal";
                         dialogueActionsEl.style.display = 'none';
@@ -12139,7 +12234,7 @@
                         dialogueBox.style.display = 'block';
                         promptEl.style.display = 'none';
                         dialogueText.textContent = "« Rentrer dans le château et affronter le Comte ! »";
-                    } else if (isDrawbridgeOpen) {
+                    } else if (isDrawbridgeOpen && hasKilledFirstTroll) {
                         enterCastleZone();
                     } else {
                         isDialogueOpen = true;
@@ -12149,7 +12244,13 @@
                         dialogueCloseEl.style.display = 'block';
                         dialogueBox.style.display = 'block';
                         promptEl.style.display = 'none';
-                        dialogueText.textContent = `« Halte-là ! Tu n'es que Niveau ${playerLevel}. Seuls les guerriers de Niveau 9 ou plus peuvent faire abaisser le pont-levis du Château. »`;
+                        if (!hasKilledFirstTroll && playerLevel < 9) {
+                            dialogueText.textContent = `« Halte-là ! Pour entrer dans le Château, tu dois atteindre le Niveau 9 (tu es Niveau ${playerLevel}) ET avoir terrassé le Troll de la Grotte sous la Cascade ! »`;
+                        } else if (!hasKilledFirstTroll) {
+                            dialogueText.textContent = "« Halte-là ! Impossible de rentrer dans le Château tant que tu n'as pas terrassé le Troll de la Grotte sous la Cascade ! »";
+                        } else {
+                            dialogueText.textContent = `« Halte-là ! Tu n'es que Niveau ${playerLevel}. Seuls les guerriers de Niveau 9 ou plus peuvent faire abaisser le pont-levis du Château. »`;
+                        }
                     }
                 } else if (activeInteractable.type === "innkeeper") {
                     isDialogueOpen = true;
@@ -13777,10 +13878,9 @@
                 }
             } else {
                 // EN EXTÉRIEUR (GRANDE VALLÉE) :
-                // 1. Animation fluide du Pont-Levis du Château, du Vieux Coffre de la Grange, du Coffre de Test devant l'Auberge, du Moulin à Vent (+ ses 2 coffres), de la Grande Cascade & des nuages
+                // 1. Animation fluide du Pont-Levis du Château, du Vieux Coffre de la Grange, du Moulin à Vent (+ ses 2 coffres), de la Grande Cascade & des nuages
                 drawbridgePivot.rotation.x += (drawbridgeTargetAngle - drawbridgePivot.rotation.x) * Math.min(1, dt * 3.5);
                 barnChestLidPivot.rotation.x += (barnChestLidTargetAngle - barnChestLidPivot.rotation.x) * Math.min(1, dt * 8);
-                testChestLidPivot.rotation.x += (testChestLidTargetAngle - testChestLidPivot.rotation.x) * Math.min(1, dt * 8);
                 millBackChestLidPivot.rotation.x += (millBackChestLidTargetAngle - millBackChestLidPivot.rotation.x) * Math.min(1, dt * 8);
                 millHighChestLidPivot.rotation.x += (millHighChestLidTargetAngle - millHighChestLidPivot.rotation.x) * Math.min(1, dt * 8);
                 windmillBladesPivot.rotation.z -= dt * 0.85;
@@ -14753,19 +14853,13 @@
                     };
                 }
             } else if (!isDuckHuntOpen && !isFieldBowAiming) {
-                // Points d'intérêt à l'extérieur (Porte de la taverne, Coffre de Test devant l'auberge, Stand de tir décalé, Vieux Coffre de la Grange, Puy du Fou, Berger, Grotte de la Cascade, Pont-Levis & Entrée du Château)
+                // Points d'intérêt à l'extérieur (Porte de la taverne, Stand de tir décalé, Vieux Coffre de la Grange, Puy du Fou, Berger, Grotte de la Cascade, Pont-Levis & Entrée du Château)
                 const px = player.group.position.x;
                 const pz = player.group.position.z;
                 if (Math.hypot(px - 0, pz - (-61.5)) < 3.4) {
                     activeInteractable = {
                         type: 'enter_tavern_door',
                         prompt: 'Rentrer dans la Taverne du Sanglier Doré'
-                    };
-                } else if (Math.hypot(px - TEST_CHEST_X, pz - TEST_CHEST_Z) < 3.2) {
-                    activeInteractable = {
-                        type: 'test_chest_outside',
-                        name: "Coffre de Test (Devant l'Auberge)",
-                        prompt: 'Ouvrir le coffre'
                     };
                 } else if (Math.hypot(px - STAND_X, pz - STAND_Z) < 5.5) {
                     activeInteractable = {
@@ -14821,7 +14915,7 @@
                             ? 'Entrer dans la Grotte sous la Cascade'
                             : `Entrer dans la Grotte sous la Cascade (Niveau 5 requis — Votre niveau : ${playerLevel})`
                     };
-                } else if (isDrawbridgeOpen && Math.hypot(px - CASTLE_X, pz - 175) < 9.5) {
+                } else if (isDrawbridgeOpen && hasKilledFirstTroll && Math.hypot(px - CASTLE_X, pz - 175) < 9.5) {
                     activeInteractable = {
                         type: 'enter_castle_door',
                         name: 'Porte du Château du Comte',
@@ -14833,9 +14927,15 @@
                     activeInteractable = {
                         type: 'castle_drawbridge',
                         name: 'Pont-Levis du Château',
-                        prompt: isDrawbridgeOpen
+                        prompt: (isDrawbridgeOpen && hasKilledFirstTroll)
                             ? (hasDefeatedComte ? 'Rentrer dans le château' : 'Rentrer dans le château et affronter le Comte')
-                            : `Abaisser le Pont-Levis du Château (Niveau 9 requis — Votre niveau : ${playerLevel})`
+                            : (!hasKilledFirstTroll && playerLevel < 9
+                                ? `Abaisser le Pont-Levis (Niveau 9 & Troll de la Grotte requis)`
+                                : (!hasKilledFirstTroll
+                                    ? `Abaisser le Pont-Levis (Vaincre le Troll de la Grotte requis)`
+                                    : (playerLevel < 9
+                                        ? `Abaisser le Pont-Levis du Château (Niveau 9 requis — Votre niveau : ${playerLevel})`
+                                        : 'Abaisser le Pont-Levis du Château')))
                     };
                 }
             }
@@ -14958,6 +15058,638 @@
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
+
+        // ==========================================
+        // 16. SYSTÈME COMPLET DE SAUVEGARDE PERSISTANTE MULTI-JOUEURS (3 EMPLACEMENTS + AUTO-SAVE + EXPORT/IMPORT)
+        // ==========================================
+        const SAVE_SLOT_COUNT = 3;
+        const SAVE_KEY_PREFIX = 'froutraque_rpg_save_v1_slot_';
+        const ACTIVE_SLOT_KEY = 'froutraque_rpg_active_slot_v1';
+        let activeSaveSlot = (function () {
+            try {
+                const raw = parseInt(localStorage.getItem(ACTIVE_SLOT_KEY), 10);
+                return (raw >= 0 && raw < SAVE_SLOT_COUNT) ? raw : 0;
+            } catch (e) {
+                return 0;
+            }
+        })();
+        let isLoadingSaveData = false;
+
+        function hasAnyProgressInCurrentState() {
+            return (
+                playerLevel > 0 ||
+                playerEcus > 0 ||
+                chestSafeEcus > 0 ||
+                besaceWood > 0 ||
+                chestSafeWood > 0 ||
+                collectedGrimoires.length > 0 ||
+                ownedEquipment.size > 3 ||
+                hasTavernWoodStash ||
+                hasTavernGrimoire ||
+                hasBookcaseGrimoire ||
+                hasBarnGrimoire ||
+                hasMillBackGrimoire ||
+                millHighChestState !== 'hanging' ||
+                hasKilledFirstTroll ||
+                hasDefeatedComte ||
+                hasSeducedCountess ||
+                killedAnyBoarsCount > 0 ||
+                caughtFishCount > 0 ||
+                dogPetCount > 0 ||
+                shepherdRaceWinsCount > 0
+            );
+        }
+
+        function collectGameSaveData() {
+            return {
+                version: 1,
+                savedAt: Date.now(),
+                playerLevel,
+                playerEcus,
+                playerHp,
+                playerMaxHp,
+                besaceMeat,
+                besaceRedMeat,
+                besaceRoyalMeat,
+                besaceGoblin,
+                besaceWood,
+                besaceArrows,
+                besaceDucks,
+                besaceFish,
+                chestArrows,
+                chestSafeEcus,
+                chestSafeWood,
+                ownedEquipment: Array.from(ownedEquipment),
+                equippedWeaponId,
+                equippedWeapon,
+                equippedHelmetId,
+                equippedPantsId,
+                equippedVestId,
+                hasClub,
+                hasBow,
+                hasQuiver,
+                isQuiverEquipped,
+                quiverCapacity,
+                collectedGrimoires: collectedGrimoires.map(g => ({
+                    id: g.id,
+                    name: g.name,
+                    learned: Boolean(g.learned)
+                })),
+                hasTavernWoodStash,
+                hasTavernGrimoire,
+                hasBookcaseGrimoire,
+                hasBarnGrimoire,
+                hasMillBackGrimoire,
+                millHighChestState: millHighChestState === 'falling' ? 'landed' : millHighChestState,
+                hasShepherdRaceGrimoire,
+                shepherdRaceWinsCount,
+                bestSheepRaceTime,
+                puyDuFouIndex: puyDuFouNpcInteractable.index,
+                puyDuFouSeenCount: puyDuFouNpcInteractable.seenCount,
+                puyDuFouGaveGrimoire: Boolean(puyDuFouNpcInteractable.gaveGrimoire),
+                hasWonBullseyeBonus,
+                golbuteWinStreak,
+                caveVisitCount,
+                caveVictoryCount,
+                savedCaveVictoryCount,
+                caveGrimoireCounter,
+                hasKilledFirstTroll,
+                isDrawbridgeOpen,
+                hasDefeatedComte,
+                isCastleRewardChestSpawned,
+                isCastleRewardChestOpened,
+                hasSeducedCountess,
+                boarTauntCount,
+                isBoarTauntQuestCompleted,
+                duckHitStreak,
+                isDuckStreakQuestCompleted,
+                killedAnyBoarsCount,
+                is50BoarsQuestCompleted,
+                killedRedBoarsCount,
+                isRedBoarsQuestCompleted,
+                is50RedBoarsQuestCompleted,
+                killedRoyalBoarsCount,
+                isRoyalBoarsQuestCompleted,
+                is20RoyalBoarsQuestCompleted,
+                isNineGrimoiresQuestCompleted,
+                isMagicRabbitQuestCompleted,
+                isSub28SheepRaceQuestCompleted,
+                isSub27SheepRaceQuestCompleted,
+                isSub26SheepRaceQuestCompleted,
+                isGoldenDuckQuestCompleted,
+                caughtFishCount,
+                isFishQuestCompleted,
+                rainbowRabbitCaught: Boolean(rainbowRabbit.caught),
+                dogPetCount,
+                isDogTamed,
+                isDogAdoptedAsCompanion,
+                outdoorDayCycleTime
+            };
+        }
+
+        function readSlotSaveData(slotIdx) {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY_PREFIX + slotIdx);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return null;
+                return parsed;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveGameToSlot(slotIdx = activeSaveSlot, force = false) {
+            if (isLoadingSaveData) return;
+            if (!force && !hasAnyProgressInCurrentState() && !readSlotSaveData(slotIdx)) return;
+            try {
+                const payload = collectGameSaveData();
+                localStorage.setItem(SAVE_KEY_PREFIX + slotIdx, JSON.stringify(payload));
+                localStorage.setItem(ACTIVE_SLOT_KEY, String(slotIdx));
+            } catch (e) {
+                // Stockage indisponible (navigation privée stricte / quota plein)
+            }
+        }
+
+        function syncWorldMeshesFromState() {
+            // Objets de la taverne
+            tableClubMesh.visible = !hasClub;
+            tableClubLight.visible = !hasClub;
+            tavernTableGrimoireMesh.visible = !hasTavernGrimoire;
+            tavernGrimoireLight.visible = !hasTavernGrimoire;
+            if (bookcaseGrimoireMesh) bookcaseGrimoireMesh.visible = !hasBookcaseGrimoire;
+            hiddenWoodStashGroup.visible = !hasTavernWoodStash;
+
+            // Coffre de la grange
+            barnGrimoireMesh.visible = !hasBarnGrimoire;
+            barnChestLight.intensity = hasBarnGrimoire ? 0 : 0.85;
+            barnChestLidTargetAngle = hasBarnGrimoire ? -Math.PI * 0.65 : 0;
+            barnChestLidPivot.rotation.x = barnChestLidTargetAngle;
+
+            // Coffre derrière le moulin
+            millBackChestGrimInside.visible = !hasMillBackGrimoire;
+            millBackChestLidTargetAngle = hasMillBackGrimoire ? -Math.PI * 0.65 : 0;
+            millBackChestLidPivot.rotation.x = millBackChestLidTargetAngle;
+
+            // Coffre en hauteur sur le moulin
+            if (millHighChestState === 'hanging') {
+                millHighChestRope.visible = true;
+                millHighChestGroup.position.set(MILL_HIGH_CHEST_X, MILL_HIGH_CHEST_START_Y, MILL_HIGH_CHEST_Z);
+                millHighChestGrimInside.visible = true;
+                millHighChestLidTargetAngle = 0;
+            } else if (millHighChestState === 'landed') {
+                millHighChestRope.visible = false;
+                millHighChestGroup.position.set(MILL_HIGH_CHEST_X, getTerrainHeight(MILL_HIGH_CHEST_X, MILL_HIGH_CHEST_Z), MILL_HIGH_CHEST_Z);
+                millHighChestGrimInside.visible = true;
+                millHighChestLidTargetAngle = 0;
+            } else {
+                millHighChestRope.visible = false;
+                millHighChestGroup.position.set(MILL_HIGH_CHEST_X, getTerrainHeight(MILL_HIGH_CHEST_X, MILL_HIGH_CHEST_Z), MILL_HIGH_CHEST_Z);
+                millHighChestGrimInside.visible = false;
+                millHighChestLidTargetAngle = -Math.PI * 0.65;
+            }
+            millHighChestLidPivot.rotation.x = millHighChestLidTargetAngle;
+
+            // Pont-levis du château
+            drawbridgeTargetAngle = isDrawbridgeOpen ? -Math.PI / 2 : 0;
+            drawbridgePivot.rotation.x = drawbridgeTargetAngle;
+
+            // Lapin arc-en-ciel
+            rainbowRabbit.group.visible = !rainbowRabbit.caught;
+            if (!rainbowRabbit.caught) {
+                rainbowRabbit.x = 96;
+                rainbowRabbit.z = -128;
+                rainbowRabbit.group.position.set(rainbowRabbit.x, getTerrainHeight(rainbowRabbit.x, rainbowRabbit.z), rainbowRabbit.z);
+            }
+
+            // Chienchien compagnon
+            syncDogCompanionToCurrentZone();
+        }
+
+        function resetGameToFreshState() {
+            isLoadingSaveData = true;
+            try {
+                playerLevel = 0;
+                playerEcus = 0;
+                playerMaxHp = 100;
+                playerHp = 100;
+                playerDamage = 1;
+                playerRegenPerSec = 0;
+                playerSpeedMult = 1.0;
+                playerAttackSpeedMult = 1.0;
+
+                besaceMeat = 0;
+                besaceRedMeat = 0;
+                besaceRoyalMeat = 0;
+                besaceGoblin = 0;
+                besaceWood = 0;
+                besaceArrows = 0;
+                besaceDucks = 0;
+                besaceFish = 0;
+                chestArrows = 0;
+                chestSafeEcus = 0;
+                chestSafeWood = 0;
+
+                ownedEquipment.clear();
+                ownedEquipment.add('pas_de_casque');
+                ownedEquipment.add('pantalon_normal');
+                ownedEquipment.add('veste_gueux');
+
+                hasClub = false;
+                hasBow = false;
+                hasQuiver = false;
+                isQuiverEquipped = false;
+                quiverCapacity = 15;
+                equippedWeaponId = null;
+                equippedWeapon = 'none';
+                equippedHelmetId = 'pas_de_casque';
+                equippedPantsId = 'pantalon_normal';
+                equippedVestId = 'veste_gueux';
+
+                unequipBowAndPutAwayQuiver();
+                equipItemFromChest('pas_de_casque');
+                equipItemFromChest('pantalon_normal');
+                equipItemFromChest('veste_gueux');
+                playerHp = 100;
+
+                collectedGrimoires.length = 0;
+
+                hasTavernWoodStash = false;
+                hasTavernGrimoire = false;
+                hasBookcaseGrimoire = false;
+                hasBarnGrimoire = false;
+                hasMillBackGrimoire = false;
+                millHighChestState = 'hanging';
+                millHighChestVy = 0;
+                hasShepherdRaceGrimoire = false;
+                shepherdRaceWinsCount = 0;
+                bestSheepRaceTime = null;
+                puyDuFouNpcInteractable.index = 0;
+                puyDuFouNpcInteractable.seenCount = 0;
+                puyDuFouNpcInteractable.gaveGrimoire = false;
+                hasWonBullseyeBonus = false;
+                golbuteWinStreak = 0;
+
+                caveVisitCount = 0;
+                caveVictoryCount = 0;
+                savedCaveVictoryCount = 0;
+                caveGrimoireCounter = 0;
+                hasKilledFirstTroll = false;
+                isDrawbridgeOpen = false;
+                hasDefeatedComte = false;
+                isCastleRewardChestSpawned = false;
+                isCastleRewardChestOpened = false;
+                hasSeducedCountess = false;
+
+                boarTauntCount = 0;
+                isBoarTauntQuestCompleted = false;
+                duckHitStreak = 0;
+                isDuckStreakQuestCompleted = false;
+                killedAnyBoarsCount = 0;
+                is50BoarsQuestCompleted = false;
+                killedRedBoarsCount = 0;
+                isRedBoarsQuestCompleted = false;
+                is50RedBoarsQuestCompleted = false;
+                killedRoyalBoarsCount = 0;
+                isRoyalBoarsQuestCompleted = false;
+                is20RoyalBoarsQuestCompleted = false;
+                isNineGrimoiresQuestCompleted = false;
+                isMagicRabbitQuestCompleted = false;
+                isSub28SheepRaceQuestCompleted = false;
+                isSub27SheepRaceQuestCompleted = false;
+                isSub26SheepRaceQuestCompleted = false;
+                isGoldenDuckQuestCompleted = false;
+                caughtFishCount = 0;
+                isFishQuestCompleted = false;
+                rainbowRabbit.caught = false;
+
+                dogPetCount = 0;
+                isDogTamed = false;
+                isDogAdoptedAsCompanion = false;
+                outdoorDayCycleTime = 0;
+
+                const lvlEl = document.getElementById('level-count');
+                if (lvlEl) lvlEl.textContent = '0';
+                const atLvlEl = document.getElementById('atelier-level-count');
+                if (atLvlEl) atLvlEl.textContent = '0';
+
+                syncWorldMeshesFromState();
+                enterTavernZone();
+                updateHpUI();
+                updateGoldUI();
+                updateBesaceUI();
+                updateGrimoireInventoryStatus();
+                updateWeaponInventoryStatus();
+            } finally {
+                isLoadingSaveData = false;
+            }
+        }
+
+        function applySaveDataObject(data) {
+            resetGameToFreshState();
+            if (!data || typeof data !== 'object') return false;
+
+            isLoadingSaveData = true;
+            try {
+                playerLevel = Math.max(0, Number(data.playerLevel) || 0);
+                const lvlEl = document.getElementById('level-count');
+                if (lvlEl) lvlEl.textContent = playerLevel;
+                const atLvlEl = document.getElementById('atelier-level-count');
+                if (atLvlEl) atLvlEl.textContent = playerLevel;
+
+                playerEcus = Math.max(0, Number(data.playerEcus) || 0);
+                besaceMeat = Math.max(0, Number(data.besaceMeat) || 0);
+                besaceRedMeat = Math.max(0, Number(data.besaceRedMeat) || 0);
+                besaceRoyalMeat = Math.max(0, Number(data.besaceRoyalMeat) || 0);
+                besaceGoblin = Math.max(0, Number(data.besaceGoblin) || 0);
+                besaceWood = Math.max(0, Number(data.besaceWood) || 0);
+                besaceDucks = Math.max(0, Number(data.besaceDucks) || 0);
+                besaceFish = Math.max(0, Number(data.besaceFish) || 0);
+
+                chestSafeEcus = Math.max(0, Number(data.chestSafeEcus) || 0);
+                chestSafeWood = Math.max(0, Number(data.chestSafeWood) || 0);
+                const savedBesaceArrows = Math.max(0, Number(data.besaceArrows) || 0);
+                const savedChestArrows = Math.max(0, Number(data.chestArrows) || 0);
+
+                ownedEquipment.clear();
+                ownedEquipment.add('pas_de_casque');
+                ownedEquipment.add('pantalon_normal');
+                ownedEquipment.add('veste_gueux');
+                if (Array.isArray(data.ownedEquipment)) {
+                    for (const eqId of data.ownedEquipment) {
+                        if (EQUIPMENT_CATALOG[eqId]) ownedEquipment.add(eqId);
+                    }
+                }
+
+                hasClub = Boolean(data.hasClub) || ownedEquipment.has('gourdin');
+                hasBow = Boolean(data.hasBow) || ownedEquipment.has('arc_bois') || ownedEquipment.has('arc_jeanne') || ownedEquipment.has('arc_sacre');
+                hasQuiver = Boolean(data.hasQuiver) || ownedEquipment.has('carquois') || ownedEquipment.has('grand_carquois');
+                quiverCapacity = getBestOwnedQuiverCapacity();
+
+                collectedGrimoires.length = 0;
+                if (Array.isArray(data.collectedGrimoires)) {
+                    for (const g of data.collectedGrimoires) {
+                        if (g && typeof g.id === 'string' && typeof g.name === 'string') {
+                            collectedGrimoires.push({ id: g.id, name: g.name, learned: Boolean(g.learned) });
+                        }
+                    }
+                }
+
+                hasTavernWoodStash = Boolean(data.hasTavernWoodStash);
+                hasTavernGrimoire = Boolean(data.hasTavernGrimoire);
+                hasBookcaseGrimoire = Boolean(data.hasBookcaseGrimoire);
+                hasBarnGrimoire = Boolean(data.hasBarnGrimoire);
+                hasMillBackGrimoire = Boolean(data.hasMillBackGrimoire);
+                millHighChestState = (data.millHighChestState === 'landed' || data.millHighChestState === 'opened') ? data.millHighChestState : 'hanging';
+                hasShepherdRaceGrimoire = Boolean(data.hasShepherdRaceGrimoire);
+                shepherdRaceWinsCount = Math.max(0, Number(data.shepherdRaceWinsCount) || 0);
+                bestSheepRaceTime = (typeof data.bestSheepRaceTime === 'number' && isFinite(data.bestSheepRaceTime) && data.bestSheepRaceTime > 0) ? data.bestSheepRaceTime : null;
+
+                puyDuFouNpcInteractable.index = Math.max(0, Number(data.puyDuFouIndex) || 0);
+                puyDuFouNpcInteractable.seenCount = Math.max(0, Number(data.puyDuFouSeenCount) || 0);
+                puyDuFouNpcInteractable.gaveGrimoire = Boolean(data.puyDuFouGaveGrimoire);
+                hasWonBullseyeBonus = Boolean(data.hasWonBullseyeBonus);
+                golbuteWinStreak = Math.max(0, Number(data.golbuteWinStreak) || 0);
+
+                caveVisitCount = Math.max(0, Number(data.caveVisitCount) || 0);
+                caveVictoryCount = Math.max(0, Number(data.caveVictoryCount) || 0);
+                savedCaveVictoryCount = Math.max(0, Number(data.savedCaveVictoryCount) || 0);
+                caveGrimoireCounter = Math.max(0, Number(data.caveGrimoireCounter) || 0);
+                hasKilledFirstTroll = Boolean(data.hasKilledFirstTroll);
+                isDrawbridgeOpen = Boolean(data.isDrawbridgeOpen) && hasKilledFirstTroll;
+                hasDefeatedComte = Boolean(data.hasDefeatedComte);
+                isCastleRewardChestSpawned = Boolean(data.isCastleRewardChestSpawned) || hasDefeatedComte;
+                isCastleRewardChestOpened = Boolean(data.isCastleRewardChestOpened);
+                hasSeducedCountess = Boolean(data.hasSeducedCountess);
+
+                boarTauntCount = Math.max(0, Number(data.boarTauntCount) || 0);
+                isBoarTauntQuestCompleted = Boolean(data.isBoarTauntQuestCompleted);
+                duckHitStreak = Math.max(0, Number(data.duckHitStreak) || 0);
+                isDuckStreakQuestCompleted = Boolean(data.isDuckStreakQuestCompleted);
+                killedAnyBoarsCount = Math.max(0, Number(data.killedAnyBoarsCount) || 0);
+                is50BoarsQuestCompleted = Boolean(data.is50BoarsQuestCompleted);
+                killedRedBoarsCount = Math.max(0, Number(data.killedRedBoarsCount) || 0);
+                isRedBoarsQuestCompleted = Boolean(data.isRedBoarsQuestCompleted);
+                is50RedBoarsQuestCompleted = Boolean(data.is50RedBoarsQuestCompleted);
+                killedRoyalBoarsCount = Math.max(0, Number(data.killedRoyalBoarsCount) || 0);
+                isRoyalBoarsQuestCompleted = Boolean(data.isRoyalBoarsQuestCompleted);
+                is20RoyalBoarsQuestCompleted = Boolean(data.is20RoyalBoarsQuestCompleted);
+                isNineGrimoiresQuestCompleted = Boolean(data.isNineGrimoiresQuestCompleted);
+                isMagicRabbitQuestCompleted = Boolean(data.isMagicRabbitQuestCompleted);
+                isSub28SheepRaceQuestCompleted = Boolean(data.isSub28SheepRaceQuestCompleted);
+                isSub27SheepRaceQuestCompleted = Boolean(data.isSub27SheepRaceQuestCompleted);
+                isSub26SheepRaceQuestCompleted = Boolean(data.isSub26SheepRaceQuestCompleted);
+                isGoldenDuckQuestCompleted = Boolean(data.isGoldenDuckQuestCompleted);
+                caughtFishCount = Math.max(0, Number(data.caughtFishCount) || 0);
+                isFishQuestCompleted = Boolean(data.isFishQuestCompleted);
+                rainbowRabbit.caught = Boolean(data.rainbowRabbitCaught) || isMagicRabbitQuestCompleted;
+
+                dogPetCount = Math.max(0, Number(data.dogPetCount) || 0);
+                isDogTamed = Boolean(data.isDogTamed);
+                isDogAdoptedAsCompanion = Boolean(data.isDogAdoptedAsCompanion);
+                outdoorDayCycleTime = Math.max(0, Number(data.outdoorDayCycleTime) || 0);
+
+                // Ré-équiper les tenues et armes dans le bon ordre
+                const targetHelmet = (data.equippedHelmetId && ownedEquipment.has(data.equippedHelmetId)) ? data.equippedHelmetId : 'pas_de_casque';
+                const targetPants = (data.equippedPantsId && ownedEquipment.has(data.equippedPantsId)) ? data.equippedPantsId : 'pantalon_normal';
+                const targetVest = (data.equippedVestId && ownedEquipment.has(data.equippedVestId)) ? data.equippedVestId : 'veste_gueux';
+                const targetWeapon = (data.equippedWeaponId && ownedEquipment.has(data.equippedWeaponId)) ? data.equippedWeaponId : null;
+
+                if (targetVest === 'habits_comte') {
+                    equipItemFromChest('habits_comte');
+                } else {
+                    equipItemFromChest(targetHelmet);
+                    equipItemFromChest(targetPants);
+                    equipItemFromChest(targetVest);
+                    if (targetWeapon) {
+                        equipItemFromChest(targetWeapon);
+                    }
+                }
+
+                // Restaurer exactement les flèches et les PV sauvegardés
+                besaceArrows = savedBesaceArrows;
+                chestArrows = savedChestArrows;
+                if (typeof data.playerHp === 'number' && isFinite(data.playerHp) && data.playerHp > 0) {
+                    playerHp = Math.min(playerMaxHp, Math.max(1, Math.round(data.playerHp)));
+                } else {
+                    playerHp = playerMaxHp;
+                }
+
+                syncWorldMeshesFromState();
+                enterTavernZone();
+                updateHpUI();
+                updateGoldUI();
+                updateBesaceUI();
+                updateGrimoireInventoryStatus();
+                updateWeaponInventoryStatus();
+                return true;
+            } finally {
+                isLoadingSaveData = false;
+            }
+        }
+
+        function selectAndLoadSaveSlot(slotIdx, saveCurrentFirst = true) {
+            if (slotIdx < 0 || slotIdx >= SAVE_SLOT_COUNT) return;
+            if (saveCurrentFirst && slotIdx !== activeSaveSlot) {
+                saveGameToSlot(activeSaveSlot);
+            }
+            activeSaveSlot = slotIdx;
+            try {
+                localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSaveSlot));
+            } catch (e) {}
+
+            const saved = readSlotSaveData(activeSaveSlot);
+            if (saved) {
+                applySaveDataObject(saved);
+            } else {
+                resetGameToFreshState();
+            }
+            renderSaveSlotsUI();
+        }
+
+        function formatSaveDateFr(ts) {
+            if (!ts) return '';
+            try {
+                const d = new Date(ts);
+                return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' à ' +
+                    d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function renderSaveSlotsUI() {
+            const grid = document.getElementById('save-slots-grid');
+            const startBtn = document.getElementById('btn-start-game-intro');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+            for (let i = 0; i < SAVE_SLOT_COUNT; i++) {
+                const data = readSlotSaveData(i);
+                const isActive = (i === activeSaveSlot);
+                const card = document.createElement('div');
+                card.className = 'save-slot-card' + (isActive ? ' active' : '');
+
+                const totalEcus = data ? ((Number(data.playerEcus) || 0) + (Number(data.chestSafeEcus) || 0)) : 0;
+                const grimCount = (data && Array.isArray(data.collectedGrimoires)) ? data.collectedGrimoires.length : 0;
+                const lvl = data ? (Number(data.playerLevel) || 0) : 0;
+
+                card.innerHTML = `
+                    <div class="save-slot-name">
+                        <span>${isActive ? '⚔️ ' : ''}Partie ${i + 1}</span>
+                        ${data ? `<button type="button" class="save-slot-delete-btn" data-delete-slot="${i}" title="Effacer cette sauvegarde">🗑️</button>` : ''}
+                    </div>
+                    <div class="save-slot-meta">
+                        ${data
+                            ? `Niv. <strong>${lvl}</strong> • 🪙 ${totalEcus} écus • 📖 ${grimCount}/10`
+                            : '<span style="color:#a8906c; font-style:italic;">Nouvelle aventure vide</span>'}
+                    </div>
+                    <div class="save-slot-date">
+                        ${data ? `Sauvegardée le ${formatSaveDateFr(data.savedAt)}` : 'Cliquez pour démarrer ici'}
+                    </div>
+                `;
+
+                card.addEventListener('click', (e) => {
+                    const delBtn = e.target.closest('[data-delete-slot]');
+                    if (delBtn) {
+                        e.stopPropagation();
+                        const idx = parseInt(delBtn.getAttribute('data-delete-slot'), 10);
+                        if (window.confirm(`Effacer définitivement la sauvegarde « Partie ${idx + 1} » ?`)) {
+                            try {
+                                localStorage.removeItem(SAVE_KEY_PREFIX + idx);
+                            } catch (err) {}
+                            if (idx === activeSaveSlot) {
+                                resetGameToFreshState();
+                            }
+                            renderSaveSlotsUI();
+                        }
+                        return;
+                    }
+                    selectAndLoadSaveSlot(i, true);
+                });
+
+                grid.appendChild(card);
+            }
+
+            if (startBtn) {
+                const activeData = readSlotSaveData(activeSaveSlot);
+                startBtn.textContent = activeData
+                    ? `⚔️ Reprendre la Partie ${activeSaveSlot + 1}`
+                    : `⚔️ Commencer la Partie ${activeSaveSlot + 1}`;
+            }
+        }
+
+        // Export / Import de fichier de sauvegarde (.json) pour transférer sa partie entre PC !
+        const btnExportSaveEl = document.getElementById('btn-export-save');
+        const btnImportSaveEl = document.getElementById('btn-import-save');
+        const inputImportSaveEl = document.getElementById('input-import-save');
+
+        if (btnExportSaveEl) {
+            btnExportSaveEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                saveGameToSlot(activeSaveSlot, true);
+                const payload = collectGameSaveData();
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `froutraque_partie_${activeSaveSlot + 1}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                renderSaveSlotsUI();
+            });
+        }
+
+        if (btnImportSaveEl && inputImportSaveEl) {
+            btnImportSaveEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                inputImportSaveEl.value = '';
+                inputImportSaveEl.click();
+            });
+            inputImportSaveEl.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const parsed = JSON.parse(String(reader.result || ''));
+                        if (!parsed || typeof parsed !== 'object' || typeof parsed.playerLevel === 'undefined') {
+                            window.alert("Ce fichier n'est pas une sauvegarde valide de Froutraque le Truculent.");
+                            return;
+                        }
+                        applySaveDataObject(parsed);
+                        saveGameToSlot(activeSaveSlot, true);
+                        renderSaveSlotsUI();
+                        showQuestToast(`💾 Sauvegarde importée dans la Partie ${activeSaveSlot + 1} !`, 3500);
+                    } catch (err) {
+                        window.alert("Impossible de lire ce fichier de sauvegarde.");
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // Sauvegarde automatique périodique + dès qu'on quitte / ferme l'onglet / change de fenêtre
+        setInterval(() => {
+            saveGameToSlot(activeSaveSlot);
+        }, 10000);
+
+        window.addEventListener('beforeunload', () => {
+            saveGameToSlot(activeSaveSlot);
+        });
+        window.addEventListener('pagehide', () => {
+            saveGameToSlot(activeSaveSlot);
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                saveGameToSlot(activeSaveSlot);
+            }
+        });
+
+        // Charger la dernière partie active dès l'ouverture du jeu
+        selectAndLoadSaveSlot(activeSaveSlot, false);
 
         updateBesaceUI();
         animate();
