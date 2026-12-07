@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>L'Auberge du Sanglier Doré - RPG Médiéval 3D</title>
+    <title>La Vengeance de Foutraque le Truculent</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
 
@@ -1373,7 +1373,7 @@
 
         .save-slots-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
         }
 
@@ -1574,7 +1574,7 @@
 
     <div id="hud">
         <div class="location-banner">
-            <h1 id="location-title">La Taverne du Sanglier Doré</h1>
+            <h1 id="location-title">La Taverne de Golbute</h1>
             <p id="location-subtitle" style="display:none;"></p>
         </div>
 
@@ -1690,7 +1690,7 @@
                 <div id="dialogue-speaker">Golbute le Tavernier</div>
                 <button class="close-btn" id="btn-close-dialogue" type="button" style="padding:4px 12px; font-size:0.8rem;">Fermer [E]</button>
             </div>
-            <div id="dialogue-text">« Bienvenue au Sanglier Doré, brave paysan ! Que puis-je pour toi ? »</div>
+            <div id="dialogue-text">« Bienvenue à la Taverne de Golbute, brave paysan ! Que puis-je pour toi ? »</div>
 
             <!-- Onglets principaux du menu de Golbute -->
             <div id="dialogue-actions" class="golbute-tabs">
@@ -8328,7 +8328,7 @@
                 dogCard.className = 'craft-card';
                 dogCard.innerHTML = `<div class="craft-info">
                     <h4>🐶 Chienchien fidèle <span style="font-size:0.82rem; color:#ffd166;">(${isDogAdoptedAsCompanion ? 'Vous suit partout sur la map' : "Reste à l'auberge"})</span></h4>
-                    <p>Votre compagnon canin apprivoisé à la Taverne du Sanglier Doré.</p>
+                    <p>Votre compagnon canin apprivoisé à la Taverne de Golbute.</p>
                 </div>`;
                 const dogBtn = document.createElement('button');
                 dogBtn.className = 'action-btn';
@@ -9021,7 +9021,7 @@
             ambientLight.color.setHex(0x593a22);
             ambientLight.intensity = 0.68;
 
-            document.getElementById('location-title').textContent = "La Taverne du Sanglier Doré";
+            document.getElementById('location-title').textContent = "La Taverne de Golbute";
             document.getElementById('location-subtitle').textContent = "";
             document.getElementById('boar-hud').style.display = 'none';
             document.getElementById('teleport-bar-box').style.display = 'none';
@@ -14859,7 +14859,7 @@
                 if (Math.hypot(px - 0, pz - (-61.5)) < 3.4) {
                     activeInteractable = {
                         type: 'enter_tavern_door',
-                        prompt: 'Rentrer dans la Taverne du Sanglier Doré'
+                        prompt: 'Rentrer dans la Taverne de Golbute'
                     };
                 } else if (Math.hypot(px - STAND_X, pz - STAND_Z) < 5.5) {
                     activeInteractable = {
@@ -15060,9 +15060,9 @@
         });
 
         // ==========================================
-        // 16. SYSTÈME COMPLET DE SAUVEGARDE PERSISTANTE MULTI-JOUEURS (3 EMPLACEMENTS + AUTO-SAVE + EXPORT/IMPORT)
+        // 16. SYSTÈME COMPLET DE SAUVEGARDE PERSISTANTE MULTI-JOUEURS (2 EMPLACEMENTS + AUTO-SAVE + EXPORT/IMPORT)
         // ==========================================
-        const SAVE_SLOT_COUNT = 3;
+        const SAVE_SLOT_COUNT = 2;
         const SAVE_KEY_PREFIX = 'froutraque_rpg_save_v1_slot_';
         const ACTIVE_SLOT_KEY = 'froutraque_rpg_active_slot_v1';
         let activeSaveSlot = (function () {
